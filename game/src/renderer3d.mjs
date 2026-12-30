@@ -36,7 +36,7 @@ function createFirstPersonHands(camera,cellSize){
  const rim=new THREE.Mesh(new THREE.BoxGeometry(.13,.018,.035),metal);rim.position.set(.04,.30,-.40);rim.rotation.z=-.12;shovel.add(rim);
  const held=new THREE.Mesh(new THREE.IcosahedronGeometry(cellSize*.27,0),new THREE.MeshStandardMaterial({color:0xc9a56a,roughness:.92}));held.position.set(-.005,.16,-.33);held.visible=false;hand.add(held);
  rig.traverse(o=>{if(!o.isMesh)return;o.renderOrder=1000;o.material.depthTest=false;o.material.depthWrite=false;});
- return {rig,hand,shovel,held,toolLevel:0,animation:1,setToolLevel(v){this.toolLevel=v?1:0;hand.visible=true;shovel.visible=this.toolLevel>0;},setHeldGrain(v){held.visible=!!v&&this.toolLevel===0;},playDig(){this.animation=0;},update(){this.animation=Math.min(1,this.animation+.14);const p=Math.sin(this.animation*Math.PI);rig.position.y=-.47-p*.10;rig.rotation.x=p*.22;rig.rotation.z=-p*.11;}};
+ return {rig,hand,shovel,held,heldGrain:held,toolLevel:0,animation:1,setToolLevel(v){this.toolLevel=v?1:0;hand.visible=true;shovel.visible=this.toolLevel>0;},setHeldGrain(v){held.visible=!!v&&this.toolLevel===0;},playDig(){this.animation=0;},update(){this.animation=Math.min(1,this.animation+.14);const p=Math.sin(this.animation*Math.PI);rig.position.y=-.47-p*.10;rig.rotation.x=p*.22;rig.rotation.z=-p*.11;}};
 }
 function makeWaveLine(scene,z,phase,material){
  const points=[];for(let x=-44;x<=44;x+=1.5)points.push(new THREE.Vector3(x,.006,z+Math.sin(x*.12+phase)*.20+Math.sin(x*.035+phase*2)*.11));
