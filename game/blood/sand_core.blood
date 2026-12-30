@@ -1,0 +1,36 @@
+namespace sand_core
+
+@derive(Copy, Eq, Show)
+pub struct Inventory {
+    pub grains: u64,
+    pub capacity: u64,
+}
+
+pub fn Inventory.new() -> Inventory {
+    Inventory { grains: 0u64, capacity: 1u64 }
+}
+
+pub fn Inventory.can_collect(inv: Inventory) -> bool {
+    inv.grains < inv.capacity
+}
+
+pub fn Inventory.collect_one(mut inv: Inventory) -> (Inventory, bool) {
+    if inv.grains >= inv.capacity {
+        return (inv, false)
+    }
+    inv.grains += 1u64
+    (inv, true)
+}
+
+pub fn Inventory.sell_all(mut inv: Inventory) -> (Inventory, u64) {
+    let sold = inv.grains
+    inv.grains = 0u64
+    (inv, sold)
+}
+
+pub fn sale_value(grains: u64) -> u64 {
+    grains
+}
+
+// Draft alpha logic. Verify syntax and tests against the pinned Blood compiler
+// before treating this module as the browser's authoritative gameplay runtime.
