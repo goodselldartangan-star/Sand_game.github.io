@@ -22,7 +22,7 @@ function makeSkyTexture(){
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
 }
 function createFirstPersonHands(camera,cellSize){
- const rig=new THREE.Group();rig.position.set(.48,-.47,-.86);camera.add(rig);
+ const rig=new THREE.Group();rig.position.set(.52,-.52,-.92);rig.scale.setScalar(.82);camera.add(rig);
  const skin=new THREE.MeshStandardMaterial({color:0xb77f58,roughness:.88}),light=new THREE.MeshStandardMaterial({color:0xc99068,roughness:.86}),wood=new THREE.MeshStandardMaterial({color:0x78502f,roughness:.92}),metal=new THREE.MeshStandardMaterial({color:0x7c8a8b,roughness:.72,metalness:.28});
  const hand=new THREE.Group();rig.add(hand);
  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.066,.30,4,7),skin);arm.position.set(.01,-.15,.04);arm.rotation.set(-.2,0,-.2);hand.add(arm);
@@ -36,7 +36,7 @@ function createFirstPersonHands(camera,cellSize){
  const rim=new THREE.Mesh(new THREE.BoxGeometry(.13,.018,.035),metal);rim.position.set(.04,.30,-.40);rim.rotation.z=-.12;shovel.add(rim);
  const held=new THREE.Mesh(new THREE.IcosahedronGeometry(cellSize*.27,0),new THREE.MeshStandardMaterial({color:0xc9a56a,roughness:.92}));held.position.set(-.005,.16,-.33);held.visible=false;hand.add(held);
  rig.traverse(o=>{if(!o.isMesh)return;o.renderOrder=1000;o.material.depthTest=false;o.material.depthWrite=false;});
- return {rig,hand,shovel,held,heldGrain:held,toolLevel:0,animation:1,setToolLevel(v){this.toolLevel=v?1:0;hand.visible=true;shovel.visible=this.toolLevel>0;},setHeldGrain(v){held.visible=!!v&&this.toolLevel===0;},playDig(){this.animation=0;},update(){this.animation=Math.min(1,this.animation+.14);const p=Math.sin(this.animation*Math.PI);rig.position.y=-.47-p*.10;rig.rotation.x=p*.22;rig.rotation.z=-p*.11;}};
+ return {rig,hand,shovel,held,heldGrain:held,toolLevel:0,animation:1,setToolLevel(v){this.toolLevel=v?1:0;hand.visible=true;shovel.visible=this.toolLevel>0;},setHeldGrain(v){held.visible=!!v&&this.toolLevel===0;},playDig(){this.animation=0;},update(){this.animation=Math.min(1,this.animation+.14);const p=Math.sin(this.animation*Math.PI);rig.position.y=-.52-p*.10;rig.rotation.x=p*.22;rig.rotation.z=-p*.11;}};
 }
 function makeWaveLine(scene,z,phase,material){
  const points=[];for(let x=-44;x<=44;x+=1.5)points.push(new THREE.Vector3(x,.006,z+Math.sin(x*.12+phase)*.20+Math.sin(x*.035+phase*2)*.11));
@@ -80,9 +80,11 @@ function addBuyerStation(scene, x, z) {
     new THREE.PlaneGeometry(1.18, 0.295),
     new THREE.MeshBasicMaterial({ map: labelTexture, transparent: true })
   );
-  label.position.set(0, 2.08, -0.148);
+  label.position.set(0, 2.08, -0.195);
   label.rotation.y = Math.PI;
   group.add(label);
+  group.userData.labelVisible = Boolean(labelTexture.image && labelTexture.image.width > 0);
+  group.userData.label = label;
   scene.add(group);
   return group;
 }
@@ -218,7 +220,7 @@ export function create3DWorld(canvas, config) {
   }
   function getRenderStats(){
     const gl=renderer.getContext();return {backend:'WebGL',version:gl.getParameter(gl.VERSION),grainInstances:grains.count,lastSyncCells,materialUsesMissingVertexColors:duneMaterial.vertexColors,firstGrainColor:grains.instanceColor?Array.from(grains.instanceColor.array.slice(0,3)):null,
-      firstPersonHandVisible:viewModel.hand.visible,firstPersonShovelVisible:viewModel.shovel.visible,heldGrainVisible:viewModel.heldGrain.visible,oceanSurfaceVisible:water.parent===scene,shorelineVisible:foamLines.every(l=>l.parent===scene),beachTextureVisible:Boolean(ground.material.map),viewModelAttached:camera.children.includes(viewModel.rig),buyerPosition:{x:buyer.position.x,z:buyer.position.z},drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,canvasWidth:renderer.domElement.width,canvasHeight:renderer.domElement.height};
+      firstPersonHandVisible:viewModel.hand.visible,firstPersonShovelVisible:viewModel.shovel.visible,heldGrainVisible:viewModel.heldGrain.visible,viewModelScale:viewModel.rig.scale.x,oceanSurfaceVisible:water.parent===scene,shorelineVisible:foamLines.every(l=>l.parent===scene),beachTextureVisible:Boolean(ground.material.map),viewModelAttached:camera.children.includes(viewModel.rig),buyerLabelVisible:Boolean(buyer.userData.labelVisible),buyerPosition:{x:buyer.position.x,z:buyer.position.z},drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,canvasWidth:renderer.domElement.width,canvasHeight:renderer.domElement.height};
   }
   function dispose() {
     renderer.dispose();

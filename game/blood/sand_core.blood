@@ -124,8 +124,8 @@ pub fn initialize_world(mut cells: [u8], width: u32, height: u32, depth: u32, se
     let radius = if width < depth { width / 3 } else { depth / 3 }
     if radius < 2 { radius = 2 }
     let radius_sq = radius * radius
-    let max_rise = height * 3 / 10
-    if max_rise > 20 { max_rise = 20 }
+    let max_rise = height * 2 / 10
+    if max_rise > 14 { max_rise = 14 }
     if max_rise < 2 { max_rise = 2 }
 
     let secondary_x = width * 3 / 4

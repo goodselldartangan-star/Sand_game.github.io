@@ -50,6 +50,8 @@ try {
   assert.ok(render.firstGrainColor && render.firstGrainColor[0] > 0.5 && render.firstGrainColor[1] > 0.3);
   assert.ok(render.drawCalls > 0 && render.triangles > 0);
   assert.equal(render.firstPersonHandVisible, true, 'The bare hand must be visible in first person.');
+  assert.ok(render.viewModelScale >= 0.75 && render.viewModelScale <= 0.9, 'The hand should not dominate the view.');
+  assert.equal(render.buyerLabelVisible, true, 'The Field Buyer should have its readable sign.');
   assert.equal(render.firstPersonShovelVisible, false, 'The shovel must not be equipped at the start.');
   assert.equal(render.heldGrainVisible, false, 'The starting hand must be empty.');
   assert.equal(render.oceanSurfaceVisible, true, 'The beach must have an ocean surface.');
