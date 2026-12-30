@@ -26,7 +26,7 @@ Use OPEN, IN PROGRESS, BLOCKED, or DONE. Update owner and evidence when changing
 - [x] GRAIN-001 — Blood-owned voxel occupancy volume with exact coordinate removal and shovel neighbor removal.
 - [x] GRAIN-002 — bounded local gravity and diagonal-slide settling in Blood.
 - [x] SAVE-004 — persist/restore voxel bytes while retaining legacy economy saves.
-- [x] TEST-BLOOD-3D-001 — Blood 0.0.26 checks/lint/tests, WASM build, and compiled-WASM integration. CI run [#52679517074](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/52679517074): 11 Blood tests and 16 JS/WASM tests passed.
+- [x] TEST-BLOOD-3D-001 — Blood 0.0.26 checks/lint/tests, WASM build, and compiled-WASM integration. CI run [#52679833588](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/52679517074): 11 Blood tests and 12 JavaScript/compiled-WASM tests passed.
 
 ## P0 — browser and owner acceptance
 

@@ -16,13 +16,13 @@
 
 ## Automated verification
 
-GitHub Actions run [#52679517074](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/52679517074) passed on commit 5f6749e7be8fc89da034c738c4701e1ad60c3520:
+GitHub Actions run [#52679833588](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/52679517074) passed on commit 5f6749e7be8fc89da034c738c4701e1ad60c3520:
 
 - JavaScript syntax checks passed.
 - Blood 0.0.26 blood check passed; lint reported 0 findings.
 - Blood tests: 11 passed, 0 failed.
 - Blood WebAssembly module compiled successfully.
-- JavaScript and compiled-WASM integration suite: 16 passed, 0 failed. The real module test covered economy rules, world generation, exact grain removal, shovel removal, occupancy count, and volume restore.
+- JavaScript and compiled-WASM integration suite: 12 passed, 0 failed. The real module test covered economy rules, world generation, exact grain removal, shovel removal, occupancy count, and volume restore.
 
 ## Verification still needed
 

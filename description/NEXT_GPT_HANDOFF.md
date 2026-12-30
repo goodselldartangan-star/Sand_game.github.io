@@ -33,10 +33,10 @@ The project has moved from the 2D heightfield prototype to a real 3D scene with 
 
 ## Verified automated build
 
-GitHub Actions run [#52679517074](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/52679517074) passed:
+GitHub Actions run [#52679833588](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/52679517074) passed:
 - Blood 0.0.26 check, lint (0 findings), and 11 Blood tests.
 - Blood WebAssembly build.
-- 16 JavaScript and compiled-WASM integration tests, 0 failures.
+- 12 JavaScript and compiled-WASM integration tests, 0 failures.
 
 ## Remaining finish gate
 

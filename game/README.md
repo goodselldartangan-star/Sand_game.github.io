@@ -45,4 +45,4 @@ The browser imports a pinned Three.js ES module (three@0.188.0) from jsDelivr th
 
 ## Tests
 
-GitHub Actions run [#52679517074](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/52679517074) passed: 11 Blood tests, the pinned WebAssembly build, and 16 JavaScript/compiled-WASM tests. Physical laptop and Android testing remains required for frame rate, memory, heat, and touch feel.
+GitHub Actions run [#52679833588](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/52679517074) passed: 11 Blood tests, the pinned WebAssembly build, and 12 JavaScript/compiled-WASM tests. Physical laptop and Android testing remains required for frame rate, memory, heat, and touch feel.
