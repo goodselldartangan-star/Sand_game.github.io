@@ -100,9 +100,8 @@ export function create3DWorld(canvas, config) {
   const duneGeometry = new THREE.IcosahedronGeometry(cellSize * 0.455, 0);
   const duneMaterial = new THREE.MeshStandardMaterial({
     color: 0xffffff,
-    roughness: 0.98,
+    roughness: 0.96,
     metalness: 0,
-    vertexColors: true,
   });
   let grainCapacity = 1;
   let grains = new THREE.InstancedMesh(duneGeometry, duneMaterial, grainCapacity);
@@ -169,9 +168,9 @@ export function create3DWorld(canvas, config) {
       dummy.scale.setScalar(size);
       dummy.updateMatrix();
       grains.setMatrixAt(instance, dummy.matrix);
-      const hue = 0.105 + ((hash >>> 4) & 31) / 1600;
-      const lightness = 0.48 + ((hash >>> 20) & 15) / 220;
-      color.setHSL(hue, 0.34, lightness);
+      const hue = 0.095 + ((hash >>> 4) & 31) / 1900;
+      const lightness = 0.58 + ((hash >>> 20) & 15) / 260;
+      color.setHSL(hue, 0.56, lightness);
       grains.setColorAt(instance, color);
       instance++;
     }
@@ -235,6 +234,10 @@ export function create3DWorld(canvas, config) {
       backend: 'WebGL',
       version: gl.getParameter(gl.VERSION),
       grainInstances: grains.count,
+      materialUsesMissingVertexColors: duneMaterial.vertexColors,
+      firstGrainColor: grains.instanceColor
+        ? Array.from(grains.instanceColor.array.slice(0, 3))
+        : null,
       drawCalls: renderer.info.render.calls,
       triangles: renderer.info.render.triangles,
       canvasWidth: renderer.domElement.width,
