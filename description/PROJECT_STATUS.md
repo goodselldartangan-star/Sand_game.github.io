@@ -1,37 +1,50 @@
-# Project Status — Alpha 0.4
+# Project Status — Alpha 0.6
 
-**Milestone:** First true 3D scene and Blood-owned discrete sand-grain volume.  
-**Repository:** goodselldartangan-star/Sand_game.github.io.  
+**Milestone:** Beach scene and buyer composition visually checked on desktop and portrait; Blood/WebAssembly pipeline deployed.  
+**Repository:** `goodselldartangan-star/Sand_game.github.io`, default branch `main`.  
 **Gameplay/simulation:** Blood 0.0.26 via WebAssembly.  
-**3D renderer:** Three.js 0.188.0 ES module, pinned through the browser import map.
+**3D renderer:** Three.js 0.188.0.  
+**Live website:** https://goodselldartangan-star.github.io/Sand_game.github.io/
 
-## Implemented in this branch
+## Implemented
 
-- [x] Three.js WebGL perspective scene with first-person camera, beach ground, Field Buyer station, and instanced low-poly grain particles.
-- [x] Fixed 96 × 48 × 96 voxel occupancy volume stored in Blood WASM linear memory.
-- [x] Blood world generation, occupancy count, exact coordinate removal, one adjacent shovel grain, bounded local gravity/diagonal settling, and surface-height query.
-- [x] Crosshair ray-march to pick an occupied voxel; JavaScript sends the selected coordinate to Blood.
-- [x] Version 4 saves persist the voxel bytes; v1/v2/v3 saves keep their economy but start a new 3D volume.
-- [x] Existing movement, desktop mouse look, touch pad, DIG, SPRINT, and Field Buyer UI connected to the 3D scene.
+- [x] First-person Three.js beach scene with sand bank, ocean, shoreline foam, sky, and animated water waves.
+- [x] Blood-owned 128 × 40 × 240 `u8` voxel volume; one occupied cell equals one gameplay grain (0.045 m grid pitch, intentionally enlarged).
+- [x] Individual crosshair targeting, exact Blood grain removal, shovel neighbour removal, and bounded local gravity/diagonal settling.
+- [x] Bare-hands viewmodel at start; shovel appears in hands after purchase.
+- [x] Starting capacity exactly one; full bag blocks further removal; Field Buyer pays one credit per grain.
+- [x] First bag upgrade 1 → 5 for $1 and $5 shovel upgrade.
+- [x] Buyer kiosk is in the opening desktop/portrait field of view but offset from the center grain target.
+- [x] Mobile help hint no longer overlaps the bag/cash HUD; desktop keyboard/mouse and mobile touch controls remain available.
+- [x] Save schema v6 preserves progression from prior schemas and regenerates terrain when grid dimensions/representation change.
+- [x] GitHub Actions Blood/WASM pipeline plus desktop and portrait browser/WebGL smoke tests.
 
-## Automated verification
+## Verified in GitHub Actions
 
-GitHub Actions run [#52679833588](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/52679517074) passed on commit 5f6749e7be8fc89da034c738c4701e1ad60c3520:
+Run [#52796286426](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/52796286426) completed successfully:
+- JavaScript syntax/tests passed.
+- Blood 0.0.26 check/lint/tests passed.
+- Blood module compiled to WebAssembly.
+- Compiled-WASM integration tests passed against the real Blood artifact.
+- Desktop and portrait Chromium/WebGL smoke tests passed. Assertions include shoreline and water, visible first-person hands, buyer visibility with safe framing margin, mobile HUD non-overlap, crosshair selection of an occupied grain, and exact grain removal.
+- GitHub Pages artifact prepared and deployment succeeded.
 
-- JavaScript syntax checks passed.
-- Blood 0.0.26 blood check passed; lint reported 0 findings.
-- Blood tests: 11 passed, 0 failed.
-- Blood WebAssembly module compiled successfully.
-- JavaScript and compiled-WASM integration suite: 12 passed, 0 failed. The real module test covered economy rules, world generation, exact grain removal, shovel removal, occupancy count, and volume restore.
+The screenshots are stored in the run's `3d-browser-smoke-screenshots` artifact.
 
-## Verification still needed
+## Not yet verified
 
-- Browser/WebGL visual smoke test and direct grain-targeting check remain open. The development environment could not resolve the pinned jsDelivr host, so I did not claim a browser render test.
-- Physical laptop and Android testing remain outstanding: frame rate, memory, heat, orientation, and multi-touch feel.
+- [ ] Physical desktop/laptop testing by the owner.
+- [ ] Physical Android Chrome testing: actual device FPS, memory, temperature, touch latency, orientation, and multi-touch comfort.
+- [ ] Real-world performance at long session length and lower-end devices.
 
 ## Prototype limits
 
-- Each grain is a visible enlarged gameplay particle represented by one occupied voxel, not a literal 1–2 mm physical sand grain.
-- The current granular model is a bounded grid with local falling/sliding; it is not yet a full discrete-element physics solver.
-- The renderer imports pinned Three.js 0.188.0 from jsDelivr, so runtime needs access to that CDN.
-- The active world is a finite 96 × 48 × 96 volume; chunked world expansion remains future work.
+- Grains are enlarged gameplay voxels, not real millimetre-scale particles.
+- Settling is local and bounded, not a full granular/DEM simulation.
+- The water surface has waves/foam, but no tide-level changes, wet-sand cohesion, or flooding interaction.
+- The current voxel volume is finite; chunked expanding beach and full underground/overhang excavation remain future work.
+- Freely placeable buildings, contracts, automation, and larger-area progression are not yet implemented.
+
+## Next milestone
+
+First collect owner desktop and Android play feedback. Then profile the current scene and improve local grain avalanches/support before adding tide interaction and a chunked world.

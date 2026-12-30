@@ -1,48 +1,61 @@
-# SAND REMOVE — Alpha 0.4
+# SAND REMOVE — Alpha 0.6
 
-A first-person 3D sand-removal incremental game. Blood 0.0.26 owns inventory, voxel occupancy, individual grain removal, and local grain settling through WebAssembly. Three.js renders the 3D scene and instanced grains.
+A first-person 3D sand-removal incremental browser game. Blood 0.0.26 owns gameplay and the discrete-grain simulation through WebAssembly; Three.js renders the scene.
 
 ## Play
 
 https://goodselldartangan-star.github.io/Sand_game.github.io/
 
+For local hosting after a Blood build:
+
+```sh
+cd game
+python3 -m http.server 8000
+```
+
+Open `http://localhost:8000/`. The game uses the generated `wasm/sand_core.wasm` file and the pinned Three.js browser import map.
+
 ## Computer controls
 
-- W / A / S / D or arrow keys — walk and strafe.
-- Mouse — look around. Click the scene to capture the mouse; Esc releases it.
-- Hold F or hold DIG — remove the grain under the crosshair.
-- E or USE BUYER — open the Field Buyer when close.
-- Shift — sprint.
+- **W / A / S / D** or **arrow keys** — walk and strafe.
+- **Mouse** — look around. Click the scene to capture the mouse; **Esc** releases it.
+- **Hold F** or hold **DIG** — remove the grain under the crosshair.
+- **E** or **USE BUYER** — open the Field Buyer when close.
+- **Shift** — sprint.
 
 ## Phone and tablet controls
 
-Use the left movement pad to walk, drag the 3D scene to look, hold DIG to remove grains, and hold SPRINT for faster movement. You can move, look, and dig with separate touch pointers. The controls follow mobile safe areas and viewport/orientation changes.
+Use the left pad to walk, drag the 3D scene to look, hold DIG to remove grains, and hold SPRINT for faster movement. Controls use separate touch pointers so walking, looking, and digging can be combined. The mobile help hint is placed below the inventory/cash HUD to avoid overlap.
 
-## Individual grain model
+## World and grain model
 
-- The playable sand bank is a bounded 3D voxel volume. Each occupied cell is one individually addressable gameplay grain.
-- The browser ray-marches from the camera crosshair to find an occupied cell. It passes that exact voxel coordinate to Blood.
-- Bare hands remove one grain. The shovel can remove the selected grain and one touching neighbor, limited by remaining bag space.
-- Blood updates inventory and voxel occupancy atomically, then runs a bounded gravity/diagonal-slide pass near the excavation.
-- Three.js draws the occupied cells as instanced low-poly particles. The renderer does not own or invent game grains.
-- The current prototype uses a 96 × 48 × 96 grid. It represents visible, enlarged gameplay grains rather than physically sized millimetre sand particles.
+- Blood owns a 128 × 40 × 240 `u8` occupancy volume (1,228,800 cells). One occupied cell is one exact gameplay grain.
+- Each cell is 0.045 m across. This intentionally enlarged scale makes individual grains visible/selectable; it is not literal beach-sand particle size.
+- The first-person camera ray-marches to an occupied grain under the crosshair. Blood receives that voxel coordinate and performs the removal/inventory transaction.
+- Bare hands remove exactly one grain. The shovel can remove a selected grain plus one touching neighbour, limited by remaining bag space.
+- Blood runs a bounded local gravity/diagonal-slide settling pass near excavation. This is a discrete-grain prototype, not a full discrete-element physics solver.
+- Three.js renders the occupied cells using an instanced mesh rather than one scene object per grain.
+- The opening scene includes a beach bank, visible ocean/shoreline foam, animated water waves, first-person bare hands, and a compact Field Buyer kiosk just off the main crosshair.
 
 ## Gameplay loop
 
-1. Start with bare hands and bag capacity one.
-2. Aim at a visible grain and remove it.
+1. Start with bare hands and bag capacity exactly one.
+2. Aim at an individual visible grain and remove it.
 3. Return to the Field Buyer and sell for one credit per grain.
-4. Buy a larger bag, then buy the $5 shovel.
-5. Use the shovel to remove up to two touching grains per action.
+4. Buy the first bag upgrade: capacity 1 → 5.
+5. Earn $5 and buy the shovel, which removes up to two grains per action.
 
 ## Saves
 
-Save schema v4 stores the Blood voxel byte volume along with economy and player state. Alpha 0.2/0.3 saves retain their economy, but their 2D/heightfield terrain is replaced by a freshly generated 3D sand field because the earlier representation cannot be losslessly converted into individual 3D grains.
-
-## Rendering dependency
-
-The browser imports a pinned Three.js ES module (three@0.188.0) from jsDelivr through an import map. The gameplay and voxel simulation still load from the repository's Blood WebAssembly build.
+Save schema v6 stores the Blood voxel bytes plus economy/player state. Alpha v5/v4 and older saves preserve money, inventory, upgrades, and removed-grain totals, but regenerate a new voxel volume when the world dimensions/terrain representation changes.
 
 ## Tests
 
-GitHub Actions run [#52679833588](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/52679517074) passed: 11 Blood tests, the pinned WebAssembly build, and 12 JavaScript/compiled-WASM tests. Physical laptop and Android testing remains required for frame rate, memory, heat, and touch feel.
+The current successful GitHub Actions run is [#52796286426](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/52796286426). It passed Blood checks/tests, WebAssembly build/integration, and desktop plus portrait WebGL smoke tests using the genuine Blood-built module. The visual checks cover the shoreline, hands, buyer framing, HUD layout, crosshair grain targeting, and individual grain removal.
+
+## Important limitations
+
+- Ocean waves and foam animate, but there is no changing tide level or wet-sand simulation yet.
+- The voxel volume is finite, not an expanding/chunked beach. Underground tunnels/overhangs and freely placeable buildings are not complete gameplay features yet.
+- Local settling is bounded and approximate. Full realistic granular physics is still a research/profiling task.
+- No physical Android phone or owner computer acceptance test has been completed. Chromium emulation is not a substitute for real-device FPS, memory, heat, and touch testing.

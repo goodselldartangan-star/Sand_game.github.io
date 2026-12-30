@@ -1,52 +1,70 @@
-# Next GPT Handoff — Alpha 0.4
+# Next GPT Handoff — Alpha 0.6
 
 **Project:** SAND REMOVE  
 **Repository:** https://github.com/goodselldartangan-star/Sand_game.github.io  
-**Default branch:** main  
-**Current working branch:** work/gameplay-heightfield-mobile  
-**Current source milestone:** Alpha 0.4  
-**Gameplay language:** Blood 0.0.26  
+**Default branch:** `main`  
+**Gameplay/simulation:** Blood 0.0.26  
+**Renderer:** Three.js 0.188.0  
 **Live website:** https://goodselldartangan-star.github.io/Sand_game.github.io/
 
-## Current direction
+## Owner's vision
 
-The project has moved from the 2D heightfield prototype to a real 3D scene with individually addressable gameplay grains. Prefer Blood for authoritative simulation, inventory, voxel occupancy, removal, and settling. Browser JavaScript is for Three.js rendering, camera/input, save transport, and UI.
+Mobile-first first-person 3D beach excavation. Start with bare hands and exactly one grain of carry capacity; target individual grains; sell at a physical Field Buyer; use direct cash to buy larger bags/tools; permanently change sand terrain. Ocean/tides, underground digging, freely placeable buildings, contracts, automation, expanding beaches, and long-term prestige are part of the broader direction, but several remain future milestones.
 
-## Key files
+## Current source milestone and proof
 
-- game/blood/sand_core.blood — economy plus 3D voxel world generation, removal, settling, and surface queries.
-- game/blood/package.blood — explicit FFI symbol allowlist.
-- game/src/blood-core.mjs — ABI adapter and Blood-owned voxel-volume memory.
-- game/src/renderer3d.mjs — Three.js scene, instanced grain rendering, and crosshair ray-march.
-- game/src/world-config.mjs — volume dimensions and visible grain scale.
-- game/src/main.mjs — controls, game loop, save migration, shop, and browser-to-Blood coordination.
+Alpha 0.6 is committed on `main`. GitHub Actions run [#52796286426](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/52796286426) passed:
+- Blood 0.0.26 checks, tests, and WebAssembly build.
+- Real compiled-WASM integration tests.
+- Desktop and portrait Playwright/WebGL smoke tests with grain selection/removal.
+- Buyer visibility safe margin and mobile HUD non-overlap.
+- GitHub Pages deployment.
 
-## Current model
+The run's `3d-browser-smoke-screenshots` artifact contains desktop-before-dig, desktop-after-dig, and mobile portrait screenshots. These were inspected after CI.
 
-- 96 × 48 × 96 grid, one byte per cell; 1 means one grain exists, 0 means empty.
-- The camera ray marches the voxel buffer to select the first occupied cell under the crosshair.
-- Blood removes the targeted grain; the shovel can remove one touching neighbor if there is remaining bag space.
-- Blood applies a small, bounded falling/diagonal-slide pass around the dig point.
-- Three.js draws the cells as one instanced mesh, not one scene object per grain.
-- The particles are deliberately enlarged gameplay grains, not literal millimetre sand.
-- Save version 4 stores the voxel byte volume. Older 2D saves retain economy but regenerate the 3D terrain.
+## Current playable loop
 
-## Verified automated build
+1. Start with bare hands, capacity 1.
+2. Aim at an individual visible grain; DIG/F removes exactly one.
+3. Full bag prevents another removal.
+4. Walk to the compact Field Buyer and sell for $1 per grain.
+5. First capacity upgrade costs $1 and changes bag 1 → 5.
+6. Earn $5 and buy shovel; it removes up to two touching grains per action, constrained by bag space.
 
-GitHub Actions run [#52679833588](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/52679517074) passed:
-- Blood 0.0.26 check, lint (0 findings), and 11 Blood tests.
-- Blood WebAssembly build.
-- 12 JavaScript and compiled-WASM integration tests, 0 failures.
+## Main files
 
-## Remaining finish gate
+- `game/blood/sand_core.blood` — inventory, economy, volume generation, exact grain removal, local settling, surface queries.
+- `game/blood/sand_core_tests.blood`, `sand_world_tests.blood` — Blood tests.
+- `game/src/blood-core.mjs` — WebAssembly ABI and volume memory adapter.
+- `game/src/renderer3d.mjs` — Three.js beach, water, buyer, hands/tools, instanced particles, grain ray targeting.
+- `game/src/world-config.mjs` — grid dimensions, cell scale, beach layout, spawn and buyer.
+- `game/src/main.mjs` — browser host, movement, controls, save v6, shop, Blood calls.
+- `game/tests/browser-smoke.mjs` — desktop/portrait WebGL smoke tests and layout checks.
+- `.github/workflows/build-and-deploy.yml` — Blood build, WASM integration, browser smoke, Pages deployment.
 
-1. Verify WebGL startup and grain targeting in Chromium at desktop and mobile viewport sizes.
-2. Owner test laptop controls, pointer lock, digging, and Field Buyer interactions.
-3. Owner test physical Android Chrome: multi-touch pad/look/DIG/SPRINT, orientation, FPS, memory, and heat.
-4. Improve local avalanches and tool-shaped excavation after the 3D controls are accepted.
+## Explicit limits
 
-## Known risks
+- Grid is 128 × 40 × 240, 0.045 m/cell. This is enlarged gameplay-grain scale, not real mm sand.
+- Local settling is bounded/approximate, not a full granular DEM solver.
+- Water waves/foam animate but no tide-level change, wet-sand cohesion, flooding, or tide interaction exists yet.
+- The world is finite; chunked expansion, underground tunnels/overhangs, and freely placeable facilities remain future work.
+- No physical Android phone or owner computer acceptance has been done.
 
-- Three.js is loaded from a pinned CDN import; the browser needs that network dependency.
-- The voxel simulation is a first coarse grain prototype, not a complete granular physics solver.
-- Physical Android performance/thermal results have not been measured.
+## First action for next GPT
+
+Ask the owner to play the live version on their computer and physical Android phone. Record whether the station placement, first-person hands, sand scale, beach/ocean view, grain targeting, and mobile HUD feel right. Do not redo the already-green Blood/WASM work unless a change breaks it.
+
+## Feedback to request
+
+- Device/browser and phone model/Chrome version.
+- Did the opening view look like a beach rather than a mound? Is the ocean/shoreline visible?
+- Is the Field Buyer too big, too small, or in a good place? Can you see it without losing the sand target?
+- Do the bare hands look right? Are the visible grains too big/too small?
+- Does the reticle reliably target a grain? Is the exact one-grain first dig satisfying?
+- Do mobile instructions/buttons avoid blocking cash/inventory? Are walking, looking and digging comfortable together?
+- Any lag/stutter/heat/crash/save loss and reproducible steps.
+- What should next be prioritized: more realistic sand avalanches, tides/wet sand, underground digging, or a contract?
+
+## Rules
+
+GitHub is the source of truth. Fetch latest main/tree/files before editing. Keep gameplay rules in Blood and visuals in Three.js/browser host. Do not describe approximate local settling as full physical sand simulation. Update status, task board, work log, architecture, and this handoff after meaningful changes.

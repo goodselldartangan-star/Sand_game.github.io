@@ -1,49 +1,53 @@
 # Task Board
 
-Use OPEN, IN PROGRESS, BLOCKED, or DONE. Update owner and evidence when changing status.
+Use OPEN, IN PROGRESS, BLOCKED, or DONE. Record owner and evidence when changing status.
 
-## Complete — Alpha 0.2 / 0.2.1
+## Complete — Alpha 0.2–0.5 foundation
 
-- [x] BLOOD-001 — pin Blood 0.0.26 and implement gameplay transitions.
-- [x] BLOOD-002 — Blood gameplay rule tests.
-- [x] WASM-001 — compile Blood gameplay to WebAssembly.
-- [x] WASM-002 — integration test the actual compiled module.
-- [x] DESKTOP-001 — keyboard/mouse desktop controls and pointer lock.
-- [x] TOUCH-001 — touch movement pad, look-drag, and hold DIG.
-- [x] GAME-001 — $5 shovel progression.
-- [x] MOVE-001 — camera-relative movement math and regression tests.
-- [x] MOVE-002 — visible world-anchored beach cues and distance readout.
-- [x] PLAY-MOVE-001 — Chromium smoke test for visible desktop movement.
-- [x] HANDOFF-001 — multi-GPT handoff and work log.
+- [x] Blood 0.0.26 authoritative inventory/economy and WASM integration.
+- [x] Desktop controls: WASD/arrows, mouse-look/pointer lock, Esc, F dig, E buyer, Shift sprint.
+- [x] Mobile controls: joystick, drag-look, hold DIG, hold SPRINT, independent touch pointers.
+- [x] Three.js 3D renderer and instanced grain particles.
+- [x] Blood-owned voxel occupancy, exact grain selection/removal, shovel neighbour removal, local settling.
+- [x] Save migration retaining economy/progression as world representation changes.
 
-## Complete — Alpha 0.3 controls baseline
+## Complete — Alpha 0.6 beach composition and visual verification
 
-- [x] TOUCH-002 — hold-to-sprint, pointer cancellation cleanup, safe-area and dynamic viewport sizing.
+- [x] BEACH-001 — opening beach bank, ocean, shoreline foam, sky, and animated water.
+- [x] VIEWMODEL-001 — visible bare hands at start; tool viewmodel changes after shovel purchase.
+- [x] BUYER-001 — kiosk visible but offset from crosshair; compact enough for desktop and portrait view.
+- [x] HUD-001 — mobile control hint moved below bag/cash HUD; browser geometry test prevents overlap.
+- [x] WORLD-001 — larger 128 × 40 × 240 Blood grain volume and v6 save migration.
+- [x] PLAY-WEBGL-001 — real Blood-WASM WebGL smoke tests, desktop and portrait viewports.
+- [x] DEPLOY-001 — successful Pages deployment on current main.
 
-## Complete — Alpha 0.4 3D grain foundation
+## P0 — owner acceptance
 
-- [x] REAL3D-001 — Three.js WebGL 3D first-person scene and instanced grain rendering.
-- [x] GRAIN-001 — Blood-owned voxel occupancy volume with exact coordinate removal and shovel neighbor removal.
-- [x] GRAIN-002 — bounded local gravity and diagonal-slide settling in Blood.
-- [x] SAVE-004 — persist/restore voxel bytes while retaining legacy economy saves.
-- [x] TEST-BLOOD-3D-001 — Blood 0.0.26 checks/lint/tests, WASM build, and compiled-WASM integration. CI run [#52679833588](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/52679517074): 11 Blood tests and 12 JavaScript/compiled-WASM tests passed.
+- [ ] PLAY-OWNER-001 — owner play-test desktop camera, grain aim, dig, pointer lock, buyer, sale, upgrades.
+- [ ] ANDROID-OWNER-001 — owner test on physical Android Chrome: touch, portrait/landscape, safe areas, FPS, memory, heat.
 
-## P0 — browser and owner acceptance
+## P1 — core simulation/gameplay improvements
 
-- [ ] WEBGL-001 — visually smoke test the Three.js renderer and crosshair grain targeting in desktop/mobile browsers.
-- [ ] PLAY-001 — owner confirm desktop camera movement, grain targeting, dig, pointer lock, and buyer interactions.
-- [ ] ANDROID-001 — physical Android Chrome: joystick/look/dig/sprint multi-touch, safe areas, FPS, memory, portrait/landscape.
-
-## P1 — deeper physical feel
-
-- [ ] GRAIN-003 — improve grain avalanches/heap stability, contact support, and tool-shaped excavation.
-- [ ] PERF-001 — profile particle counts, frame times, save/load cost, and thermal behavior on phones.
+- [ ] GRAIN-003 — improve avalanche flow, contact support, heap stability, and tool-shaped excavation; profile before raising grain count.
+- [ ] PERF-001 — profile frame time, draw calls, voxel updates, save/load, memory, and thermal behaviour on lower-end phones.
+- [ ] TIDE-001 — changing waterline/tide level, wet sand, hole flooding, and shoreline interaction.
+- [ ] WORLD-CHUNK-001 — chunked terrain expansion and save streaming beyond current finite volume.
+- [ ] UNDERGROUND-001 — tunnels/overhangs with sensible collapse and player collision.
 - [ ] GAME-002 — first contract/challenge with Blood-owned reward logic.
-- [ ] WATER-001 — shoreline/tides/wet sand interacting with the grain volume.
-- [ ] SAVE-005 — save migration, recovery/export, and corrupted-volume repair tests.
 
 ## P2 — expansion
 
-- [ ] BUILD-001 — foundations/placeables interacting with removable sand.
-- [ ] AREA-001 — beach expansion unlocked by money and removed-sand milestones.
-- [ ] AUTO-001 — prototype one owned helper machine.
+- [ ] BUILD-001 — freely placeable facilities/foundations interacting with removable terrain.
+- [ ] AREA-001 — new beach areas unlocked by money and removed-sand milestones.
+- [ ] AUTO-001 — helper machinery and owned operations.
+- [ ] PRESTIGE-001 — define rebirth/permanent bonuses and long-term progression.
+
+## Task template
+
+- ID / title:
+- Owner:
+- Status:
+- Files to edit:
+- Acceptance criteria:
+- Tests / evidence:
+- Handoff notes:

@@ -1,17 +1,23 @@
 # Work Log
 
-## Alpha 0.3 — playable terrain and phone controls
+## Alpha 0.6 — beach composition / visual acceptance pass
 
-- Added the sparse heightfield and touch sprint controls.
-- Alpha 0.3 tests and Blood/WASM CI passed before beginning the 3D replacement.
+- Inspected latest GitHub source and the actual Playwright screenshots, not only code.
+- Found major opening-view mismatches: shore/ocean obscured, buyer outside/overlapping the view, missing first-person hands, and overly regular/large grains.
+- Reshaped Blood world generation into a low, wind-shaped bank with deterministic surface variation.
+- Created a proper beach/ocean split with animated water and shoreline foam; shortened ground plane so it no longer covers water.
+- Added visible bare-hands viewmodel and a compact first-person shovel viewmodel.
+- Added crosshair target ring/selection feedback and browser smoke assertion that a real occupied Blood voxel is selected and removed.
+- Moved the buyer kiosk into the opening view, corrected sign texture, reduced the kiosk scale, and adjusted its placement for portrait.
+- Moved the mobile help instructions below the inventory/cash HUD; added a Playwright bounding-box non-overlap assertion.
+- Expanded terrain volume from 128 × 40 × 160 to 128 × 40 × 240 and bumped save schema to v6. Version 5 and earlier economy/progression are preserved while mismatched volume dimensions regenerate.
+- Last visual test caught portrait kiosk clipping even though its centre point was visible. Tightened the buyer safe-margin projection threshold to 0.75 NDC and adjusted the kiosk to remain inside portrait framing; scale is now 0.34.
+- GitHub Actions run [#52796286426](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/52796286426) passed Blood tests, real-WASM integration, desktop + portrait WebGL smoke tests, and Pages deployment. Screenshot artifact from this run was inspected; kiosk is visible in portrait, sign readable, mobile help is below stats.
+- Physical laptop and Android acceptance remain with the owner; Chromium emulation cannot validate phone thermal behaviour.
 
-## Alpha 0.4 — real 3D and discrete grains
+## Known next work
 
-- Replaced the browser's canvas-perspective renderer with a Three.js WebGL scene and an instanced grain mesh.
-- Added Blood exports for a 3D u8 occupancy volume, world generation, grain counts, exact hand/shovel removal, bounded local gravity/diagonal settling, and surface-height queries.
-- Expanded the Blood WebAssembly adapter to allocate the volume in module memory and persist/copy it as a save payload.
-- Replaced the old heightfield interaction with crosshair ray-marching to an occupied cell; Blood is authoritative for removing grains and changing inventory.
-- Updated the game shell, controls text, and save schema to v4. Legacy economy state is retained, while the old 2D terrain is regenerated as a new 3D volume.
-- Added Blood world tests and compiled-WASM integration coverage.
-- GitHub Actions run #52679833588 passed: Blood 0.0.26 check passed, 0 lint findings, 11 Blood tests passed, WebAssembly built, and all 12 JavaScript/compiled-WASM tests passed.
-- Browser/WebGL visual smoke testing was not completed because the current development environment could not resolve jsDelivr. Real laptop and Android testing also remains open.
+- Gather owner feedback on kiosk placement/size and control comfort.
+- Profile lower-end Android performance before expanding grain counts.
+- Work on stable local avalanches and tool-shaped excavation.
+- Then implement tide/wet-sand interaction and chunked beach expansion.

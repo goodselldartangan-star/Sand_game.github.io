@@ -1,39 +1,44 @@
-# Architecture — Alpha 0.4
+# Architecture — Alpha 0.6
 
 ## Layers
 
-1. Browser shell — game/index.html, game/styles.css; pinned Three.js import map.
-2. Browser host — game/src/main.mjs: input, camera/player state, HUD, shop, save transport.
-3. World configuration — game/src/world-config.mjs: fixed voxel dimensions and grain scale.
-4. 3D renderer — game/src/renderer3d.mjs: Three.js perspective scene, instanced grain rendering, crosshair ray-march.
-5. Movement math — game/src/movement.mjs: camera-relative desktop/touch movement and sprint.
-6. Blood bridge — game/src/blood-core.mjs: WASM ABI, state record, and Blood-owned voxel volume in linear memory.
-7. Gameplay and simulation authority — game/blood/sand_core.blood: inventory, economy, voxel generation, grain removal, settling, surface queries.
+1. **Browser shell:** `game/index.html`, `game/styles.css`; responsive HUD, desktop instructions, touch pad, dig/sprint controls, buyer panel.
+2. **Browser host:** `game/src/main.mjs`; camera/player state, keyboard/mouse/touch input, ray target polling, HUD, shop, save transport.
+3. **World configuration:** `game/src/world-config.mjs`; 128 × 40 × 240 grid, cell scale, spawn, buyer, shoreline.
+4. **3D renderer:** `game/src/renderer3d.mjs`; Three.js scene, sky/lighting, ocean, foam, buyer model, hand/tool viewmodel, instanced grains, crosshair ray-march.
+5. **Movement helpers:** `game/src/movement.mjs`; camera-relative movement, sprint and collision/surface adjustment.
+6. **Blood bridge:** `game/src/blood-core.mjs`; WASM ABI, state record, and Blood-owned voxel volume in linear memory.
+7. **Simulation authority:** `game/blood/sand_core.blood`; inventory/economy, voxel generation, exact removal, local settling and surface queries.
 
 ## Grain world
 
-The current prototype uses a 96 × 48 × 96 u8 occupancy grid. A value of one means one gameplay grain exists at that cell; zero means the cell is empty. The volume is allocated in Blood's WebAssembly linear memory and is mutated only by Blood exports.
+- Grid: 128 × 40 × 240 `u8` cells (1,228,800 bytes). One means one gameplay grain exists; zero means empty.
+- Cell pitch: 0.045 m. This scale is enlarged for readability and phone targeting, not literal microscopic sand.
+- The camera ray-marches from the center reticle to an occupied cell. The selected integer coordinate is sent to Blood.
+- Blood removes the selected grain, updates the bag atomically, and runs a bounded local falling/diagonal-slide pass. The shovel can remove a touching neighbour when bag space remains.
+- Three.js uses instanced rendering; it does not create or simulate authoritative grains itself.
 
-The camera renderer uses instanced low-poly particle geometry. It reads occupancy bytes to refresh visible instance transforms/colors, but does not create, remove, or simulate grains. Crosshair ray marching returns an occupied voxel coordinate; Blood performs the removal and inventory transaction. A local, bounded Blood settling pass moves grains down or diagonally into empty cells. The browser uses a Blood surface-height query to keep the camera above the top surface.
+## Beach composition
 
-The current cells are intentionally larger than physical beach sand grains so individual gameplay particles are visible and can be selected on phone screens. The simulation is a coarse discrete-grain prototype, not a million-particle fluid/DEM solver.
+- The spawn is on open beach, looking toward a low wind-shaped bank and ocean.
+- The animated water/foam provides a shoreline cue; it does not yet change water level or wet-sand physics.
+- The Field Buyer is a compact kiosk placed off the crosshair line and must remain inside the desktop/portrait safe view.
+- Bare hands appear at startup; the shovel replaces the right-hand tool after purchase.
 
-## Phone and desktop input
+## Inputs
 
-- Desktop: WASD/arrows, pointer-lock mouse-look with Esc release, drag-look fallback, F dig, E buyer, Shift sprint.
-- Touch: pointer-tracked movement pad, drag-look, hold DIG, hold SPRINT; independent pointer IDs allow simultaneous movement and digging.
-- Viewport dimensions follow visualViewport; resize and orientation changes update the WebGL renderer.
-- Coarse-pointer displays cap device pixel ratio lower to reduce fill cost.
-- Focus loss and page hiding clear held movement/dig/sprint states.
+- Desktop: WASD/arrows, pointer-lock mouse-look with Esc release, F dig, E buyer, Shift sprint.
+- Touch: movement pad, drag-look, hold DIG, hold SPRINT, separate pointers for simultaneous controls.
+- Mobile help instructions are below the stats HUD to avoid covering inventory/cash.
 
-## Save model
+## Saves
 
-Save schema v4 stores voxel occupancy as Base64 plus economy/player state. Alpha 0.2/0.3 saves retain money, inventory, upgrades, and removed-grain totals but generate a fresh 3D volume; the old 2D heightfield cannot map one-to-one to 3D occupied cells.
+Schema v6 stores the voxel byte volume plus economy/player state. Earlier schemas retain player progression but regenerate a new voxel volume if dimensions/terrain representation differ.
 
 ## Performance boundaries
 
-- One instanced draw call renders the grain set; do not create a scene object per grain.
-- Blood uses a fixed-size byte volume, bounded at 96 × 48 × 96 cells.
-- Grain settling is restricted to a small radius around the scoop and a few passes.
-- Rendering resolution is capped lower on coarse-pointer devices.
-- Real Android FPS, memory, heat, and browser testing are still outstanding.
+- One instanced mesh renders the grain set; do not add one scene object per grain.
+- Keep local settling bounded to a small neighbourhood near excavation.
+- Coarse-pointer mode caps pixel ratio to control mobile fill cost.
+- The volume is finite; chunk streaming is a later task.
+- Physical Android frame-rate, memory, and thermal measurements are still required.

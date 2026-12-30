@@ -1,19 +1,20 @@
-# Decisions & Open Questions — Alpha 0.4
+# Decisions & Open Questions — Alpha 0.6
 
 ## Accepted
 
-- Blood 0.0.26 remains pinned and owns gameplay rules and voxel simulation whenever practical.
-- Three.js provides the real 3D WebGL scene and instanced rendering; it does not own grain occupancy or gameplay outcomes.
-- Each occupied voxel is one removable gameplay grain. One hand scoop removes one; the shovel can remove one adjacent grain as a second unit.
-- A small Blood-owned local settle pass moves unsupported grains downward or diagonally.
-- Save schema v4 stores the world occupancy bytes plus the existing economy/player state.
-- Earlier 2D saves retain currency/inventory/progression but start a newly generated 3D volume.
-- Visible gameplay grains are intentionally enlarged for mobile targeting; not literal mm-scale particles.
+- Blood 0.0.26 owns inventory/economy and authoritative voxel grain state/simulation.
+- Three.js renders the beach and instanced grains; it does not own authoritative grain creation/removal.
+- The current world uses 128 × 40 × 240 cells at 0.045 m/cell. This is enlarged gameplay scale, not literal real sand size.
+- A bare-hands scoop removes exactly one grain; the shovel can remove one adjacent grain as a second unit.
+- A full bag blocks further collection until sold at the Field Buyer.
+- The first capacity upgrade is $1 (capacity 1 → 5); the shovel costs $5.
+- Opening scene should show ocean/shoreline, sand bank, first-person hands, and a small buyer kiosk visible off the central grain target.
+- Desktop and mobile controls remain first-class; mobile help must not overlap inventory/cash.
 
 ## Open
 
-- What particle count and grid resolution are safe on the owner's Android device?
-- How many local settling passes feel satisfying without stutter?
-- Should long-term terrain use a chunked sparse voxel structure rather than the current fixed local volume?
-- How should water/tides and wet-sand cohesion affect grain movement?
-- Tool-specific excavation shapes, bucket/funnel transfer, and contracts.
+- What grain count, grid pitch, settling neighbourhood, and quality settings are safe on the owner's Android hardware?
+- Improve granular avalanches, pile support, and excavation shapes without high mobile cost.
+- Add actual tide-level changes, wet-sand cohesion, and hole flooding.
+- Decide how the beach expands through chunked voxel storage and save streaming.
+- Tunnels/overhangs, player collision, freely placeable facilities, contracts, machines, and prestige progression.
