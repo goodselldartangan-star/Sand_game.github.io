@@ -13,7 +13,7 @@ const terrain = createTerrain();
 const keys = new Set();
 let core, ready = false, shopOpen = false, locked = false;
 let vw = innerWidth, vh = innerHeight, dpr = Math.min(devicePixelRatio || 1, 1.75);
-let drag = null, stick = { x: 0, y: 0 }, padPointer = null, sprintPointer = null, sprintTouch = false;
+let drag = null, stick = { x: 0, y: 0 }, padPointer = null, sprintPointer = null, sprintTouch = false, digPointer = null;
 let digTimer = null, noticeTimer = 0, lastSave = 0, lastFrame = performance.now();
 
 function resize() {
@@ -100,7 +100,7 @@ function dig() {
   save(); updateUI(); notice(amount === 1 ? 'One grain collected.' : amount + ' grains collected with the shovel.');
 }
 function startDig() { if (digTimer !== null) return; dig(); digTimer = setInterval(dig, 560); }
-function stopDig() { if (digTimer !== null) clearInterval(digTimer); digTimer = null; }
+function stopDig() { digPointer = null; if (digTimer !== null) clearInterval(digTimer); digTimer = null; }
 function openShop() {
   if (!ready || !nearBuyer()) { notice('Move closer to the Field Buyer.'); return; }
   if (document.pointerLockElement === canvas) document.exitPointerLock();
@@ -113,8 +113,16 @@ function sell() {
 }
 function upgradeBag() { const before = state.capacity, after = core.upgradeCapacity(state); if (!after) return; save(); updateUI(); notice('Bag upgraded: ' + before + ' → ' + after + ' grains.'); }
 function buyShovel() { if (!core.buyShovel(state)) return; save(); updateUI(); notice('Shovel purchased — up to two grains per scoop.'); }
-$('#dig').addEventListener('pointerdown', (e) => { if (e.button !== undefined && e.button !== 0) return; e.preventDefault(); startDig(); });
-addEventListener('pointerup', stopDig); addEventListener('pointercancel', stopDig);
+$('#dig').addEventListener('pointerdown', (e) => {
+  if ((e.button !== undefined && e.button !== 0) || digPointer !== null) return;
+  e.preventDefault(); digPointer = e.pointerId; startDig();
+});
+function finishDigPointer(e) {
+  if (digPointer === null || (e && e.pointerId !== digPointer)) return;
+  digPointer = null; stopDig();
+}
+addEventListener('pointerup', finishDigPointer);
+addEventListener('pointercancel', finishDigPointer);
 $('#use').addEventListener('click', openShop); $('#sell').addEventListener('click', sell);
 $('#upgrade').addEventListener('click', upgradeBag); $('#shovel').addEventListener('click', buyShovel); $('#close').addEventListener('click', closeShop);
 $('#shop').addEventListener('click', (e) => { if (e.target === $('#shop')) closeShop(); });
