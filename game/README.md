@@ -25,7 +25,7 @@ Open `http://localhost:8000/`.
 
 ## Phone and tablet controls
 
-Use the left movement pad to walk, drag the beach to look, and hold **DIG** to excavate. Hold **SPRINT** for faster movement. Approach the buyer and tap **USE BUYER**. The controls respect display safe areas and resize with mobile browser viewport/orientation changes.
+Use the left movement pad to walk, drag the beach to look, and hold **DIG** to excavate. The joystick and DIG use independent touch pointers, so moving and digging can happen at the same time. Hold **SPRINT** for faster movement. Approach the buyer and tap **USE BUYER**. The controls respect display safe areas and resize with mobile browser viewport/orientation changes.
 
 ## Gameplay loop
 
