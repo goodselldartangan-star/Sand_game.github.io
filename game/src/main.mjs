@@ -101,9 +101,9 @@ function loadSave() {
       return true;
     }
 
-    // Preserve economy from previous 2D builds. A new 3D sand volume is
-    // generated once; the old flat/heightfield representation cannot map
-    // losslessly to individual spatial grains.
+    // Preserve progression from older terrain revisions. Voxel volumes
+    // with different dimensions are regenerated rather than resampled,
+    // because their cell coordinates do not map one-to-one.
     if ((data.version === 4 || data.version === 3 || data.version === 2) && data.economy) {
       Object.assign(state, data.economy);
       restorePlayer({ ...WORLD_CONFIG.spawn, yaw: 0, pitch: -0.2, walked: 0 });

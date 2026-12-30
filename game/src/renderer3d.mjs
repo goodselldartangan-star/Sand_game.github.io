@@ -85,7 +85,7 @@ function addBuyerStation(scene, x, z, baseY, facingYaw) {
   const group = new THREE.Group();
   group.position.set(x, baseY, z);
   group.rotation.y = facingYaw;
-  group.scale.setScalar(0.52);
+  group.scale.setScalar(0.45);
 
   const wood = new THREE.MeshStandardMaterial({ color: 0x9b7048, roughness: 0.92 });
   const woodLight = new THREE.MeshStandardMaterial({ color: 0xc0925f, roughness: 0.88 });
@@ -147,9 +147,7 @@ function addBuyerStation(scene, x, z, baseY, facingYaw) {
   labelCanvas.width = 512;
   labelCanvas.height = 128;
   const labelContext = labelCanvas.getContext('2d');
-  labelContext.translate(labelCanvas.width, 0);
-  labelContext.scale(-1, 1);
-  labelContext.fillStyle = '#29474a';
+    labelContext.fillStyle = '#29474a';
   labelContext.font = '900 78px system-ui';
   labelContext.textAlign = 'center';
   labelContext.textBaseline = 'middle';
