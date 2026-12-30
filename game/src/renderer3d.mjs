@@ -85,7 +85,7 @@ export function create3DWorld(canvas, config) {
     new THREE.MeshStandardMaterial({ color: 0xd5b77f, roughness: 1, metalness: 0 })
   );
   ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -0.09;
+  ground.position.y = 0;
   ground.receiveShadow = false;
   scene.add(ground);
 
@@ -130,7 +130,7 @@ export function create3DWorld(canvas, config) {
     return {
       x: (ix - width * 0.5 + 0.5) * cellSize,
       y: (iy + 0.5) * cellSize,
-      z: (iz + 0.5) * cellSize,
+      z: (iz - depth * 0.5 + 0.5) * cellSize,
     };
   }
 
@@ -196,7 +196,7 @@ export function create3DWorld(canvas, config) {
       sample.copy(direction).multiplyScalar(distance).add(camera.position);
       const x = Math.floor(sample.x / cellSize + width * 0.5);
       const y = Math.floor(sample.y / cellSize);
-      const z = Math.floor(sample.z / cellSize);
+      const z = Math.floor(sample.z / cellSize + depth * 0.5);
       if (x < 0 || x >= width || y < 0 || y >= height || z < 0 || z >= depth) continue;
       const index = (y * depth + z) * width + x;
       if (cells[index] !== 0) return { x, y, z, distance };
@@ -206,6 +206,19 @@ export function create3DWorld(canvas, config) {
 
   function render() {
     renderer.render(scene, camera);
+  }
+
+  function getRenderStats() {
+    const gl = renderer.getContext();
+    return {
+      backend: 'WebGL',
+      version: gl.getParameter(gl.VERSION),
+      grainInstances: grains.count,
+      drawCalls: renderer.info.render.calls,
+      triangles: renderer.info.render.triangles,
+      canvasWidth: renderer.domElement.width,
+      canvasHeight: renderer.domElement.height,
+    };
   }
 
   function dispose() {
@@ -228,6 +241,7 @@ export function create3DWorld(canvas, config) {
     findDigTarget,
     dispose,
     get grainCount() { return grains.count; },
+    getRenderStats,
     get camera() { return camera; },
   };
 }
