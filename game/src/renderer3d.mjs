@@ -184,11 +184,11 @@ export function create3DWorld(canvas, config) {
         // The grid cell is only a broad-phase hit. Confirm the camera ray
         // intersects the actual low-poly grain rendered at this cell.
         const hash = grainHash(x, y, z);
-        const size = 0.78 + ((hash >>> 8) & 31) / 150;
+        const size = 0.70 + ((hash >>> 8) & 31) / 125;
         const pos = worldPosition(x, y, z);
-        const centerX = pos.x + ((((hash >>> 3) & 15) / 15) - 0.5) * cellSize * 0.12;
-        const centerY = pos.y;
-        const centerZ = pos.z + ((((hash >>> 13) & 15) / 15) - 0.5) * cellSize * 0.12;
+        const centerX = pos.x + ((((hash >>> 3) & 31) / 31) - 0.5) * cellSize * 0.30;
+        const centerY = pos.y + (((hash >>> 21) & 7) / 7) * cellSize * 0.055;
+        const centerZ = pos.z + ((((hash >>> 13) & 31) / 31) - 0.5) * cellSize * 0.30;
         const toX = centerX - camera.position.x;
         const toY = centerY - camera.position.y;
         const toZ = centerZ - camera.position.z;
