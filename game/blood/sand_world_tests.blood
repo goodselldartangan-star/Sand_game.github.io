@@ -41,7 +41,7 @@ test "shovel removes two adjacent voxels while respecting remaining bag space" {
 
 test "local grain settling moves floating grains without changing their count" {
     let cells = Vec.filled<u8>(6 * 8 * 6, 0)
-    let at = ((4 * 6 + 3) * 6 + 3).to_u64()
+    let at: u64 = (4 * 6 + 3) * 6 + 3
     cells[at] = 1
     assert count_world_grains(cells) == 1
     assert settle_world_grains(mut cells, 6, 8, 6, 3, 3, 2, 3) == 3
