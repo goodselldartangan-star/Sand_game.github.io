@@ -1,0 +1,70 @@
+namespace sand_core
+
+test "new game starts with exactly one grain of capacity" {
+    let state = GameState.new()
+    assert state.grains == 0
+    assert state.capacity == 1
+    assert state.cash == 0
+    assert state.tool_level == 0
+}
+
+test "first hand scoop collects exactly one grain and a full bag blocks more" {
+    let state = GameState.new()
+    assert collect(mut state) == 1
+    assert state.grains == 1
+    assert state.removed == 1
+    assert collect(mut state) == 0
+    assert state.grains == 1
+    assert state.removed == 1
+}
+
+test "selling empties the bag and adds one credit per grain" {
+    let state = GameState.new()
+    assert collect(mut state) == 1
+    assert sell(mut state) == 1
+    assert state.grains == 0
+    assert state.cash == 1
+}
+
+test "first bag upgrade costs one credit and raises capacity to five" {
+    let state = GameState.new()
+    collect(mut state)
+    sell(mut state)
+    assert upgrade_cost(state.capacity) == 1
+    assert upgrade_capacity(mut state) == 5
+    assert state.capacity == 5
+    assert state.cash == 0
+}
+
+test "shovel costs five credits and collects two grains per action" {
+    let state = GameState.new()
+    state.capacity = 5
+    state.cash = 5
+    assert buy_shovel(mut state) == 1
+    assert state.tool_level == 1
+    assert state.cash == 0
+    assert collect(mut state) == 2
+    assert state.grains == 2
+    assert state.removed == 2
+}
+
+test "shovel collection respects the remaining bag space" {
+    let state = GameState.new()
+    state.capacity = 5
+    state.grains = 4
+    state.tool_level = 1
+    assert collect(mut state) == 1
+    assert state.grains == 5
+    assert collect(mut state) == 0
+}
+
+test "save validation repairs invalid inventory bounds" {
+    let state = GameState.new()
+    state.capacity = 0
+    state.grains = 9
+    state.tool_level = 9
+    validate(mut state)
+    assert state.capacity == 1
+    assert state.grains == 1
+    assert state.tool_level == 1
+}

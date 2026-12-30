@@ -1,24 +1,24 @@
 # Decisions & Open Questions
 
-## Accepted for Alpha
-- Android mobile browsers first; desktop is for development.
-- Website game, with PWA installation as a later delivery step.
-- Blood is the target gameplay language; browser render/input may use a thin host adapter.
-- First-person camera, crosshair, touch look and movement.
-- Bare hands are the starting tool.
-- Starting capacity is exactly one grain; the first successful DIG collects one grain.
-- A full inventory blocks collecting more until sold.
-- Selling happens at a physical Field Buyer / dump station.
-- Initial sale value is one credit per grain.
-- First capacity upgrade: cost $1, capacity becomes five.
-- Single-player; no NPCs in the initial game.
-- Keep game source separate from design/coordination documents.
-- Don't commit to one full terrain representation until experiments are compared.
+## Accepted for Alpha 0.2
+
+- Android browser remains the primary platform; desktop is a supported play and development target.
+- Website game; GitHub Actions builds and publishes through GitHub Pages.
+- Blood `0.0.26` is pinned in `game/blood/package.blood` and owns gameplay economy/inventory rules.
+- Browser JavaScript is the host layer: rendering, camera, input, UI, save transport, and WASM bridge.
+- Gameplay ABI uses a flat `@repr(C)` five-`u32` state record.
+- Starting capacity is exactly one grain; first bare-hand scoop is exactly one grain.
+- Full bag blocks collection; direct sale at physical Field Buyer for one credit per grain.
+- First bag upgrade costs $1 and raises capacity to five.
+- First tool upgrade is a $5 shovel, yielding up to two grains per scoop.
+- Keyboard/mouse desktop controls: WASD/arrows, pointer-lock mouse-look, F dig, E buyer, Shift sprint; Esc releases pointer lock.
+- Touch joystick, drag-look, and hold-to-dig remain supported.
+- Gameplay quantity is exact; rendered grains and excavation marks remain representative.
 
 ## Open
-- Heightfield vs sparse voxels vs hybrid terrain.
-- Granular physics detail and performance budget.
-- Water/tide implementation.
-- Tool playstyles and skill-tree structure.
-- Contracts, area progression, prestige and specialized currencies.
-- Exact persistence/sync policy and hosting stack.
+
+- Verify the first real Blood build and GitHub Pages deployment.
+- Which terrain representation wins: heightfield, sparse voxels, or hybrid?
+- How much granular settling/collapse can mid-range Android sustain?
+- Exact tide/wet-sand simulation and save schema migration policy.
+- Tool progression after the first shovel, contracts, beach expansion, automation, prestige, and endgame.

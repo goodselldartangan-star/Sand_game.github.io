@@ -1,33 +1,42 @@
 # Multi-GPT Contribution Workflow
 
-This repository is shared work. Treat each GPT as a contributor, not as the sole owner.
+This repository is the shared source of truth. Work against `goodselldartangan-star/Sand_game.github.io`; do not create an unrelated local-only project or hand back a ZIP as the only updated deliverable.
 
 ## Start every task
-1. Read `README.md`, `PROJECT_STATUS.md`, `TASK_BOARD.md`, `DECISIONS.md`, and `ARCHITECTURE.md`.
-2. Select one task and mark it `IN PROGRESS`, naming the owner/session and intended files.
-3. Check recent commits and existing edits before changing files.
-4. Work in a focused branch such as `gpt/blood-wasm-core` or `gpt/android-controls`. Do not force-push.
+
+1. Read `NEXT_GPT_HANDOFF.md`, `PROJECT_STATUS.md`, `TASK_BOARD.md`, `DECISIONS.md`, and `ARCHITECTURE.md`.
+2. Inspect the latest `main` commit, tree, and GitHub Actions run before editing.
+3. Select a task and mark it `IN PROGRESS`, naming the owner/session and intended files.
+4. Prefer a focused branch and pull request for risky changes; never force-push.
+5. Preserve uncommitted or concurrent contributor work. Do not overwrite a file without inspecting its latest GitHub version.
 
 ## File ownership boundaries
-- `game/index.html`: browser shell, bootstrap, UI and presentation integration.
-- `game/src/` (when extracted from the full Alpha bundle): gameplay core and rendering modules.
-- `game/blood/`: Blood-owned simulation/economy core. Do not duplicate game rules in JS once WASM is authoritative.
-- `game/tests/`: regression and integration tests.
-- `description/`: studies, decisions, plans, status, and handoffs.
 
-If another contributor is editing the same files, coordinate first. Prefer small commits and additive changes. Never silently overwrite another contributor's work.
+- `game/index.html`, `game/styles.css`: shell, UI, layout, and accessibility.
+- `game/src/main.mjs`: browser host, input, camera, HUD, and save transport.
+- `game/src/renderer.mjs`: canvas presentation only.
+- `game/src/blood-core.mjs`: WebAssembly ABI adapter only; no duplicated gameplay rules.
+- `game/blood/`: authoritative gameplay rules and Blood tests.
+- `game/tests/`: adapter and compiled-WASM integration tests.
+- `.github/workflows/`: pinned toolchain, build, CI, and deployment.
+- `description/`: studies, decisions, task status, work log, and handoff.
 
 ## Definition of done
-- Acceptance criteria are met.
-- Relevant tests and checks were run; record exact commands and outcomes.
-- No claim is made for an unrun Blood build, Android device test, or browser test.
-- Update `PROJECT_STATUS.md`, `TASK_BOARD.md`, and `WORK_LOG.md`.
-- Add a handoff with files changed, known risks, and the next actionable task.
+
+- Gameplay rules are implemented in Blood, not duplicated in JavaScript.
+- Run `blood check`, `blood lint`, `blood test`, and the WebAssembly build with the pinned compiler.
+- Run `npm run check` and `npm test` with `REQUIRE_BLOOD_WASM=1` after building the real WASM module.
+- Verify desktop and touch controls; distinguish automated browser checks from physical-device tests.
+- Update `PROJECT_STATUS.md`, `TASK_BOARD.md`, `WORK_LOG.md`, and `NEXT_GPT_HANDOFF.md`.
+- Record exact commands, result, commit SHA, and limitations. Never claim a test or deployment that did not complete.
 
 ## Handoff format
+
 - Task ID / status:
+- Commit / branch:
 - Changes:
 - Files:
 - Tests and evidence:
 - Known limitations:
 - Next task:
+- Questions for the owner:

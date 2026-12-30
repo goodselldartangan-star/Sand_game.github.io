@@ -1,6 +1,6 @@
 Package {
     name: "sand_remove_core"
+    entry: "sand_core.main"
     src: "."
-    caps: []
-    test_caps: []
+    toolchain: "0.0.26"
 }

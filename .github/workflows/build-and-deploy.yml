@@ -1,0 +1,85 @@
+name: Build and deploy SAND REMOVE
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sand-remove-pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up pinned Blood compiler
+        uses: anomalyco/blood/.github/actions/setup-blood@v0.0.26
+        with:
+          working-directory: game/blood
+      - name: Install WebAssembly linker
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lld
+      - name: Check JavaScript host and tests
+        working-directory: game
+        run: |
+          npm run check
+          npm test
+      - name: Check, lint, and test Blood gameplay core
+        working-directory: game/blood
+        run: |
+          blood --version
+          blood check
+          blood lint
+          blood test
+      - name: Compile Blood gameplay core to WebAssembly
+        working-directory: game/blood
+        run: |
+          mkdir -p ../wasm
+          blood build sand_core.main --target wasm32-unknown-unknown --emit cdylib -o ../wasm/sand_core.wasm
+          test -s ../wasm/sand_core.wasm
+      - name: Run integration tests against the compiled Blood module
+        working-directory: game
+        env:
+          REQUIRE_BLOOD_WASM: '1'
+        run: npm test
+      - name: Prepare GitHub Pages site
+        if: github.event_name != 'pull_request'
+        run: |
+          mkdir -p _site/game
+          cp index.html _site/index.html
+          cp game/index.html game/styles.css _site/game/
+          cp -R game/src game/wasm _site/game/
+      - name: Upload GitHub Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Deploy site
+        id: deployment
+        uses: actions/deploy-pages@v4
