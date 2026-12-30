@@ -9,7 +9,7 @@ test "3D world initializes an occupied grain volume and reports its surface" {
     assert initial > width * depth
     assert count_world_grains(cells) == initial
     assert world_surface_height(cells, width, height, depth, 0, 0) >= 1
-    assert world_surface_height(cells, width, height, depth, width / 2, depth * 2 / 3) > 1
+    assert world_surface_height(cells, width, height, depth, width / 2, depth * 56 / 100) > 1
 }
 
 test "hand digging removes one exact voxel and respects a full bag" {

@@ -73,11 +73,17 @@ try {
   assert.ok(render.canvasWidth >= 800 && render.canvasHeight >= 600, 'The 3D canvas must have a real drawing buffer.');
   assert.ok(render.grainInstances > 1_000, 'The Three.js scene must contain thousands of individual grain instances.');
   assert.ok(render.drawCalls > 0 && render.triangles > 0, 'Three.js must submit actual 3D geometry to WebGL.');
+  assert.equal(render.shorelinePresent, true, 'A visible beach/ocean scene must include the shoreline and animated water surface.');
+  assert.equal(render.buyerVisibleFromCamera, true, 'The Field Buyer station must be visible from the first-person starting view.');
+  assert.equal(render.handsVisible, true, 'The starting bare-hands tool must be visible in first person.');
+
 
   await page.evaluate(() => window.__SAND_REMOVE_TEST__.aimAtFirstGrain());
   const target = await page.evaluate(() => window.__SAND_REMOVE_TEST__.getAimTarget());
   assert.ok(target && Number.isInteger(target.x) && Number.isInteger(target.y) && Number.isInteger(target.z),
     'The center crosshair must resolve to a real occupied Blood voxel.');
+  await page.waitForFunction(() => window.__SAND_REMOVE_TEST__.getRenderSnapshot().targetMarkerVisible);
+
 
   await mkdir('test-results', { recursive: true });
   await page.screenshot({ path: 'test-results/three-dimensional-sand-before-dig.png' });
@@ -92,7 +98,34 @@ try {
   assert.equal(afterRender.grainInstances, afterDig.grainCount, 'The Three.js instances must match Blood occupancy after removal.');
   await page.screenshot({ path: 'test-results/three-dimensional-sand-after-dig.png' });
 
-  assert.deepEqual(runtimeErrors, [], `Unexpected browser runtime errors: ${runtimeErrors.join(' | ')}`);
+    const mobilePage = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  });
+  const mobileErrors = [];
+  mobilePage.on('pageerror', error => mobileErrors.push(error.message));
+  mobilePage.on('console', message => {
+    if (message.type() === 'error') mobileErrors.push(message.text());
+  });
+  const mobileResponse = await mobilePage.goto(`${baseUrl}/?test=1`, { waitUntil: 'domcontentloaded' });
+  assert.equal(mobileResponse?.status(), 200, 'The mobile game page must load successfully.');
+  await mobilePage.waitForFunction(() => window.__SAND_REMOVE_TEST__?.getSnapshot().ready, null, { timeout: 90_000 });
+  const mobileRender = await mobilePage.evaluate(() => window.__SAND_REMOVE_TEST__.getRenderSnapshot());
+  assert.equal(mobileRender.backend, 'WebGL');
+  assert.equal(mobileRender.shorelinePresent, true);
+  assert.equal(mobileRender.handsVisible, true);
+  assert.ok(await mobilePage.locator('#pad').isVisible(), 'The touch movement pad must be visible on mobile.');
+  assert.ok(await mobilePage.locator('#sprint').isVisible(), 'The touch sprint button must be visible on mobile.');
+  assert.ok(await mobilePage.locator('#dig').isVisible(), 'The mobile DIG control must be visible.');
+  assert.ok(await mobilePage.locator('#mobile-help').isVisible(), 'Mobile-specific instructions must be visible.');
+  assert.equal(await mobilePage.locator('#desktop-help').isVisible(), false, 'Desktop instructions should not occupy the phone viewport.');
+  assert.ok(await mobilePage.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'The mobile game must not overflow horizontally.');
+  await mobilePage.screenshot({ path: 'test-results/three-dimensional-sand-mobile.png' });
+  await mobilePage.close();
+
+assert.deepEqual(runtimeErrors, [], `Unexpected browser runtime errors: ${runtimeErrors.join(' | ')}`);
   console.log(JSON.stringify({
     status: 'passed',
     backend: render.backend,
@@ -107,6 +140,7 @@ try {
     screenshots: [
       'test-results/three-dimensional-sand-before-dig.png',
       'test-results/three-dimensional-sand-after-dig.png',
+      'test-results/three-dimensional-sand-mobile.png',
     ],
   }, null, 2));
 } finally {

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#102b34">
   <meta name="description" content="A cozy first-person sand-removal incremental game.">
-  <title>SAND REMOVE — Alpha 0.4 · 3D Grain Field</title>
+  <title>SAND REMOVE — Alpha 0.5 · Beach Scene</title>
   <link rel="stylesheet" href="./styles.css">
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js"}}
@@ -15,7 +15,7 @@
   <main id="game-shell" aria-label="SAND REMOVE game">
     <canvas id="game" aria-label="Three-dimensional sand beach. Aim at individual grains to remove them. Click to capture the mouse and look around."></canvas>
     <header class="topbar">
-      <div class="brand pill">SAND REMOVE <span> / ALPHA 0.4</span></div>
+      <div class="brand pill">SAND REMOVE <span> / ALPHA 0.5</span></div>
       <div class="zone pill" id="zone">SUNLIT BEACH</div>
     </header>
     <section class="stats" aria-label="Game statistics">
@@ -25,15 +25,15 @@
       <div class="stat-card tool-card"><small>Tool</small><strong id="tool">BARE HANDS</strong></div>
     </section>
     <aside class="desktop-help" id="desktop-help" aria-label="Computer controls">
-      <strong>3D COMPUTER CONTROLS</strong>
+      <strong>COMPUTER CONTROLS</strong>
       <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move</span>
       <span><kbd>Mouse</kbd> look around</span>
       <span><kbd>F</kbd> remove grains · <kbd>E</kbd> buyer · <kbd>Esc</kbd> release mouse</span>
       <span class="help-note">Click the beach to capture your mouse.</span>
     </aside>
     <div class="mobile-help" id="mobile-help">Left pad to walk · drag to look · hold DIG to remove grains · hold SPRINT</div>
-    <div class="crosshair" aria-hidden="true"><i></i><b></b></div>
-    <div class="interaction-hint" id="hint">Aim at an individual sand grain. Your first bag holds exactly one grain.</div>
+    <div class="crosshair" id="crosshair" aria-hidden="true"><i></i><b></b></div>
+    <div class="interaction-hint" id="hint">Aim at a sand grain. Your first bag holds exactly one grain.</div>
     <footer class="controls">
       <div class="movement-controls"><div class="movement-pad" id="pad" aria-label="Movement joystick"><div class="pad-ring"></div><div class="stick" id="stick"></div></div></div>
       <button class="game-button sprint-button" id="sprint" type="button" aria-pressed="false">SPRINT</button>
@@ -52,7 +52,7 @@
       <p class="panel-footnote" id="shop-note">Walk back to the beach and keep digging.</p>
     </section>
     <div class="notice" id="notice" role="status" aria-live="polite"></div>
-    <div class="loading-screen" id="loading" role="status"><div class="loading-card"><div class="loading-mark">SR</div><strong>Loading 3D sand simulation…</strong><p id="loading-detail">Starting the Blood WebAssembly grain world.</p></div></div>
+    <div class="loading-screen" id="loading" role="status"><div class="loading-card"><div class="loading-mark">SR</div><strong>Loading the beach and sand grains…</strong><p id="loading-detail">Starting the Blood WebAssembly grain world.</p></div></div>
   </main>
   <script type="module" src="./src/main.mjs"></script>
 </body>

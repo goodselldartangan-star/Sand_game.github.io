@@ -5,8 +5,8 @@ import { WORLD_CONFIG } from './world-config.mjs';
 
 const $ = (selector) => document.querySelector(selector);
 const canvas = $('#game');
-const buyer = { x: 2.7, z: -0.65 };
-const world = { x: 0, z: -1.8, yaw: 0, pitch: -0.52, floorY: 0, walked: 0 };
+const buyer = { ...WORLD_CONFIG.buyer };
+const world = { ...WORLD_CONFIG.spawn, yaw: 0, pitch: -0.2, floorY: 0, walked: 0 };
 const state = { grains: 0, capacity: 1, cash: 0, removed: 0, tool_level: 0 };
 const keys = new Set();
 
@@ -40,9 +40,11 @@ addEventListener('resize', resize, { passive: true });
 window.visualViewport?.addEventListener('resize', resize, { passive: true });
 addEventListener('orientationchange', () => { resize(); setTimeout(resize, 180); }, { passive: true });
 
-const nearBuyer = () => Math.hypot(world.x - buyer.x, world.z - buyer.z) < 3.25;
+const nearBuyer = () => Math.hypot(world.x - buyer.x, world.z - buyer.z) < 2.7;
 const cellCount = WORLD_CONFIG.width * WORLD_CONFIG.height * WORLD_CONFIG.depth;
 let lastDistanceDisplay = -1;
+let lastAimUpdate = 0;
+let currentAimTarget = null;
 
 function updateDistanceDisplay(force = false) {
   const tenths = Math.floor(world.walked * 10);
@@ -77,8 +79,8 @@ function base64ToBytes(encoded, expectedLength) {
 }
 
 function restorePlayer(savedWorld = {}) {
-  world.x = Number.isFinite(Number(savedWorld.x)) ? Number(savedWorld.x) : 0;
-  world.z = Number.isFinite(Number(savedWorld.z)) ? Number(savedWorld.z) : -1.8;
+  world.x = Number.isFinite(Number(savedWorld.x)) ? Number(savedWorld.x) : WORLD_CONFIG.spawn.x;
+  world.z = Number.isFinite(Number(savedWorld.z)) ? Number(savedWorld.z) : WORLD_CONFIG.spawn.z;
   world.yaw = Number.isFinite(Number(savedWorld.yaw)) ? Number(savedWorld.yaw) : 0;
   world.pitch = Number.isFinite(Number(savedWorld.pitch)) ? Number(savedWorld.pitch) : -0.52;
   world.walked = Math.max(0, Number(savedWorld.walked) || 0);
@@ -90,7 +92,7 @@ function loadSave() {
     const data = JSON.parse(localStorage.getItem('sand-remove-save') || 'null');
     if (!data) return false;
 
-    if (data.version === 4 && data.economy) {
+    if (data.version === 5 && data.economy) {
       Object.assign(state, data.economy);
       restorePlayer(data.world);
       core.worldLoad(base64ToBytes(data.volume, cellCount), WORLD_CONFIG.width, WORLD_CONFIG.height, WORLD_CONFIG.depth);
@@ -102,9 +104,9 @@ function loadSave() {
     // Preserve economy from previous 2D builds. A new 3D sand volume is
     // generated once; the old flat/heightfield representation cannot map
     // losslessly to individual spatial grains.
-    if ((data.version === 3 || data.version === 2) && data.economy) {
+    if ((data.version === 4 || data.version === 3 || data.version === 2) && data.economy) {
       Object.assign(state, data.economy);
-      restorePlayer({ x: 0, z: -1.8, yaw: 0, pitch: -0.52, walked: 0 });
+      restorePlayer({ ...WORLD_CONFIG.spawn, yaw: 0, pitch: -0.2, walked: 0 });
       volumeDirty = true;
       return 'legacy';
     }
@@ -114,7 +116,7 @@ function loadSave() {
       state.capacity = Math.max(1, data.capacity | 0);
       state.cash = Math.max(0, data.cash | 0);
       state.removed = Math.max(0, data.removed | 0);
-      restorePlayer({ x: 0, z: -1.8, yaw: 0, pitch: -0.18, walked: 0 });
+      restorePlayer({ ...WORLD_CONFIG.spawn, yaw: 0, pitch: -0.2, walked: 0 });
       volumeDirty = true;
       return 'legacy';
     }
@@ -131,7 +133,7 @@ function save() {
     volumeDirty = false;
   }
   const data = {
-    version: 4,
+    version: 5,
     economy: { ...state },
     world: { x: world.x, z: world.z, yaw: world.yaw, pitch: world.pitch, walked: world.walked },
     volume: volumeSave,
@@ -140,6 +142,7 @@ function save() {
 }
 
 function updateUI() {
+  scene3d?.setToolLevel(state.tool_level);
   $('#bag').textContent = state.grains + ' / ' + state.capacity + ' grains';
   $('#cash').textContent = '$' + state.cash;
   $('#total').textContent = state.removed.toLocaleString() + ' grains';
@@ -177,6 +180,7 @@ function dig() {
     return;
   }
   const target = scene3d.findDigTarget(core.worldCells());
+  scene3d.setAimTarget(target);
   if (!target) {
     notice('Aim at a visible sand grain.');
     return;
@@ -187,6 +191,7 @@ function dig() {
     return;
   }
   core.worldSettle(target.x, target.z, 6, 2);
+  scene3d.playDig();
   volumeDirty = true;
   scene3d.rebuildGrains(core.worldCells(), core.worldCount());
   save();
@@ -384,7 +389,10 @@ document.addEventListener('visibilitychange', () => {
 function movementCells() {
   const x = Math.floor(world.x / WORLD_CONFIG.cellSize + WORLD_CONFIG.width * 0.5);
   const z = Math.floor(world.z / WORLD_CONFIG.cellSize + WORLD_CONFIG.depth * 0.5);
-  return { x, z };
+  return {
+    x: Math.max(0, Math.min(WORLD_CONFIG.width - 1, x)),
+    z: Math.max(0, Math.min(WORLD_CONFIG.depth - 1, z)),
+  };
 }
 
 function aimAtStarterGrain() {
@@ -394,8 +402,8 @@ function aimAtStarterGrain() {
   // Aim at the top particle near the front shoulder of the dune. This makes
   // the first frame immediately show a grain under the crosshair.
   const targetCell = {
-    x: Math.floor(WORLD_CONFIG.width * 0.5),
-    z: Math.floor(WORLD_CONFIG.depth * 0.5) - 4,
+    x: Math.floor(WORLD_CONFIG.width * 0.5) + WORLD_CONFIG.starterTarget.xOffset,
+    z: Math.floor(WORLD_CONFIG.depth * 0.5) + WORLD_CONFIG.starterTarget.zOffset,
   };
   const targetHeight = core.surfaceHeight(targetCell.x, targetCell.z);
   if (!targetHeight) return false;
@@ -418,9 +426,13 @@ function movePlayer(deltaSeconds) {
   if (shopOpen) return;
   const step = calculateMovement(keys, world.yaw, deltaSeconds, stick, sprintTouch);
   if (step.moving) {
-    world.x += step.dx;
-    world.z += step.dz;
-    world.walked += step.distance;
+    const halfWidth = WORLD_CONFIG.width * WORLD_CONFIG.cellSize * 0.5;
+    const halfDepth = WORLD_CONFIG.depth * WORLD_CONFIG.cellSize * 0.5;
+    const nextX = Math.max(-halfWidth + WORLD_CONFIG.cellSize, Math.min(halfWidth - WORLD_CONFIG.cellSize, world.x + step.dx));
+    const nextZ = Math.max(-halfDepth + WORLD_CONFIG.cellSize, Math.min(halfDepth - WORLD_CONFIG.cellSize, world.z + step.dz));
+    world.walked += Math.hypot(nextX - world.x, nextZ - world.z);
+    world.x = nextX;
+    world.z = nextZ;
   }
   const cell = movementCells();
   const floorCells = core.surfaceHeight(cell.x, cell.z);
@@ -434,7 +446,18 @@ function frame(now) {
   lastFrame = now;
   if (ready) {
     movePlayer(deltaSeconds);
-    scene3d.render();
+    if (now - lastAimUpdate >= 90) {
+      currentAimTarget = shopOpen ? null : scene3d.findDigTarget(core.worldCells());
+      scene3d.setAimTarget(currentAimTarget);
+      $('#crosshair').classList.toggle('targeted', !!currentAimTarget);
+      if (!shopOpen && !nearBuyer() && state.grains < state.capacity) {
+        $('#hint').textContent = currentAimTarget
+          ? 'Grain in sight · hold DIG or F to remove exactly one.'
+          : 'Aim at an individual grain. Move closer to the bank and hold DIG.';
+      }
+      lastAimUpdate = now;
+    }
+    scene3d.render(now * 0.001);
   }
   updateDistanceDisplay();
   if (ready && now - lastSave > 5000) {
@@ -455,7 +478,13 @@ async function boot() {
       volumeDirty = true;
     }
     core.validate(state);
-    scene3d = create3DWorld(canvas, WORLD_CONFIG);
+    const buyerCell = {
+      x: Math.floor(buyer.x / WORLD_CONFIG.cellSize + WORLD_CONFIG.width * 0.5),
+      z: Math.floor(buyer.z / WORLD_CONFIG.cellSize + WORLD_CONFIG.depth * 0.5),
+    };
+    const buyerY = core.surfaceHeight(buyerCell.x, buyerCell.z) * WORLD_CONFIG.cellSize;
+    scene3d = create3DWorld(canvas, { ...WORLD_CONFIG, buyerY });
+    scene3d.setToolLevel(state.tool_level);
     scene3d.rebuildGrains(core.worldCells(), core.worldCount());
     resize();
     if (restored === true) {
@@ -494,15 +523,17 @@ if (new URLSearchParams(location.search).has('test')) window.__SAND_REMOVE_TEST_
   buyCapacity: upgradeBag,
   buyShovel,
   aimAtFirstGrain: () => {
-    world.x = 0;
-    world.z = -1.8;
+    world.x = WORLD_CONFIG.spawn.x;
+    world.z = WORLD_CONFIG.spawn.z;
     world.walked = 0;
     aimAtStarterGrain();
     scene3d?.setView(world);
+    currentAimTarget = scene3d?.findDigTarget(core.worldCells()) || null;
+    scene3d?.setAimTarget(currentAimTarget);
   },
   teleportToBuyer: () => {
-    world.x = buyer.x;
-    world.z = buyer.z;
+    world.x = buyer.x - 0.35;
+    world.z = buyer.z - 0.25;
     const cell = movementCells();
     world.floorY = core.surfaceHeight(cell.x, cell.z) * WORLD_CONFIG.cellSize;
     scene3d?.setView(world);
