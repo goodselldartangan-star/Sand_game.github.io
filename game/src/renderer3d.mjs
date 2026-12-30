@@ -111,7 +111,7 @@ export function create3DWorld(canvas, config) {
   grains.frustumCulled = false;
   scene.add(grains);
 
-  const buyer = addBuyerStation(scene, 3.5, -0.65);
+  const buyer = addBuyerStation(scene, 2.7, -0.65);
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
   const direction = new THREE.Vector3();
@@ -219,7 +219,7 @@ export function create3DWorld(canvas, config) {
   }
 
   resize();
-  buyer.userData.worldPosition = { x: 3.5, z: -0.65 };
+  buyer.userData.worldPosition = { x: 2.7, z: -0.65 };
   return {
     resize,
     render,

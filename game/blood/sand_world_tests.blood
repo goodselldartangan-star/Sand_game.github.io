@@ -46,5 +46,6 @@ test "local grain settling moves floating grains without changing their count" {
     assert count_world_grains(cells) == 1
     assert settle_world_grains(mut cells, 6, 8, 6, 3, 3, 2, 3) == 3
     assert count_world_grains(cells) == 1
-    assert cells[((1 * 6 + 3) * 6 + 3).to_u64()] == 1
+    let settled_index: u64 = (1 * 6 + 3) * 6 + 3
+    assert cells[settled_index] == 1
 }
