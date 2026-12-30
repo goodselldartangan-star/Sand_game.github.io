@@ -23,3 +23,11 @@ test('touch-stick input supports partial speed and idle input produces no moveme
   const partial = calculateMovement(new Set(), 0, 0.1, { x: 0, y: -0.5 });
   close(partial.dz, 0.13); assert.equal(calculateMovement(new Set(), 0, 0.1).moving, false);
 });
+
+test('touch sprint matches desktop Shift sprint without changing the base movement rules', () => {
+  const normal = calculateMovement(new Set(), 0, 0.05);
+  const touch = calculateMovement(new Set(), 0, 0.05, { x: 0, y: 0 }, true);
+  const keyboard = calculateMovement(new Set(['shift']), 0, 0.05);
+  close(touch.distance, normal.distance * 1.55);
+  close(touch.distance, keyboard.distance);
+});

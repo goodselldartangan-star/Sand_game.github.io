@@ -16,6 +16,11 @@ Package {
             "sand_upgrade_capacity",
             "sand_shovel_cost",
             "sand_buy_shovel",
+            "sand_world_init",
+            "sand_world_count",
+            "sand_world_dig",
+            "sand_world_settle",
+            "sand_world_surface_height",
         ]
     }
 }

@@ -1,18 +1,18 @@
-# Study: Terrain & Sand Representation
+# Study: Individual Sand Grains / 3D Representation
 
-Compare approaches in separate, measurable test areas.
+## Alpha 0.4 prototype
 
-## Heightfield
-Fast surface editing and simple storage. Cannot represent caves or overhangs.
+The active sandbox is a fixed 96 × 48 × 96 u8 voxel volume in Blood WebAssembly memory. Each occupied byte corresponds to one individually addressable gameplay grain. The browser renders occupied cells through one Three.js InstancedMesh.
 
-## Sparse voxels
-Supports volumetric tunnels and overhangs but costs more memory and meshing work.
+Blood generates the volume, removes the selected cell, optionally removes one adjacent cell with the shovel, and runs a small bounded local settle pass. The browser only ray-marches for the crosshair target and renders the state.
 
-## Hybrid (leading hypothesis)
-Heightfield for the beach surface, sparse volumetric regions underground, and local sand simulation near active excavation.
+## Why this scale
 
-## Local grain simulation
-Use only a bounded region around the player / tools / machinery. Do not model every grain in the whole world as an independent object.
+The particles are enlarged gameplay grains so they can be distinguished and selected on phone screens. This is a discrete visual/gameplay model, not literal millimetre-scale beach sand or a full discrete-element method simulation.
 
-## Experiment criteria
-Compare deformation quality, satisfying motion, average and worst-frame cost, memory, collision update cost, save/load, and device thermal behavior. Keep gameplay inventory exact and separate from representative visual grain counts.
+## Next experiments
+
+- Compare cell sizes and grid dimensions on mid-range Android.
+- Add more convincing local avalanches and tool-shaped excavation.
+- Measure instance rebuild time, WASM volume memory, ray-march cost, save size, and physical-device heat.
+- Evaluate chunked sparse voxel regions before increasing the active world volume.

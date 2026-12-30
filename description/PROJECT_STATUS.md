@@ -1,38 +1,37 @@
-# Project Status — Alpha 0.2.1
+# Project Status — Alpha 0.4
 
-**Milestone:** Blood gameplay runtime with visible desktop movement cues and WASD regression coverage.  
-**Repository:** `goodselldartangan-star/Sand_game.github.io`, default branch `main`.  
-**Blood pin:** `0.0.26` in `game/blood/package.blood`.  
-**Live website:** https://goodselldartangan-star.github.io/Sand_game.github.io/
+**Milestone:** First true 3D scene and Blood-owned discrete sand-grain volume.  
+**Repository:** goodselldartangan-star/Sand_game.github.io.  
+**Gameplay/simulation:** Blood 0.0.26 via WebAssembly.  
+**3D renderer:** Three.js 0.188.0 ES module, pinned through the browser import map.
 
-## Implemented
+## Implemented in this branch
 
-- [x] Blood owns inventory, collection yield, sale, cash, bag upgrades, shovel purchase, and state validation.
-- [x] Compiled Blood gameplay core to WebAssembly.
-- [x] Desktop WASD/arrows, mouse look, pointer-lock release, drag-look fallback, F dig, E buyer, Shift sprint.
-- [x] Touch movement pad, drag-look, and hold DIG.
-- [x] Visible world-anchored sand ripples and repeating beach boundary flags that scroll with player movement.
-- [x] Distance-walked readout in the beach label.
-- [x] Movement isolated in `game/src/movement.mjs` with unit tests for W/S, A/D, camera-relative movement, diagonal normalization, and analog stick magnitude.
-- [x] Existing Blood/WASM core, save migration, shovel progression, GitHub Actions, and GPT handoff.
+- [x] Three.js WebGL perspective scene with first-person camera, beach ground, Field Buyer station, and instanced low-poly grain particles.
+- [x] Fixed 96 × 48 × 96 voxel occupancy volume stored in Blood WASM linear memory.
+- [x] Blood world generation, occupancy count, exact coordinate removal, one adjacent shovel grain, bounded local gravity/diagonal settling, and surface-height query.
+- [x] Crosshair ray-march to pick an occupied voxel; JavaScript sends the selected coordinate to Blood.
+- [x] Version 4 saves persist the voxel bytes; v1/v2/v3 saves keep their economy but start a new 3D volume.
+- [x] Existing movement, desktop mouse look, touch pad, DIG, SPRINT, and Field Buyer UI connected to the 3D scene.
 
-## Movement fix verification in this work session
+## Automated verification
 
-- `npm run check` — passed.
-- `npm test` — **10 passed, 0 failed** (includes real Blood-WASM integration and five movement tests).
-- Chromium desktop test at 1440×900 with genuine Blood WASM: held W moved forward 5.8m, distance HUD advanced to 5.8m, S moved backward, D strafed right, and the rendered canvas image changed after forward travel. No browser exceptions or console errors.
-- This test reproduces the rendering/input path in a browser harness; physical computer testing remains with the owner.
+GitHub Actions run [#52679833588](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/52679517074) passed on commit 5f6749e7be8fc89da034c738c4701e1ad60c3520:
 
-## Owner testing still needed
+- JavaScript syntax checks passed.
+- Blood 0.0.26 blood check passed; lint reported 0 findings.
+- Blood tests: 11 passed, 0 failed.
+- Blood WebAssembly module compiled successfully.
+- JavaScript and compiled-WASM integration suite: 12 passed, 0 failed. The real module test covered economy rules, world generation, exact grain removal, shovel removal, occupancy count, and volume restore.
 
-- [ ] Confirm W/A/S/D motion is now clearly visible on the owner's computer.
-- [ ] Confirm pointer lock and mouse look still feel correct.
-- [ ] Test on physical Android Chrome: joystick, look drag, portrait/landscape, FPS, memory, and heat.
+## Verification still needed
 
-## Current gameplay loop
+- Browser/WebGL visual smoke test and direct grain-targeting check remain open. The development environment could not resolve the pinned jsDelivr host, so I did not claim a browser render test.
+- Physical laptop and Android testing remain outstanding: frame rate, memory, heat, orientation, and multi-touch feel.
 
-Start with bare hands and capacity one. Collect one grain, sell it for $1, upgrade capacity to five, earn $5, then buy the shovel for up to two grains per scoop.
+## Prototype limits
 
-## Next milestone
-
-After owner feedback, compare heightfield, sparse-voxel, and hybrid terrain prototypes. The current beach renderer is still a lightweight perspective canvas scene, not granular physics.
+- Each grain is a visible enlarged gameplay particle represented by one occupied voxel, not a literal 1–2 mm physical sand grain.
+- The current granular model is a bounded grid with local falling/sliding; it is not yet a full discrete-element physics solver.
+- The renderer imports pinned Three.js 0.188.0 from jsDelivr, so runtime needs access to that CDN.
+- The active world is a finite 96 × 48 × 96 volume; chunked world expansion remains future work.

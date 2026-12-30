@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdir } from 'node:fs/promises';
+import { setTimeout as delay } from 'node:timers/promises';
+import { chromium } from 'playwright';
+
+const baseUrl = 'http://127.0.0.1:8000';
+const server = spawn('python3', ['-m', 'http.server', '8000', '--bind', '127.0.0.1'], {
+  cwd: process.cwd(),
+  stdio: 'ignore',
+});
+let browser;
+
+async function waitForServer() {
+  for (let attempt = 0; attempt < 80; attempt++) {
+    try {
+      const response = await fetch(baseUrl);
+      if (response.ok) return;
+    } catch {
+      // The local server may need another moment to bind its port.
+    }
+    await delay(250);
+  }
+  throw new Error('The local game server did not start.');
+}
+
+try {
+  await waitForServer();
+  browser = await chromium.launch({
+    headless: true,
+    args: [
+      '--enable-webgl',
+      '--ignore-gpu-blocklist',
+      '--use-gl=angle',
+      '--use-angle=swiftshader',
+      '--enable-unsafe-swiftshader',
+      '--disable-dev-shm-usage',
+    ],
+  });
+
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  await page.route('**/favicon.ico', route => route.fulfill({ status: 204, body: '' }));
+  const runtimeErrors = [];
+  page.on('pageerror', error => runtimeErrors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error') runtimeErrors.push(message.text());
+  });
+
+  const response = await page.goto(`${baseUrl}/?test=1`, { waitUntil: 'domcontentloaded' });
+  assert.equal(response?.status(), 200, 'The game page must load successfully.');
+
+  await page.waitForFunction(() => {
+    const testApi = window.__SAND_REMOVE_TEST__;
+    if (!testApi) return false;
+    return testApi.getSnapshot().ready || document.querySelector('#loading-detail')?.classList.contains('error');
+  }, null, { timeout: 90_000 });
+  await page.waitForFunction(() => {
+    const stats = window.__SAND_REMOVE_TEST__?.getRenderSnapshot();
+    return stats && stats.drawCalls > 0 && stats.triangles > 0;
+  }, null, { timeout: 30_000 });
+
+  const initial = await page.evaluate(() => window.__SAND_REMOVE_TEST__.getSnapshot());
+  assert.equal(initial.ready, true, 'Blood WASM and the Three.js scene must finish booting.');
+  assert.ok(initial.grainCount > 1_000, `Expected a populated Blood grain volume, got ${initial.grainCount}.`);
+
+  const render = await page.evaluate(() => window.__SAND_REMOVE_TEST__.getRenderSnapshot());
+  assert.equal(render.backend, 'WebGL', 'The visible game must use the WebGL renderer.');
+  assert.match(render.version, /WebGL/i, 'A real WebGL context must be active.');
+  assert.equal(render.materialUsesMissingVertexColors, false,
+    'Instanced grains must not multiply their warm instance colors by a missing vertex-color attribute.');
+  assert.ok(render.firstGrainColor && render.firstGrainColor[0] > 0.5 && render.firstGrainColor[1] > 0.3,
+    'Individual grain instances must carry visible warm sand colors.');
+  assert.ok(render.canvasWidth >= 800 && render.canvasHeight >= 600, 'The 3D canvas must have a real drawing buffer.');
+  assert.ok(render.grainInstances > 1_000, 'The Three.js scene must contain thousands of individual grain instances.');
+  assert.ok(render.drawCalls > 0 && render.triangles > 0, 'Three.js must submit actual 3D geometry to WebGL.');
+
+  await page.evaluate(() => window.__SAND_REMOVE_TEST__.aimAtFirstGrain());
+  const target = await page.evaluate(() => window.__SAND_REMOVE_TEST__.getAimTarget());
+  assert.ok(target && Number.isInteger(target.x) && Number.isInteger(target.y) && Number.isInteger(target.z),
+    'The center crosshair must resolve to a real occupied Blood voxel.');
+
+  await mkdir('test-results', { recursive: true });
+  await page.screenshot({ path: 'test-results/three-dimensional-sand-before-dig.png' });
+
+  await page.evaluate(() => window.__SAND_REMOVE_TEST__.performDig());
+  const afterDig = await page.evaluate(() => window.__SAND_REMOVE_TEST__.getSnapshot());
+  assert.equal(afterDig.economy.grains, 1, 'Digging must increment Blood-owned bag inventory.');
+  assert.equal(afterDig.economy.removed, 1, 'Blood must account for exactly one removed grain.');
+  assert.equal(afterDig.grainCount, initial.grainCount - 1, 'The Blood voxel volume must lose exactly one grain.');
+
+  const afterRender = await page.evaluate(() => window.__SAND_REMOVE_TEST__.getRenderSnapshot());
+  assert.equal(afterRender.grainInstances, afterDig.grainCount, 'The Three.js instances must match Blood occupancy after removal.');
+  await page.screenshot({ path: 'test-results/three-dimensional-sand-after-dig.png' });
+
+  assert.deepEqual(runtimeErrors, [], `Unexpected browser runtime errors: ${runtimeErrors.join(' | ')}`);
+  console.log(JSON.stringify({
+    status: 'passed',
+    backend: render.backend,
+    webgl: render.version,
+    initialBloodGrains: initial.grainCount,
+    initialThreeInstances: render.grainInstances,
+    target,
+    remainingBloodGrains: afterDig.grainCount,
+    removed: afterDig.economy.removed,
+    drawCalls: render.drawCalls,
+    triangles: render.triangles,
+    screenshots: [
+      'test-results/three-dimensional-sand-before-dig.png',
+      'test-results/three-dimensional-sand-after-dig.png',
+    ],
+  }, null, 2));
+} finally {
+  await browser?.close();
+  server.kill('SIGTERM');
+}

@@ -1,60 +1,144 @@
 import { loadBloodCore } from './blood-core.mjs';
-import { drawWorld } from './renderer.mjs';
 import { calculateMovement } from './movement.mjs';
+import { create3DWorld } from './renderer3d.mjs';
+import { WORLD_CONFIG } from './world-config.mjs';
 
-const $ = (s) => document.querySelector(s);
+const $ = (selector) => document.querySelector(selector);
 const canvas = $('#game');
-const ctx = canvas.getContext('2d', { alpha: false });
-const buyer = { x: 4, z: 9 };
-const world = { x: 0, z: 0, yaw: 0, pitch: 0, bob: 0, walked: 0, walkPhase: 0, holes: [] };
+const buyer = { x: 2.7, z: -0.65 };
+const world = { x: 0, z: -1.8, yaw: 0, pitch: -0.52, floorY: 0, walked: 0 };
 const state = { grains: 0, capacity: 1, cash: 0, removed: 0, tool_level: 0 };
 const keys = new Set();
-let core, ready = false, shopOpen = false, locked = false;
-let vw = innerWidth, vh = innerHeight, dpr = Math.min(devicePixelRatio || 1, 1.75);
-let drag = null, stick = { x: 0, y: 0 }, digTimer = null, noticeTimer = 0, lastSave = 0, lastFrame = performance.now();
+
+let core = null;
+let scene3d = null;
+let ready = false;
+let shopOpen = false;
+let locked = false;
+let drag = null;
+let stick = { x: 0, y: 0 };
+let padPointer = null;
+let sprintPointer = null;
+let sprintTouch = false;
+let digPointer = null;
+let digTimer = null;
+let noticeTimer = 0;
+let lastSave = 0;
+let lastFrame = performance.now();
+let vw = innerWidth;
+let vh = innerHeight;
+let volumeSave = null;
+let volumeDirty = true;
 
 function resize() {
-  vw = innerWidth; vh = innerHeight; dpr = Math.min(devicePixelRatio || 1, 1.75);
-  canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr);
-  canvas.style.width = vw + 'px'; canvas.style.height = vh + 'px';
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const viewport = window.visualViewport;
+  vw = Math.max(1, Math.round(viewport?.width || innerWidth));
+  vh = Math.max(1, Math.round(viewport?.height || innerHeight));
+  scene3d?.resize(vw, vh);
 }
-addEventListener('resize', resize, { passive: true }); resize();
+addEventListener('resize', resize, { passive: true });
+window.visualViewport?.addEventListener('resize', resize, { passive: true });
+addEventListener('orientationchange', () => { resize(); setTimeout(resize, 180); }, { passive: true });
+
 const nearBuyer = () => Math.hypot(world.x - buyer.x, world.z - buyer.z) < 3.25;
+const cellCount = WORLD_CONFIG.width * WORLD_CONFIG.height * WORLD_CONFIG.depth;
 let lastDistanceDisplay = -1;
+
 function updateDistanceDisplay(force = false) {
   const tenths = Math.floor(world.walked * 10);
   if (force || tenths !== lastDistanceDisplay) {
-    $('#zone').textContent = 'SUNLIT BEACH · ' + (world.walked || 0).toFixed(1) + 'm';
+    $('#zone').textContent = '3D BEACH · ' + world.walked.toFixed(1) + 'm';
     lastDistanceDisplay = tenths;
   }
 }
-const notice = (message) => {
-  $('#notice').textContent = message; $('#notice').classList.add('show');
-  clearTimeout(noticeTimer); noticeTimer = setTimeout(() => $('#notice').classList.remove('show'), 1500);
-};
-function save() {
-  if (!ready) return;
-  const data = { version: 2, economy: { ...state }, world: { x: world.x, z: world.z, yaw: world.yaw, pitch: world.pitch, walked: world.walked }, holes: world.holes.slice(-100) };
-  try { localStorage.setItem('sand-remove-save', JSON.stringify(data)); } catch { /* Storage may be unavailable. */ }
+
+function notice(message) {
+  $('#notice').textContent = message;
+  $('#notice').classList.add('show');
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => $('#notice').classList.remove('show'), 1600);
 }
+
+function bytesToBase64(bytes) {
+  let binary = '';
+  for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+  }
+  return btoa(binary);
+}
+
+function base64ToBytes(encoded, expectedLength) {
+  if (typeof encoded !== 'string') throw new Error('Saved sand volume is missing.');
+  const binary = atob(encoded);
+  if (binary.length !== expectedLength) throw new Error('Saved sand volume size does not match this game build.');
+  const bytes = new Uint8Array(expectedLength);
+  for (let i = 0; i < expectedLength; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+function restorePlayer(savedWorld = {}) {
+  world.x = Number.isFinite(Number(savedWorld.x)) ? Number(savedWorld.x) : 0;
+  world.z = Number.isFinite(Number(savedWorld.z)) ? Number(savedWorld.z) : -1.8;
+  world.yaw = Number.isFinite(Number(savedWorld.yaw)) ? Number(savedWorld.yaw) : 0;
+  world.pitch = Number.isFinite(Number(savedWorld.pitch)) ? Number(savedWorld.pitch) : -0.52;
+  world.walked = Math.max(0, Number(savedWorld.walked) || 0);
+  world.floorY = 0;
+}
+
 function loadSave() {
   try {
     const data = JSON.parse(localStorage.getItem('sand-remove-save') || 'null');
     if (!data) return false;
-    if (data.version === 2 && data.economy) {
-      Object.assign(state, data.economy); Object.assign(world, data.world || {});
-      world.walked = Math.max(0, Number(world.walked) || 0);
-      world.holes = Array.isArray(data.holes) ? data.holes.slice(-100).map((h, i) => ({ x: +h.x || 0, z: +h.z || 0, radius: +(h.radius ?? h.r) || .55, seed: +(h.seed ?? h.t) || i * .71 })) : [];
-    } else if (data.v === 1) {
-      state.grains = Math.max(0, data.grains | 0); state.capacity = Math.max(1, data.capacity | 0);
-      state.cash = Math.max(0, data.cash | 0); state.removed = Math.max(0, data.removed | 0);
-      world.x = +data.x || 0; world.z = +data.z || 0; world.walked = 0;
-      world.holes = Array.isArray(data.holes) ? data.holes.slice(-100).map((h, i) => ({ x: +h.x || 0, z: +h.z || 0, radius: +(h.r) || .55, seed: +(h.t) || i * .71 })) : [];
-    } else return false;
-    return true;
-  } catch { return false; }
+
+    if (data.version === 4 && data.economy) {
+      Object.assign(state, data.economy);
+      restorePlayer(data.world);
+      core.worldLoad(base64ToBytes(data.volume, cellCount), WORLD_CONFIG.width, WORLD_CONFIG.height, WORLD_CONFIG.depth);
+      volumeSave = data.volume;
+      volumeDirty = false;
+      return true;
+    }
+
+    // Preserve economy from previous 2D builds. A new 3D sand volume is
+    // generated once; the old flat/heightfield representation cannot map
+    // losslessly to individual spatial grains.
+    if ((data.version === 3 || data.version === 2) && data.economy) {
+      Object.assign(state, data.economy);
+      restorePlayer({ x: 0, z: -1.8, yaw: 0, pitch: -0.52, walked: 0 });
+      volumeDirty = true;
+      return 'legacy';
+    }
+
+    if (data.v === 1) {
+      state.grains = Math.max(0, data.grains | 0);
+      state.capacity = Math.max(1, data.capacity | 0);
+      state.cash = Math.max(0, data.cash | 0);
+      state.removed = Math.max(0, data.removed | 0);
+      restorePlayer({ x: 0, z: -1.8, yaw: 0, pitch: -0.18, walked: 0 });
+      volumeDirty = true;
+      return 'legacy';
+    }
+    return false;
+  } catch {
+    return false;
+  }
 }
+
+function save() {
+  if (!ready) return;
+  if (volumeDirty) {
+    volumeSave = bytesToBase64(core.copyWorld());
+    volumeDirty = false;
+  }
+  const data = {
+    version: 4,
+    economy: { ...state },
+    world: { x: world.x, z: world.z, yaw: world.yaw, pitch: world.pitch, walked: world.walked },
+    volume: volumeSave,
+  };
+  try { localStorage.setItem('sand-remove-save', JSON.stringify(data)); } catch { /* Storage may be unavailable. */ }
+}
+
 function updateUI() {
   $('#bag').textContent = state.grains + ' / ' + state.capacity + ' grains';
   $('#cash').textContent = '$' + state.cash;
@@ -63,106 +147,366 @@ function updateUI() {
   $('#fill').style.width = Math.min(100, 100 * state.grains / Math.max(1, state.capacity)) + '%';
   $('#machine-bag').textContent = state.grains + (state.grains === 1 ? ' grain' : ' grains');
   $('#sell').textContent = 'DUMP BAG · $' + state.grains;
-  const cost = core.upgradeCost(state.capacity), next = core.nextCapacity(state.capacity);
+  const cost = core.upgradeCost(state.capacity);
+  const next = core.nextCapacity(state.capacity);
   $('#upgrade').innerHTML = 'BAG UPGRADE · $' + cost + '<small>Capacity → ' + next + ' grains</small>';
   $('#upgrade').disabled = state.cash < cost || next === state.capacity;
-  $('#shovel').innerHTML = state.tool_level ? 'SHOVEL OWNED <small>Two grains per scoop</small>' : 'BUY SHOVEL · $5<small>Up to 2 grains per scoop</small>';
+  $('#shovel').innerHTML = state.tool_level ? 'SHOVEL OWNED <small>Two grains per scoop</small>' : 'BUY SHOVEL · $5<small>Remove up to 2 grains per scoop</small>';
   $('#shovel').disabled = !!state.tool_level || state.cash < 5;
   $('#dig').disabled = !ready || state.grains >= state.capacity;
   $('#dig').innerHTML = state.tool_level ? 'DIG <small>Up to 2 grains / scoop</small>' : 'DIG <small>1 grain / scoop</small>';
   $('#use').hidden = !nearBuyer();
   updateDistanceDisplay(true);
-  if (!shopOpen) $('#hint').textContent = nearBuyer() ? 'Field Buyer in range. Press E or USE to open the station.' : state.grains >= state.capacity ? 'Bag full. Return to the Field Buyer and dump your sand.' : 'Aim at the beach and hold DIG (or press F). Walk with WASD. Distance is shown above.';
-  if (shopOpen) $('#shop-note').textContent = state.grains ? 'Dump your bag to earn credits for upgrades.' : 'Walk back to the beach and keep digging.';
+  if (!shopOpen) {
+    $('#hint').textContent = nearBuyer()
+      ? 'Field Buyer in range. Press E or USE to open the station.'
+      : state.grains >= state.capacity
+        ? 'Bag full. Return to the Field Buyer and dump your sand.'
+        : 'Aim the crosshair at individual grains and hold DIG. WASD or the touch pad moves.';
+  }
+  if (shopOpen) $('#shop-note').textContent = state.grains
+    ? 'Dump your bag to earn credits for upgrades.'
+    : 'Return to the sand pile and keep digging.';
 }
+
 function dig() {
   if (!ready || shopOpen) return;
-  const amount = core.collect(state);
-  if (!amount) { notice('Bag full — visit the Field Buyer.'); updateUI(); return; }
-  world.holes.push({ x: world.x + Math.sin(world.yaw) * 1.9, z: world.z + Math.cos(world.yaw) * 1.9, radius: .55 + amount * .09, seed: state.removed * .71 });
-  if (world.holes.length > 100) world.holes.shift();
-  save(); updateUI(); notice(amount === 1 ? 'One grain collected.' : amount + ' grains collected with the shovel.');
+  if (state.grains >= state.capacity) {
+    notice('Bag full — visit the Field Buyer.');
+    updateUI();
+    return;
+  }
+  const target = scene3d.findDigTarget(core.worldCells());
+  if (!target) {
+    notice('Aim at a visible sand grain.');
+    return;
+  }
+  const amount = core.worldDig(state, target.x, target.y, target.z);
+  if (!amount) {
+    notice('No removable grain at that point.');
+    return;
+  }
+  core.worldSettle(target.x, target.z, 6, 2);
+  volumeDirty = true;
+  scene3d.rebuildGrains(core.worldCells(), core.worldCount());
+  save();
+  updateUI();
+  notice(amount === 1 ? 'One grain removed.' : amount + ' individual grains removed.');
 }
-function startDig() { if (digTimer !== null) return; dig(); digTimer = setInterval(dig, 560); }
-function stopDig() { if (digTimer !== null) clearInterval(digTimer); digTimer = null; }
+
+function startDig() {
+  if (digTimer !== null) return;
+  dig();
+  digTimer = setInterval(dig, 520);
+}
+
+function stopDig() {
+  digPointer = null;
+  if (digTimer !== null) clearInterval(digTimer);
+  digTimer = null;
+}
+
 function openShop() {
-  if (!ready || !nearBuyer()) { notice('Move closer to the Field Buyer.'); return; }
+  if (!ready || !nearBuyer()) {
+    notice('Move closer to the Field Buyer.');
+    return;
+  }
   if (document.pointerLockElement === canvas) document.exitPointerLock();
-  stopDig(); shopOpen = true; $('#shop').hidden = false; updateUI(); $('#close').focus();
+  stopDig();
+  stopSprint();
+  shopOpen = true;
+  $('#shop').hidden = false;
+  $('#shop').setAttribute('aria-hidden', 'false');
+  updateUI();
+  $('#close').focus();
 }
-function closeShop() { shopOpen = false; $('#shop').hidden = true; updateUI(); canvas.focus({ preventScroll: true }); }
+
+function closeShop() {
+  shopOpen = false;
+  $('#shop').hidden = true;
+  $('#shop').setAttribute('aria-hidden', 'true');
+  updateUI();
+  canvas.focus({ preventScroll: true });
+}
+
 function sell() {
-  const amount = core.sell(state); if (!amount) { notice('Your bag is empty.'); return; }
-  save(); updateUI(); closeShop(); notice('Sold ' + amount + ' grain' + (amount === 1 ? '' : 's') + ' for $' + amount + '.');
+  const amount = core.sell(state);
+  if (!amount) { notice('Your bag is empty.'); return; }
+  save();
+  updateUI();
+  closeShop();
+  notice('Sold ' + amount + ' grain' + (amount === 1 ? '' : 's') + ' for $' + amount + '.');
 }
-function upgradeBag() { const before = state.capacity, after = core.upgradeCapacity(state); if (!after) return; save(); updateUI(); notice('Bag upgraded: ' + before + ' → ' + after + ' grains.'); }
-function buyShovel() { if (!core.buyShovel(state)) return; save(); updateUI(); notice('Shovel purchased — up to two grains per scoop.'); }
-$('#dig').addEventListener('pointerdown', (e) => { if (e.button !== undefined && e.button !== 0) return; e.preventDefault(); startDig(); });
-addEventListener('pointerup', stopDig); addEventListener('pointercancel', stopDig);
-$('#use').addEventListener('click', openShop); $('#sell').addEventListener('click', sell);
-$('#upgrade').addEventListener('click', upgradeBag); $('#shovel').addEventListener('click', buyShovel); $('#close').addEventListener('click', closeShop);
-$('#shop').addEventListener('click', (e) => { if (e.target === $('#shop')) closeShop(); });
+
+function upgradeBag() {
+  const before = state.capacity;
+  const after = core.upgradeCapacity(state);
+  if (!after) return;
+  save();
+  updateUI();
+  notice('Bag upgraded: ' + before + ' → ' + after + ' grains.');
+}
+
+function buyShovel() {
+  if (!core.buyShovel(state)) return;
+  save();
+  updateUI();
+  notice('Shovel purchased — it can remove up to two touching grains.');
+}
+
+$('#dig').addEventListener('pointerdown', (event) => {
+  if ((event.button !== undefined && event.button !== 0) || digPointer !== null) return;
+  event.preventDefault();
+  digPointer = event.pointerId;
+  startDig();
+});
+function finishDigPointer(event) {
+  if (digPointer === null || (event && event.pointerId !== digPointer)) return;
+  digPointer = null;
+  stopDig();
+}
+addEventListener('pointerup', finishDigPointer);
+addEventListener('pointercancel', finishDigPointer);
+$('#use').addEventListener('click', openShop);
+$('#sell').addEventListener('click', sell);
+$('#upgrade').addEventListener('click', upgradeBag);
+$('#shovel').addEventListener('click', buyShovel);
+$('#close').addEventListener('click', closeShop);
+$('#shop').addEventListener('click', (event) => { if (event.target === $('#shop')) closeShop(); });
 
 const coarse = matchMedia('(pointer: coarse)').matches;
 canvas.tabIndex = 0;
-canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-canvas.addEventListener('pointerdown', (e) => {
-  if (e.pointerType === 'mouse' && !coarse && document.pointerLockElement !== canvas && canvas.requestPointerLock) { canvas.requestPointerLock(); return; }
-  drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; canvas.setPointerCapture?.(e.pointerId);
+canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+canvas.addEventListener('pointerdown', (event) => {
+  if (event.pointerType === 'mouse' && !coarse && document.pointerLockElement !== canvas && canvas.requestPointerLock) {
+    canvas.requestPointerLock();
+    return;
+  }
+  drag = { x: event.clientX, y: event.clientY, id: event.pointerId };
+  canvas.setPointerCapture?.(event.pointerId);
 });
-canvas.addEventListener('pointermove', (e) => {
-  if (!drag || drag.id !== e.pointerId || document.pointerLockElement === canvas) return;
-  world.yaw += (e.clientX - drag.x) * .0048; world.pitch = Math.max(-1.45, Math.min(1.45, world.pitch + (e.clientY - drag.y) * .0032));
-  drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
+canvas.addEventListener('pointermove', (event) => {
+  if (!drag || drag.id !== event.pointerId || document.pointerLockElement === canvas) return;
+  world.yaw += (event.clientX - drag.x) * 0.0048;
+  world.pitch = Math.max(-1.05, Math.min(0.55, world.pitch - (event.clientY - drag.y) * 0.0032));
+  drag = { x: event.clientX, y: event.clientY, id: event.pointerId };
 });
-canvas.addEventListener('pointerup', () => { drag = null; }); canvas.addEventListener('pointercancel', () => { drag = null; });
+canvas.addEventListener('pointerup', () => { drag = null; });
+canvas.addEventListener('pointercancel', () => { drag = null; });
 canvas.addEventListener('click', () => { if (document.pointerLockElement !== canvas) canvas.focus({ preventScroll: true }); });
-document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === canvas; $('#desktop-help').classList.toggle('capturing', locked); });
-document.addEventListener('mousemove', (e) => { if (locked) { world.yaw += e.movementX * .0048; world.pitch = Math.max(-1.45, Math.min(1.45, world.pitch + e.movementY * .0032)); } });
-const pad = $('#pad'), knob = $('#stick');
-function moveStick(e) { const r = pad.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, m = Math.hypot(x, y), k = Math.min(1, 34 / (m || 1)); stick = { x: x * k / 34, y: y * k / 34 }; knob.style.transform = 'translate(' + x * k + 'px,' + y * k + 'px)'; }
-function resetStick() { stick = { x: 0, y: 0 }; knob.style.transform = ''; }
-pad.addEventListener('pointerdown', (e) => { e.preventDefault(); pad.setPointerCapture(e.pointerId); moveStick(e); });
-pad.addEventListener('pointermove', (e) => { if (pad.hasPointerCapture(e.pointerId)) moveStick(e); });
-pad.addEventListener('pointerup', resetStick); pad.addEventListener('pointercancel', resetStick);
-function typing(e) { const t = e.target?.tagName?.toLowerCase(); return ['input', 'textarea', 'select'].includes(t) || e.target?.isContentEditable; }
-addEventListener('keydown', (e) => {
-  if (typing(e)) return; const k = e.key.toLowerCase();
-  if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
-  if (k === 'escape') { if (shopOpen) closeShop(); return; }
-  if (k === 'f' && !e.repeat) startDig(); if (k === 'e' && !e.repeat) openShop(); keys.add(k);
+document.addEventListener('pointerlockchange', () => {
+  locked = document.pointerLockElement === canvas;
+  $('#desktop-help').classList.toggle('capturing', locked);
 });
-addEventListener('keyup', (e) => { const k = e.key.toLowerCase(); keys.delete(k); if (k === 'f') stopDig(); });
-addEventListener('blur', () => { keys.clear(); stopDig(); resetStick(); });
-function movePlayer(deltaSeconds) {
-  if (shopOpen) { world.bob *= 0.8; return; }
-  const step = calculateMovement(keys, world.yaw, deltaSeconds, stick);
-  if (step.moving) {
-    world.x += step.dx; world.z += step.dz; world.walked += step.distance;
-    world.walkPhase += step.distance * 8.5;
-    world.bob = Math.sin(world.walkPhase) * 2.2;
-  } else world.bob *= 0.82;
+document.addEventListener('mousemove', (event) => {
+  if (!locked) return;
+  world.yaw += event.movementX * 0.0048;
+  world.pitch = Math.max(-1.05, Math.min(0.55, world.pitch - event.movementY * 0.0032));
+});
+
+const pad = $('#pad');
+const knob = $('#stick');
+const sprintButton = $('#sprint');
+function moveStick(event) {
+  const rect = pad.getBoundingClientRect();
+  const x = event.clientX - rect.left - rect.width / 2;
+  const y = event.clientY - rect.top - rect.height / 2;
+  const magnitude = Math.hypot(x, y);
+  const scale = Math.min(1, 34 / (magnitude || 1));
+  stick = { x: x * scale / 34, y: y * scale / 34 };
+  knob.style.transform = 'translate(' + x * scale + 'px,' + y * scale + 'px)';
 }
+function resetStick(event) {
+  if (event && event.pointerId !== padPointer) return;
+  padPointer = null;
+  stick = { x: 0, y: 0 };
+  knob.style.transform = '';
+}
+pad.addEventListener('pointerdown', (event) => {
+  if (padPointer !== null) return;
+  event.preventDefault();
+  padPointer = event.pointerId;
+  pad.setPointerCapture(event.pointerId);
+  moveStick(event);
+});
+pad.addEventListener('pointermove', (event) => { if (event.pointerId === padPointer) moveStick(event); });
+pad.addEventListener('pointerup', resetStick);
+pad.addEventListener('pointercancel', resetStick);
+pad.addEventListener('lostpointercapture', resetStick);
+
+function updateSprintButton() {
+  sprintButton.classList.toggle('active', sprintTouch);
+  sprintButton.setAttribute('aria-pressed', String(sprintTouch));
+}
+function stopSprint(event) {
+  if (event && event.pointerId !== sprintPointer) return;
+  sprintPointer = null;
+  sprintTouch = false;
+  updateSprintButton();
+}
+sprintButton.addEventListener('pointerdown', (event) => {
+  if (sprintPointer !== null) return;
+  event.preventDefault();
+  sprintPointer = event.pointerId;
+  sprintTouch = true;
+  sprintButton.setPointerCapture(event.pointerId);
+  updateSprintButton();
+});
+sprintButton.addEventListener('pointerup', stopSprint);
+sprintButton.addEventListener('pointercancel', stopSprint);
+sprintButton.addEventListener('lostpointercapture', stopSprint);
+
+function typing(event) {
+  const tag = event.target?.tagName?.toLowerCase();
+  return ['input', 'textarea', 'select'].includes(tag) || event.target?.isContentEditable;
+}
+addEventListener('keydown', (event) => {
+  if (typing(event)) return;
+  const key = event.key.toLowerCase();
+  if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(key)) event.preventDefault();
+  if (key === 'escape') { if (shopOpen) closeShop(); return; }
+  if (key === 'f' && !event.repeat) startDig();
+  if (key === 'e' && !event.repeat) openShop();
+  keys.add(key);
+});
+addEventListener('keyup', (event) => {
+  const key = event.key.toLowerCase();
+  keys.delete(key);
+  if (key === 'f') stopDig();
+});
+addEventListener('blur', () => {
+  keys.clear(); stopDig(); resetStick(); stopSprint();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { keys.clear(); stopDig(); resetStick(); stopSprint(); }
+});
+
+function movementCells() {
+  const x = Math.floor(world.x / WORLD_CONFIG.cellSize + WORLD_CONFIG.width * 0.5);
+  const z = Math.floor(world.z / WORLD_CONFIG.cellSize + WORLD_CONFIG.depth * 0.5);
+  return { x, z };
+}
+
+function aimAtStarterGrain() {
+  const playerCell = movementCells();
+  world.floorY = core.surfaceHeight(playerCell.x, playerCell.z) * WORLD_CONFIG.cellSize;
+
+  // Aim at the top particle near the front shoulder of the dune. This makes
+  // the first frame immediately show a grain under the crosshair.
+  const targetCell = {
+    x: Math.floor(WORLD_CONFIG.width * 0.5),
+    z: Math.floor(WORLD_CONFIG.depth * 0.5) - 4,
+  };
+  const targetHeight = core.surfaceHeight(targetCell.x, targetCell.z);
+  if (!targetHeight) return false;
+
+  const target = {
+    x: (targetCell.x - WORLD_CONFIG.width * 0.5 + 0.5) * WORLD_CONFIG.cellSize,
+    y: (targetHeight - 0.5) * WORLD_CONFIG.cellSize,
+    z: (targetCell.z - WORLD_CONFIG.depth * 0.5 + 0.5) * WORLD_CONFIG.cellSize,
+  };
+  const eyeY = world.floorY + 1.65;
+  const dx = target.x - world.x;
+  const dy = target.y - eyeY;
+  const dz = target.z - world.z;
+  world.yaw = Math.atan2(dx, dz);
+  world.pitch = Math.atan2(dy, Math.hypot(dx, dz));
+  return true;
+}
+
+function movePlayer(deltaSeconds) {
+  if (shopOpen) return;
+  const step = calculateMovement(keys, world.yaw, deltaSeconds, stick, sprintTouch);
+  if (step.moving) {
+    world.x += step.dx;
+    world.z += step.dz;
+    world.walked += step.distance;
+  }
+  const cell = movementCells();
+  const floorCells = core.surfaceHeight(cell.x, cell.z);
+  const targetFloor = floorCells * WORLD_CONFIG.cellSize;
+  world.floorY += (targetFloor - world.floorY) * Math.min(1, deltaSeconds * 12);
+  scene3d.setView(world);
+}
+
 function frame(now) {
-  const dt = Math.min(.05, Math.max(0, (now - lastFrame) / 1000)); lastFrame = now;
-  if (ready) movePlayer(dt);
-  drawWorld(ctx, vw, vh, world, buyer);
+  const deltaSeconds = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000));
+  lastFrame = now;
+  if (ready) {
+    movePlayer(deltaSeconds);
+    scene3d.render();
+  }
   updateDistanceDisplay();
-  if (ready && now - lastSave > 5000) { save(); lastSave = now; }
+  if (ready && now - lastSave > 5000) {
+    save();
+    lastSave = now;
+  }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
 async function boot() {
   try {
-    core = await loadBloodCore(); const restored = loadSave(); if (!restored) core.initialize(state); core.validate(state);
-    ready = true; $('#loading').classList.add('hidden'); updateUI(); save(); notice('Blood gameplay core ready. Welcome to the beach.');
+    core = await loadBloodCore();
+    const restored = loadSave();
+    if (!restored) core.initialize(state);
+    if (restored !== true) {
+      core.worldInit(WORLD_CONFIG.width, WORLD_CONFIG.height, WORLD_CONFIG.depth, WORLD_CONFIG.seed);
+      volumeDirty = true;
+    }
+    core.validate(state);
+    scene3d = create3DWorld(canvas, WORLD_CONFIG);
+    scene3d.rebuildGrains(core.worldCells(), core.worldCount());
+    resize();
+    if (restored === true) {
+      const cell = movementCells();
+      world.floorY = core.surfaceHeight(cell.x, cell.z) * WORLD_CONFIG.cellSize;
+    } else {
+      aimAtStarterGrain();
+    }
+    scene3d.setView(world);
+    ready = true;
+    $('#loading').classList.add('hidden');
+    updateUI();
+    save();
+    notice('3D sand field ready. Every visible grain is individually removable.');
   } catch (error) {
-    console.error(error); $('#loading-detail').textContent = error.message + ' Waiting for the pinned Blood build from GitHub Actions.'; $('#loading-detail').classList.add('error');
+    console.error(error);
+    $('#loading-detail').textContent = error.message;
+    $('#loading-detail').classList.add('error');
   }
 }
+
 if (new URLSearchParams(location.search).has('test')) window.__SAND_REMOVE_TEST__ = {
-  getSnapshot: () => ({ ready, economy: { ...state }, world: { ...world, holes: world.holes.length }, nearBuyer: nearBuyer(), shopOpen }),
-  performDig: dig, openShop, sellBag: sell, buyCapacity: upgradeBag, buyShovel,
-  teleportToBuyer: () => { world.x = buyer.x; world.z = buyer.z; updateUI(); },
+  getSnapshot: () => ({
+    ready,
+    economy: { ...state },
+    world: { x: world.x, y: world.floorY, z: world.z, yaw: world.yaw, pitch: world.pitch },
+    grainCount: ready ? core.worldCount() : 0,
+    render: ready ? scene3d.getRenderStats() : null,
+    shopOpen,
+  }),
+  performDig: dig,
+  getAimTarget: () => ready ? scene3d.findDigTarget(core.worldCells()) : null,
+  getRenderSnapshot: () => ready ? scene3d.getRenderStats() : null,
+  openShop,
+  sellBag: sell,
+  buyCapacity: upgradeBag,
+  buyShovel,
+  aimAtFirstGrain: () => {
+    world.x = 0;
+    world.z = -1.8;
+    world.walked = 0;
+    aimAtStarterGrain();
+    scene3d?.setView(world);
+  },
+  teleportToBuyer: () => {
+    world.x = buyer.x;
+    world.z = buyer.z;
+    const cell = movementCells();
+    world.floorY = core.surfaceHeight(cell.x, cell.z) * WORLD_CONFIG.cellSize;
+    scene3d?.setView(world);
+    updateUI();
+  },
 };
 boot();

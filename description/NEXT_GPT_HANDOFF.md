@@ -1,55 +1,52 @@
-# Next GPT Handoff — Read This First
+# Next GPT Handoff — Alpha 0.4
 
 **Project:** SAND REMOVE  
 **Repository:** https://github.com/goodselldartangan-star/Sand_game.github.io  
-**Default branch:** `main`  
-**Current source milestone:** Alpha 0.2.1  
-**Gameplay language:** Blood `0.0.26`  
+**Default branch:** main  
+**Current working branch:** work/gameplay-heightfield-mobile  
+**Current source milestone:** Alpha 0.4  
+**Gameplay language:** Blood 0.0.26  
 **Live website:** https://goodselldartangan-star.github.io/Sand_game.github.io/
 
-## Most recent owner feedback and fix
+## Current direction
 
-Owner reported: looking up/down worked, but WASD movement was not visible. Diagnosis: world coordinates did update, but the canvas beach was too featureless; its few fixed-Z guide lines ran out as the player moved. The updated renderer now has world-anchored ripples, pebble/shell details, repeating boundary flags, subtle walk bob, and a walked-distance display. Movement calculation now lives in `game/src/movement.mjs` and has unit coverage.
+The project has moved from the 2D heightfield prototype to a real 3D scene with individually addressable gameplay grains. Prefer Blood for authoritative simulation, inventory, voxel occupancy, removal, and settling. Browser JavaScript is for Three.js rendering, camera/input, save transport, and UI.
 
-## Verified movement result
+## Key files
 
-- `npm run check`: passed.
-- `npm test`: 10 passed, including genuine Blood-WASM integration and five movement-vector tests.
-- Chromium 1440×900 using the genuine Blood WebAssembly: held W moved approximately 5.8m and the distance HUD reached 5.8m; S moved backward; D strafed right; the canvas screenshot changed after moving; no page errors or console errors.
-- This is automated browser verification, not physical owner-device confirmation.
+- game/blood/sand_core.blood — economy plus 3D voxel world generation, removal, settling, and surface queries.
+- game/blood/package.blood — explicit FFI symbol allowlist.
+- game/src/blood-core.mjs — ABI adapter and Blood-owned voxel-volume memory.
+- game/src/renderer3d.mjs — Three.js scene, instanced grain rendering, and crosshair ray-march.
+- game/src/world-config.mjs — volume dimensions and visible grain scale.
+- game/src/main.mjs — controls, game loop, save migration, shop, and browser-to-Blood coordination.
 
-## Current architecture
+## Current model
 
-- `game/blood/` — authoritative Blood gameplay and economy rules.
-- `game/src/blood-core.mjs` — Blood WebAssembly ABI adapter.
-- `game/src/movement.mjs` — camera-relative WASD/arrow and touch-stick movement vector.
-- `game/src/main.mjs` — input, camera, HUD, save transport, game loop.
-- `game/src/renderer.mjs` — beach rendering, now with world-anchored movement cues.
-- `game/tests/` — Blood adapter/WASM tests and movement math tests.
-- `description/` — status, task board, architecture, decisions, work log, and this handoff.
+- 96 × 48 × 96 grid, one byte per cell; 1 means one grain exists, 0 means empty.
+- The camera ray marches the voxel buffer to select the first occupied cell under the crosshair.
+- Blood removes the targeted grain; the shovel can remove one touching neighbor if there is remaining bag space.
+- Blood applies a small, bounded falling/diagonal-slide pass around the dig point.
+- Three.js draws the cells as one instanced mesh, not one scene object per grain.
+- The particles are deliberately enlarged gameplay grains, not literal millimetre sand.
+- Save version 4 stores the voxel byte volume. Older 2D saves retain economy but regenerate the 3D terrain.
 
-## First action
+## Verified automated build
 
-Ask the owner to refresh the live page (hard refresh if it is cached) and hold W for a few seconds. Confirm the ripples/flags scroll, the Field Buyer changes screen position, and the upper-right distance counter rises. Ask whether movement now feels obvious, too fast, or too slow.
+GitHub Actions run [#52679833588](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/52679517074) passed:
+- Blood 0.0.26 check, lint (0 findings), and 11 Blood tests.
+- Blood WebAssembly build.
+- 12 JavaScript and compiled-WASM integration tests, 0 failures.
 
-## Owner feedback to request
+## Remaining finish gate
 
-1. Computer OS and browser.
-2. Does holding W visibly move the world? Does S reverse? Do A/D strafe?
-3. Does the distance counter increase while walking?
-4. Does the movement feel too fast, too slow, or about right?
-5. Does mouse look work while pointer lock is active, and does Esc release it?
-6. Any stutter, control lockups, or other visual problem? Steps to reproduce.
-7. On Android: phone model, Chrome version, touch pad/look feel, and portrait/landscape behavior.
+1. Verify WebGL startup and grain targeting in Chromium at desktop and mobile viewport sizes.
+2. Owner test laptop controls, pointer lock, digging, and Field Buyer interactions.
+3. Owner test physical Android Chrome: multi-touch pad/look/DIG/SPRINT, orientation, FPS, memory, and heat.
+4. Improve local avalanches and tool-shaped excavation after the 3D controls are accepted.
 
-## Next development milestone
+## Known risks
 
-After owner confirmation, start `TERRAIN-001`: compare heightfield, sparse-voxel, and hybrid terrain representations with measurable deformation, memory, and frame-time tests. Current ground is still a canvas placeholder, not granular physics.
-
-## Rules
-
-- GitHub is the source of truth. Fetch the latest branch and files before editing.
-- Blood remains the gameplay source of truth; do not duplicate economy rules in JavaScript.
-- Keep the 20-byte five-`u32` WASM ABI stable unless the integration tests and docs are updated together.
-- Distinguish browser automation from physical-device testing.
-- Update project status, task board, work log, and handoff for every meaningful milestone.
+- Three.js is loaded from a pinned CDN import; the browser needs that network dependency.
+- The voxel simulation is a first coarse grain prototype, not a complete granular physics solver.
+- Physical Android performance/thermal results have not been measured.
