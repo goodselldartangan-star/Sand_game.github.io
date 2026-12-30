@@ -1,0 +1,79 @@
+name: 3D Browser Verification
+
+on:
+  pull_request:
+    paths:
+      - 'game/**'
+      - '.github/workflows/browser-3d.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'game/**'
+      - '.github/workflows/browser-3d.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  browser-3d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+
+      - name: Set up pinned Blood compiler
+        uses: anomalyco/blood/.github/actions/setup-blood@v0.0.26
+        with:
+          repo: anomalyco/blood
+          working-directory: game/blood
+
+      - name: Install WebAssembly linker
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lld
+
+      - name: Check and build the Blood-owned simulation
+        working-directory: game/blood
+        run: |
+          blood check
+          blood lint
+          blood test
+          mkdir -p ../wasm
+          blood build sand_core.main --target wasm32-unknown-unknown --emit cdylib -o ../wasm/sand_core.wasm
+          test -s ../wasm/sand_core.wasm
+
+      - name: Check the JavaScript host and run compiled Blood integration tests
+        working-directory: game
+        env:
+          REQUIRE_BLOOD_WASM: '1'
+        run: |
+          npm run check
+          npm test
+
+      - name: Install Playwright
+        working-directory: game
+        run: npm install --no-save --package-lock=false playwright@1.51.0
+
+      - name: Install Chromium with WebGL software rendering
+        working-directory: game
+        run: npx playwright install --with-deps chromium
+
+      - name: Verify actual 3D rendering and individual grain removal
+        working-directory: game
+        run: node tests/browser-smoke.mjs
+
+      - name: Upload browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3d-browser-smoke-screenshots
+          path: game/test-results/
+          if-no-files-found: ignore
