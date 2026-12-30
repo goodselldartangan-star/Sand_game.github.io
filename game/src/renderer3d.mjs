@@ -85,7 +85,7 @@ function addBuyerStation(scene, x, z, baseY, facingYaw) {
   const group = new THREE.Group();
   group.position.set(x, baseY, z);
   group.rotation.y = facingYaw;
-  group.scale.setScalar(0.45);
+  group.scale.setScalar(0.34);
 
   const wood = new THREE.MeshStandardMaterial({ color: 0x9b7048, roughness: 0.92 });
   const woodLight = new THREE.MeshStandardMaterial({ color: 0xc0925f, roughness: 0.88 });
@@ -554,7 +554,7 @@ export function create3DWorld(canvas, config) {
   function isBuyerInView() {
     buyerProjection.set(config.buyer.x, (config.buyerY || cellSize) + 1.4, config.buyer.z).project(camera);
     return buyerProjection.z > -1 && buyerProjection.z < 1
-      && Math.abs(buyerProjection.x) < 1.05
+      && Math.abs(buyerProjection.x) < 0.75
       && Math.abs(buyerProjection.y) < 1.15;
   }
 

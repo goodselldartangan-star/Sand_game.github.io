@@ -5,7 +5,7 @@ export const WORLD_CONFIG = Object.freeze({
   cellSize: 0.045,
   seed: 17031,
   spawn: Object.freeze({ x: -1.35, z: -4.65 }),
-  buyer: Object.freeze({ x: -1.29, z: -1.8 }),
+  buyer: Object.freeze({ x: -0.97, z: -1.38 }),
   shorelineZ: 3.45,
   starterTarget: Object.freeze({ xOffset: 0, zOffset: 7 }),
 });
