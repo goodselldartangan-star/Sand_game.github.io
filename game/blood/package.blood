@@ -2,5 +2,20 @@ Package {
     name: "sand_remove_core"
     entry: "sand_core.main"
     src: "."
+    caps: []
+    test_caps: []
     toolchain: "0.0.26"
+    ffi: Ffi {
+        symbols: [
+            "sand_init",
+            "sand_validate",
+            "sand_collect",
+            "sand_sell",
+            "sand_upgrade_cost",
+            "sand_next_capacity",
+            "sand_upgrade_capacity",
+            "sand_shovel_cost",
+            "sand_buy_shovel",
+        ]
+    }
 }
