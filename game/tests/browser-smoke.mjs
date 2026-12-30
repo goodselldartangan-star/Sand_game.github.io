@@ -39,6 +39,7 @@ try {
   });
 
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  await page.route('**/favicon.ico', route => route.fulfill({ status: 204, body: '' }));
   const runtimeErrors = [];
   page.on('pageerror', error => runtimeErrors.push(error.message));
   page.on('console', message => {
@@ -52,7 +53,11 @@ try {
     const testApi = window.__SAND_REMOVE_TEST__;
     if (!testApi) return false;
     return testApi.getSnapshot().ready || document.querySelector('#loading-detail')?.classList.contains('error');
-  }, { timeout: 90_000 });
+  }, null, { timeout: 90_000 });
+  await page.waitForFunction(() => {
+    const stats = window.__SAND_REMOVE_TEST__?.getRenderSnapshot();
+    return stats && stats.drawCalls > 0 && stats.triangles > 0;
+  }, null, { timeout: 30_000 });
 
   const initial = await page.evaluate(() => window.__SAND_REMOVE_TEST__.getSnapshot());
   assert.equal(initial.ready, true, 'Blood WASM and the Three.js scene must finish booting.');
