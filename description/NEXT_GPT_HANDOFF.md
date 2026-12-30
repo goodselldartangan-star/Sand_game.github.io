@@ -3,76 +3,53 @@
 **Project:** SAND REMOVE  
 **Repository:** https://github.com/goodselldartangan-star/Sand_game.github.io  
 **Default branch:** `main`  
-**Current source milestone:** Alpha 0.2  
-**Gameplay language:** Blood `0.0.26` (pinned in `game/blood/package.blood`)  
+**Current source milestone:** Alpha 0.2.1  
+**Gameplay language:** Blood `0.0.26`  
 **Live website:** https://goodselldartangan-star.github.io/Sand_game.github.io/
 
-## Owner's requested order
+## Most recent owner feedback and fix
 
-1. Move gameplay to Blood.
-2. Make the game computer-friendly.
-3. Test-play it.
-4. Use GitHub as the main workplace.
-5. Make takeover straightforward.
-6. Improve gameplay and tell the owner exactly what to do next and what feedback to report.
+Owner reported: looking up/down worked, but WASD movement was not visible. Diagnosis: world coordinates did update, but the canvas beach was too featureless; its few fixed-Z guide lines ran out as the player moved. The updated renderer now has world-anchored ripples, pebble/shell details, repeating boundary flags, subtle walk bob, and a walked-distance display. Movement calculation now lives in `game/src/movement.mjs` and has unit coverage.
 
-## Verified starting point
+## Verified movement result
 
-GitHub Actions run [#1](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/52666239180) completed successfully:
-- Blood `0.0.26` compiler installed.
-- `blood check`, `blood lint` (zero findings), and `blood test` passed.
-- Blood module compiled to `wasm32-unknown-unknown` as `cdylib`.
-- `REQUIRE_BLOOD_WASM=1 npm test` passed against the actual compiled module.
-- Pages artifact prepared and successfully deployed.
+- `npm run check`: passed.
+- `npm test`: 10 passed, including genuine Blood-WASM integration and five movement-vector tests.
+- Chromium 1440×900 using the genuine Blood WebAssembly: held W moved approximately 5.8m and the distance HUD reached 5.8m; S moved backward; D strafed right; the canvas screenshot changed after moving; no page errors or console errors.
+- This is automated browser verification, not physical owner-device confirmation.
 
-The exact Pages artifact was downloaded and its `game/wasm/sand_core.wasm` (3,273 bytes) was confirmed. Locally, `REQUIRE_BLOOD_WASM=1 npm test` passed **5/5** against that binary. Desktop Chromium (1440×900) and touch emulation (390×844, DPR 2) both smoke-tested with this real WASM.
+## Current architecture
 
-## Architecture
+- `game/blood/` — authoritative Blood gameplay and economy rules.
+- `game/src/blood-core.mjs` — Blood WebAssembly ABI adapter.
+- `game/src/movement.mjs` — camera-relative WASD/arrow and touch-stick movement vector.
+- `game/src/main.mjs` — input, camera, HUD, save transport, game loop.
+- `game/src/renderer.mjs` — beach rendering, now with world-anchored movement cues.
+- `game/tests/` — Blood adapter/WASM tests and movement math tests.
+- `description/` — status, task board, architecture, decisions, work log, and this handoff.
 
-- `game/blood/sand_core.blood` — source of truth for inventory, collection, sale, money, bag upgrades, shovel purchase, and state validation.
-- `game/blood/sand_core_tests.blood` — Blood gameplay rule tests.
-- `game/src/blood-core.mjs` — JS/WASM bridge only; state layout is five little-endian `u32` values in this order: `grains`, `capacity`, `cash`, `removed`, `tool_level`.
-- `game/src/main.mjs` — browser camera, keyboard/mouse/touch input, HUD/shop, local storage, and call dispatch to Blood.
-- `game/src/renderer.mjs` — canvas rendering only.
-- `game/tests/` — adapter and compiled-WASM integration tests.
-- `.github/workflows/build-and-deploy.yml` — pinned Blood setup, checks, tests, WASM build, integration test, and Pages deployment.
+## First action
 
-## Gameplay now
+Ask the owner to refresh the live page (hard refresh if it is cached) and hold W for a few seconds. Confirm the ripples/flags scroll, the Field Buyer changes screen position, and the upper-right distance counter rises. Ask whether movement now feels obvious, too fast, or too slow.
 
-1. Player starts with bare hands and capacity exactly one.
-2. First DIG succeeds for exactly one grain; a full bag rejects more.
-3. Walk to Field Buyer and press E / USE, then dump for $1 per grain.
-4. First bag upgrade costs $1 and increases capacity to five.
-5. Earn $5 and buy the shovel; it collects up to two grains per scoop, limited by remaining bag space.
+## Owner feedback to request
 
-## First action for the next GPT
-
-Ask the owner to perform the real-device acceptance test described below, collect friction/bug feedback, and update `WORK_LOG.md`. Do not repeat compiler setup or the already green CI work unless code changes invalidate it.
-
-## Owner play-test instructions
-
-**Computer:** Open the live website. Click the game scene to capture the mouse; use WASD or arrow keys to walk. Mouse moves the view; Esc releases the mouse. Hold F or the DIG button to dig. Walk to the Field Buyer and press E or USE. Dump the first grain ($1), buy the capacity upgrade (1 → 5), then collect and sell five grains to earn enough for the $5 shovel. Try Shift while moving.
-
-**Android:** Open the same URL in Chrome. Use the left virtual pad to walk, drag the scene to look, and hold DIG. Approach the buyer and press USE. Test portrait and landscape.
-
-## Exact feedback to request from owner
-
-- Device and browser (computer OS/browser, or Android phone model + Chrome version).
-- Did the game load without a Blood WASM error?
-- On computer: did mouse capture work, did Esc release it, did WASD move smoothly, did F hold-to-dig work, and did E open the buyer?
-- On phone: did the joystick and look-drag work without scrolling/zooming? Were buttons easy to reach?
-- Did first scoop add exactly one grain, did full bag block another, did sale pay, did bag upgrade become five, and did shovel collect two?
-- Any lag, stutter, overheating, crash, stuck controls, or lost save? Include exact reproduction steps.
-- What felt confusing, boring, or satisfying? What should the next tool or first contract do?
+1. Computer OS and browser.
+2. Does holding W visibly move the world? Does S reverse? Do A/D strafe?
+3. Does the distance counter increase while walking?
+4. Does the movement feel too fast, too slow, or about right?
+5. Does mouse look work while pointer lock is active, and does Esc release it?
+6. Any stutter, control lockups, or other visual problem? Steps to reproduce.
+7. On Android: phone model, Chrome version, touch pad/look feel, and portrait/landscape behavior.
 
 ## Next development milestone
 
-Start `TERRAIN-001`: compare heightfield, sparse-voxel, and hybrid terrain experiments in separate test sections. Benchmark frame time, chunk updates, mesh/collision rebuild, memory, and save size before choosing. Current canvas scene is only a placeholder for terrain visuals, not granular physics.
+After owner confirmation, start `TERRAIN-001`: compare heightfield, sparse-voxel, and hybrid terrain representations with measurable deformation, memory, and frame-time tests. Current ground is still a canvas placeholder, not granular physics.
 
 ## Rules
 
-- GitHub is the source of truth. Fetch the latest branch, tree, and files before writing.
-- Do not duplicate Blood gameplay rules in JavaScript.
-- Keep the ABI field order documented and covered by real-WASM integration tests.
-- Distinguish browser automation from physical device testing.
-- Update status, task board, work log, and this handoff after each meaningful milestone.
+- GitHub is the source of truth. Fetch the latest branch and files before editing.
+- Blood remains the gameplay source of truth; do not duplicate economy rules in JavaScript.
+- Keep the 20-byte five-`u32` WASM ABI stable unless the integration tests and docs are updated together.
+- Distinguish browser automation from physical-device testing.
+- Update project status, task board, work log, and handoff for every meaningful milestone.

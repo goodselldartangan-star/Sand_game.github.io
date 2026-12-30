@@ -1,11 +1,12 @@
 import { loadBloodCore } from './blood-core.mjs';
 import { drawWorld } from './renderer.mjs';
+import { calculateMovement } from './movement.mjs';
 
 const $ = (s) => document.querySelector(s);
 const canvas = $('#game');
 const ctx = canvas.getContext('2d', { alpha: false });
 const buyer = { x: 4, z: 9 };
-const world = { x: 0, z: 0, yaw: 0, pitch: 0, holes: [] };
+const world = { x: 0, z: 0, yaw: 0, pitch: 0, bob: 0, walked: 0, walkPhase: 0, holes: [] };
 const state = { grains: 0, capacity: 1, cash: 0, removed: 0, tool_level: 0 };
 const keys = new Set();
 let core, ready = false, shopOpen = false, locked = false;
@@ -20,13 +21,21 @@ function resize() {
 }
 addEventListener('resize', resize, { passive: true }); resize();
 const nearBuyer = () => Math.hypot(world.x - buyer.x, world.z - buyer.z) < 3.25;
+let lastDistanceDisplay = -1;
+function updateDistanceDisplay(force = false) {
+  const tenths = Math.floor(world.walked * 10);
+  if (force || tenths !== lastDistanceDisplay) {
+    $('#zone').textContent = 'SUNLIT BEACH · ' + (world.walked || 0).toFixed(1) + 'm';
+    lastDistanceDisplay = tenths;
+  }
+}
 const notice = (message) => {
   $('#notice').textContent = message; $('#notice').classList.add('show');
   clearTimeout(noticeTimer); noticeTimer = setTimeout(() => $('#notice').classList.remove('show'), 1500);
 };
 function save() {
   if (!ready) return;
-  const data = { version: 2, economy: { ...state }, world: { x: world.x, z: world.z, yaw: world.yaw, pitch: world.pitch }, holes: world.holes.slice(-100) };
+  const data = { version: 2, economy: { ...state }, world: { x: world.x, z: world.z, yaw: world.yaw, pitch: world.pitch, walked: world.walked }, holes: world.holes.slice(-100) };
   try { localStorage.setItem('sand-remove-save', JSON.stringify(data)); } catch { /* Storage may be unavailable. */ }
 }
 function loadSave() {
@@ -35,11 +44,12 @@ function loadSave() {
     if (!data) return false;
     if (data.version === 2 && data.economy) {
       Object.assign(state, data.economy); Object.assign(world, data.world || {});
+      world.walked = Math.max(0, Number(world.walked) || 0);
       world.holes = Array.isArray(data.holes) ? data.holes.slice(-100).map((h, i) => ({ x: +h.x || 0, z: +h.z || 0, radius: +(h.radius ?? h.r) || .55, seed: +(h.seed ?? h.t) || i * .71 })) : [];
     } else if (data.v === 1) {
       state.grains = Math.max(0, data.grains | 0); state.capacity = Math.max(1, data.capacity | 0);
       state.cash = Math.max(0, data.cash | 0); state.removed = Math.max(0, data.removed | 0);
-      world.x = +data.x || 0; world.z = +data.z || 0;
+      world.x = +data.x || 0; world.z = +data.z || 0; world.walked = 0;
       world.holes = Array.isArray(data.holes) ? data.holes.slice(-100).map((h, i) => ({ x: +h.x || 0, z: +h.z || 0, radius: +(h.r) || .55, seed: +(h.t) || i * .71 })) : [];
     } else return false;
     return true;
@@ -61,7 +71,8 @@ function updateUI() {
   $('#dig').disabled = !ready || state.grains >= state.capacity;
   $('#dig').innerHTML = state.tool_level ? 'DIG <small>Up to 2 grains / scoop</small>' : 'DIG <small>1 grain / scoop</small>';
   $('#use').hidden = !nearBuyer();
-  if (!shopOpen) $('#hint').textContent = nearBuyer() ? 'Field Buyer in range. Press E or USE to open the station.' : state.grains >= state.capacity ? 'Bag full. Return to the Field Buyer and dump your sand.' : 'Aim at the beach and hold DIG (or press F). Your changes save locally.';
+  updateDistanceDisplay(true);
+  if (!shopOpen) $('#hint').textContent = nearBuyer() ? 'Field Buyer in range. Press E or USE to open the station.' : state.grains >= state.capacity ? 'Bag full. Return to the Field Buyer and dump your sand.' : 'Aim at the beach and hold DIG (or press F). Walk with WASD. Distance is shown above.';
   if (shopOpen) $('#shop-note').textContent = state.grains ? 'Dump your bag to earn credits for upgrades.' : 'Walk back to the beach and keep digging.';
 }
 function dig() {
@@ -123,15 +134,20 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => { const k = e.key.toLowerCase(); keys.delete(k); if (k === 'f') stopDig(); });
 addEventListener('blur', () => { keys.clear(); stopDig(); resetStick(); });
+function movePlayer(deltaSeconds) {
+  if (shopOpen) { world.bob *= 0.8; return; }
+  const step = calculateMovement(keys, world.yaw, deltaSeconds, stick);
+  if (step.moving) {
+    world.x += step.dx; world.z += step.dz; world.walked += step.distance;
+    world.walkPhase += step.distance * 8.5;
+    world.bob = Math.sin(world.walkPhase) * 2.2;
+  } else world.bob *= 0.82;
+}
 function frame(now) {
-  const dt = Math.min(.045, Math.max(0, (now - lastFrame) / 1000)); lastFrame = now;
-  if (ready && !shopOpen) {
-    const f = (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0) - stick.y;
-    const s = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0) + stick.x;
-    const len = Math.hypot(f, s), speed = 5.2 * (keys.has('shift') ? 1.55 : 1) * dt / (len || 1);
-    if (len) { world.x += (Math.sin(world.yaw) * f + Math.cos(world.yaw) * s) * speed; world.z += (Math.cos(world.yaw) * f - Math.sin(world.yaw) * s) * speed; }
-  }
+  const dt = Math.min(.05, Math.max(0, (now - lastFrame) / 1000)); lastFrame = now;
+  if (ready) movePlayer(dt);
   drawWorld(ctx, vw, vh, world, buyer);
+  updateDistanceDisplay();
   if (ready && now - lastSave > 5000) { save(); lastSave = now; }
   requestAnimationFrame(frame);
 }
