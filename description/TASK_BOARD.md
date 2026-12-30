@@ -2,22 +2,26 @@
 
 Use `OPEN`, `IN PROGRESS`, `BLOCKED`, or `DONE`. Update owner and evidence when changing status.
 
-## Implemented in Alpha 0.2 source
+## Complete — Alpha 0.2 source and runtime
 
 - [x] ALPHA-001 — establish `game/` and `description/` project structure.
 - [x] ALPHA-002 — first collection / bag / buyer / sale / capacity loop.
 - [x] BLOOD-001 — pin Blood `0.0.26` and implement exported gameplay transitions.
-- [x] BLOOD-002 — add Blood tests for collection, sale, bag upgrade, shovel, and state validation.
+- [x] BLOOD-002 — Blood rule tests.
+- [x] BLOOD-003 — declare the required FFI export-symbol allowlist.
+- [x] WASM-001 — build the Blood `cdylib` for `wasm32-unknown-unknown`.
+- [x] WASM-002 — test the actual compiled WASM exports and state mutations.
 - [x] DESKTOP-001 — WASD/arrows, mouse-look/pointer lock, Esc release, drag fallback, F dig, E buyer, Shift sprint.
 - [x] GAME-001 — add $5 shovel progression (up to two grains per scoop).
 - [x] HANDOFF-001 — add next-GPT handoff and coordination instructions.
-- [x] CI-001 — add GitHub Actions workflow for Blood, WASM, JS integration tests, and Pages deployment.
+- [x] CI-001 — GitHub Actions for JS/Blood checks, WASM, integration tests, and Pages.
+- [x] CI-VERIFY-001 — successful GitHub Actions run #1.
+- [x] WASM-VERIFY-001 — actual Blood WASM integration passed.
+- [x] PAGES-VERIFY-001 — Pages deployment succeeded; artifact contains `game/wasm/sand_core.wasm`.
+- [x] PLAY-SMOKE-001 — Chromium desktop and touch-emulated mobile smoke tests with actual Blood-built WASM.
 
-## P0 — verify the source milestone
+## P0 — owner acceptance testing
 
-- [ ] CI-VERIFY-001 — inspect the first GitHub Actions run; fix Blood syntax, lint, test, linker, or Pages issues.
-- [ ] WASM-VERIFY-001 — confirm the built module exports all expected functions and passes `blood-wasm.test.mjs` using actual Blood output.
-- [ ] PAGES-VERIFY-001 — confirm published site and network-load of `game/wasm/sand_core.wasm`.
 - [ ] PLAY-001 — owner play-test on a desktop browser: mouse capture/release, movement, F hold, buyer, sale, upgrade, shovel.
 - [ ] ANDROID-001 — owner test on physical Android Chrome: joystick, look drag, hold DIG, safe areas, FPS, memory, portrait/landscape.
 

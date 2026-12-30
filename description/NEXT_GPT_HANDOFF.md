@@ -4,7 +4,8 @@
 **Repository:** https://github.com/goodselldartangan-star/Sand_game.github.io  
 **Default branch:** `main`  
 **Current source milestone:** Alpha 0.2  
-**Gameplay language:** Blood `0.0.26` (pinned in `game/blood/package.blood`)
+**Gameplay language:** Blood `0.0.26` (pinned in `game/blood/package.blood`)  
+**Live website:** https://goodselldartangan-star.github.io/Sand_game.github.io/
 
 ## Owner's requested order
 
@@ -15,6 +16,17 @@
 5. Make takeover straightforward.
 6. Improve gameplay and tell the owner exactly what to do next and what feedback to report.
 
+## Verified starting point
+
+GitHub Actions run [#1](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/52666239180) completed successfully:
+- Blood `0.0.26` compiler installed.
+- `blood check`, `blood lint` (zero findings), and `blood test` passed.
+- Blood module compiled to `wasm32-unknown-unknown` as `cdylib`.
+- `REQUIRE_BLOOD_WASM=1 npm test` passed against the actual compiled module.
+- Pages artifact prepared and successfully deployed.
+
+The exact Pages artifact was downloaded and its `game/wasm/sand_core.wasm` (3,273 bytes) was confirmed. Locally, `REQUIRE_BLOOD_WASM=1 npm test` passed **5/5** against that binary. Desktop Chromium (1440×900) and touch emulation (390×844, DPR 2) both smoke-tested with this real WASM.
+
 ## Architecture
 
 - `game/blood/sand_core.blood` — source of truth for inventory, collection, sale, money, bag upgrades, shovel purchase, and state validation.
@@ -23,7 +35,7 @@
 - `game/src/main.mjs` — browser camera, keyboard/mouse/touch input, HUD/shop, local storage, and call dispatch to Blood.
 - `game/src/renderer.mjs` — canvas rendering only.
 - `game/tests/` — adapter and compiled-WASM integration tests.
-- `.github/workflows/build-and-deploy.yml` — pinned Blood setup, JS checks, Blood checks/tests, WASM build, integration test, and GitHub Pages deployment.
+- `.github/workflows/build-and-deploy.yml` — pinned Blood setup, checks, tests, WASM build, integration test, and Pages deployment.
 
 ## Gameplay now
 
@@ -33,35 +45,29 @@
 4. First bag upgrade costs $1 and increases capacity to five.
 5. Earn $5 and buy the shovel; it collects up to two grains per scoop, limited by remaining bag space.
 
-## Critical verification caveat
-
-Blood compiler could not be run in the editing environment. Do not claim `blood check`, `blood lint`, `blood test`, or real Blood-to-WASM build has passed until GitHub Actions confirms. The local browser smoke tests used a temporary mocked WebAssembly ABI only; the mock is not project source and is not proof of Blood compilation. CI's `blood-wasm.test.mjs` is expected to exercise the actual built module.
-
 ## First action for the next GPT
 
-Open the latest GitHub Actions run for **Build and deploy SAND REMOVE**. Fix any Blood syntax, lint, test, WASM linker, or Pages deployment failures. Only after a green build should the game be described as Blood-powered at runtime. Then verify that the published page successfully fetches `game/wasm/sand_core.wasm`.
+Ask the owner to perform the real-device acceptance test described below, collect friction/bug feedback, and update `WORK_LOG.md`. Do not repeat compiler setup or the already green CI work unless code changes invalidate it.
 
-## Work order
+## Owner play-test instructions
 
-1. Verify/repair Blood CI and Pages deployment.
-2. Ask owner to desktop-test keyboard movement, mouse-look, Esc release, F dig, E buyer, sale, bag upgrade, and shovel.
-3. Ask owner to test Android Chrome touch pad, look drag, hold DIG, portrait/landscape, and safe areas.
-4. Log owner feedback and reproducible defects in `WORK_LOG.md`.
-5. Start `TERRAIN-001`: compare heightfield, sparse-voxel, and hybrid terrain experiments before expanding gameplay simulation.
+**Computer:** Open the live website. Click the game scene to capture the mouse; use WASD or arrow keys to walk. Mouse moves the view; Esc releases the mouse. Hold F or the DIG button to dig. Walk to the Field Buyer and press E or USE. Dump the first grain ($1), buy the capacity upgrade (1 → 5), then collect and sell five grains to earn enough for the $5 shovel. Try Shift while moving.
+
+**Android:** Open the same URL in Chrome. Use the left virtual pad to walk, drag the scene to look, and hold DIG. Approach the buyer and press USE. Test portrait and landscape.
 
 ## Exact feedback to request from owner
 
 - Device and browser (computer OS/browser, or Android phone model + Chrome version).
-- Did the game load, or did it show a Blood WASM loading/build error?
+- Did the game load without a Blood WASM error?
 - On computer: did mouse capture work, did Esc release it, did WASD move smoothly, did F hold-to-dig work, and did E open the buyer?
-- On phone: did joystick and look-drag work without scrolling/zooming? Were buttons easy to reach?
-- Did the first scoop add exactly one grain, did full bag block another, did sale pay, did bag upgrade become five, and did shovel collect two?
+- On phone: did the joystick and look-drag work without scrolling/zooming? Were buttons easy to reach?
+- Did first scoop add exactly one grain, did full bag block another, did sale pay, did bag upgrade become five, and did shovel collect two?
 - Any lag, stutter, overheating, crash, stuck controls, or lost save? Include exact reproduction steps.
 - What felt confusing, boring, or satisfying? What should the next tool or first contract do?
 
-## Read before editing
+## Next development milestone
 
-Read `README.md`, `description/PROJECT_STATUS.md`, `description/TASK_BOARD.md`, `description/ARCHITECTURE.md`, `description/DECISIONS.md`, and `description/MULTI_GPT_WORKFLOW.md`.
+Start `TERRAIN-001`: compare heightfield, sparse-voxel, and hybrid terrain experiments in separate test sections. Benchmark frame time, chunk updates, mesh/collision rebuild, memory, and save size before choosing. Current canvas scene is only a placeholder for terrain visuals, not granular physics.
 
 ## Rules
 
