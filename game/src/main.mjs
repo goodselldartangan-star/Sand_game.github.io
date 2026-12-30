@@ -146,7 +146,13 @@ function save() {
     volume: volumeSave,
   };
   try { localStorage.setItem('sand-remove-save', JSON.stringify(data)); } catch { /* Storage may be unavailable. */ }
+  lastSave = performance.now();
 }
+
+// A full voxel save is several megabytes. Persist on a timer and on page hide,
+// not synchronously after every repeated scoop.
+addEventListener('pagehide', save);
+addEventListener('beforeunload', save);
 
 function grainWord(amount) { return amount === 1 ? 'grain' : 'grains'; }
 
@@ -201,10 +207,10 @@ function dig() {
   }
   core.worldSettle(target.x, target.z, 6, 2);
   volumeDirty = true;
-  scene3d.syncGrainRegion(core.worldCells(), target.x, target.z, 6, core.worldCount());
+  const expectedGrainCount = scene3d.grainCount - amount;
+  scene3d.syncGrainRegion(core.worldCells(), target.x, target.z, 6, expectedGrainCount);
   scene3d.playDigAnimation();
   scene3d.showDigMarker(target);
-  save();
   updateUI();
   notice(amount === 1 ? 'One grain removed.' : amount + ' individual grains removed.');
 }
@@ -394,7 +400,7 @@ addEventListener('blur', () => {
   keys.clear(); stopDig(); resetStick(); stopSprint();
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { keys.clear(); stopDig(); resetStick(); stopSprint(); }
+  if (document.hidden) { keys.clear(); stopDig(); resetStick(); stopSprint(); save(); }
 });
 
 function movementCells() {
