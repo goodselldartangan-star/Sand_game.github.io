@@ -1,16 +1,28 @@
-# Blood gameplay module
+# Blood gameplay and grain-world module
 
-`package.blood` pins Blood `0.0.26`. `sand_core.blood` is authoritative for inventory, collection yield, sale, capacity upgrades, shovel progression, and save-state bounds validation. `sand_core_tests.blood` contains deterministic gameplay tests.
+package.blood pins Blood 0.0.26. sand_core.blood owns:
 
-The browser ABI is a flat `@repr(C)` `GameState` of five `u32` fields (20 bytes). The adapter reserves a page in exported WASM memory and passes its pointer to exported functions. Do not reorder fields or change widths without updating `game/src/blood-core.mjs` and the WASM integration test.
+- Inventory, sale, cash, bag upgrades, shovel progression, and save-state validation.
+- A caller-owned mutable byte-slice representing the 3D grain occupancy volume.
+- Deterministic initial beach/dune volume generation.
+- Exact grain removal at a ray-selected coordinate, plus one adjacent grain for the shovel.
+- Local bounded gravity and diagonal sliding.
+- Grain counts and surface-height queries used by the browser for render and player footing.
 
-Run from this directory:
+## WebAssembly ABI
 
-```sh
-blood check
-blood lint
-blood test
-blood build sand_core.main --target wasm32-unknown-unknown --emit cdylib -o ../wasm/sand_core.wasm
-```
+The economy state remains the flat 20-byte repr(C) record of five u32 fields. The voxel volume is passed as mut [u8]; Blood's WebAssembly slice ABI is (ptr, len). The browser adapter allocates the volume in the module's exported linear memory and passes the slice pointer/length to Blood functions. Refresh JavaScript typed-array views after any memory.grow.
 
-Blood is pre-1.0, so compiler upgrades must be deliberate. The GitHub Actions workflow follows the pinned manifest version. Do not describe the game as a Blood-powered runtime unless the compiled WASM integration test passes.
+World exports:
+
+- sand_world_init(ptr, len, width, height, depth, seed) -> u32
+- sand_world_count(ptr, len) -> u32
+- sand_world_dig(state_ptr, cells_ptr, cells_len, width, height, depth, x, y, z) -> u32
+- sand_world_settle(cells_ptr, cells_len, width, height, depth, center_x, center_z, radius, passes) -> u32
+- sand_world_surface_height(cells_ptr, cells_len, width, height, depth, x, z) -> u32
+
+Keep the manifest ffi.symbols allowlist, JavaScript adapter, and compiled-WASM tests synchronized.
+
+## Build
+
+Run blood check, blood lint, blood test, then compile with blood build sand_core.main --target wasm32-unknown-unknown --emit cdylib -o ../wasm/sand_core.wasm.

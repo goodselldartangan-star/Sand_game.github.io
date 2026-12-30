@@ -1,25 +1,19 @@
-# Decisions & Open Questions
+# Decisions & Open Questions — Alpha 0.4
 
-## Accepted for Alpha 0.2
+## Accepted
 
-- Android browser remains the primary platform; desktop is a supported play and development target.
-- Website game; GitHub Actions builds and publishes through GitHub Pages.
-- Blood `0.0.26` is pinned in `game/blood/package.blood` and owns gameplay economy/inventory rules.
-- Browser JavaScript is the host layer: rendering, camera, input, UI, save transport, and WASM bridge.
-- Gameplay ABI uses a flat `@repr(C)` five-`u32` state record.
-- Starting capacity is exactly one grain; first bare-hand scoop is exactly one grain.
-- Full bag blocks collection; direct sale at physical Field Buyer for one credit per grain.
-- First bag upgrade costs $1 and raises capacity to five.
-- First tool upgrade is a $5 shovel, yielding up to two grains per scoop.
-- Keyboard/mouse desktop controls: WASD/arrows, pointer-lock mouse-look, F dig, E buyer, Shift sprint; Esc releases pointer lock.
-- Touch joystick, drag-look, hold-to-dig, and hold-to-sprint remain supported.
-- Terrain begins as a bounded sparse heightfield; visual excavation is representative and remains separate from exact Blood inventory.
-- Gameplay quantity is exact; rendered grains and excavation marks remain representative.
+- Blood 0.0.26 remains pinned and owns gameplay rules and voxel simulation whenever practical.
+- Three.js provides the real 3D WebGL scene and instanced rendering; it does not own grain occupancy or gameplay outcomes.
+- Each occupied voxel is one removable gameplay grain. One hand scoop removes one; the shovel can remove one adjacent grain as a second unit.
+- A small Blood-owned local settle pass moves unsupported grains downward or diagonally.
+- Save schema v4 stores the world occupancy bytes plus the existing economy/player state.
+- Earlier 2D saves retain currency/inventory/progression but start a newly generated 3D volume.
+- Visible gameplay grains are intentionally enlarged for mobile targeting; not literal mm-scale particles.
 
 ## Open
 
-- Verify the first real Blood build and GitHub Pages deployment.
-- The first playable terrain milestone uses a sparse heightfield; compare sparse voxels and hybrid only when deeper caves/overhangs are a real gameplay need.
-- How much granular settling/collapse can mid-range Android sustain?
-- Exact tide/wet-sand simulation and save schema migration policy.
-- Tool progression after the first shovel, contracts, beach expansion, automation, prestige, and endgame.
+- What particle count and grid resolution are safe on the owner's Android device?
+- How many local settling passes feel satisfying without stutter?
+- Should long-term terrain use a chunked sparse voxel structure rather than the current fixed local volume?
+- How should water/tides and wet-sand cohesion affect grain movement?
+- Tool-specific excavation shapes, bucket/funnel transfer, and contracts.

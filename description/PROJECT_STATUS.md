@@ -1,35 +1,27 @@
-# Project Status — Alpha 0.3
+# Project Status — Alpha 0.4
 
-**Milestone:** Persistent local sand excavation, a bounded heightfield with settling, and improved phone controls.  
-**Repository:** `goodselldartangan-star/Sand_game.github.io`, default branch `main`.  
-**Gameplay rules:** Blood `0.0.26` via WebAssembly.  
-**Live website:** https://goodselldartangan-star.github.io/Sand_game.github.io/
+**Milestone:** First true 3D scene and Blood-owned discrete sand-grain volume.
+**Repository:** goodselldartangan-star/Sand_game.github.io.
+**Gameplay/simulation:** Blood 0.0.26 via WebAssembly.
+**3D renderer:** Three.js 0.188.0 ES module, pinned through the browser import map.
 
-## Implemented
+## Implemented in this branch
 
-- [x] Blood owns inventory, collection yield, sale, cash, bag upgrades, shovel purchase, and state validation.
-- [x] Compiled Blood gameplay core to WebAssembly.
-- [x] Desktop WASD/arrows, mouse look, pointer-lock release, drag-look fallback, F dig, E buyer, Shift sprint.
-- [x] Touch movement pad, drag-look, hold DIG, and hold SPRINT.
-- [x] Dynamic viewport/orientation resizing, safe-area-aware controls, and a lower coarse-pointer canvas pixel-ratio cap.
-- [x] Sparse local heightfield: each dig creates an excavated bowl and a small displaced-sand rim; steep edges slump gradually.
-- [x] Terrain snapshots persist in save schema v3; v1 and v2 saves remain readable.
-- [x] Movement vector tests and deterministic terrain excavation/settling/save-load tests.
+- [x] Three.js WebGL perspective scene with first-person camera, beach ground, field buyer station, and instanced low-poly grain particles.
+- [x] A fixed 96 × 48 × 96 voxel occupancy volume stored in Blood WASM linear memory.
+- [x] Blood world generation, occupancy count, exact coordinate removal, one adjacent shovel grain, bounded local gravity/diagonal settling, and surface-height query.
+- [x] Crosshair ray-march to pick an occupied voxel; JavaScript sends the selected coordinate to Blood.
+- [x] Version 4 saves persist the voxel bytes; v1/v2/v3 saves keep their economy but start a new 3D volume.
+- [x] Existing movement, desktop mouse look, touch pad, DIG, SPRINT, and Field Buyer UI are connected to the 3D scene.
 
 ## Verification status
 
-- New terrain unit tests: **4 passed** locally (dig bowl/berm, tool depth and repeated scoops, conservative settling, snapshot restore).
-- Existing Blood and movement suites are included in the GitHub Actions check for this branch.
-- Automated browser/device rendering checks must be reviewed separately from unit tests.
-- Physical Android Chrome and owner laptop acceptance are still required; source-level tests cannot validate device heat, FPS, touch feel, or browser-specific behavior.
+The JavaScript files, Blood compiler checks, Blood tests, compiled-WASM integration, and browser rendering smoke test must pass on this branch before the milestone is marked complete. A green earlier Alpha 0.3 run is not evidence for these new exports or renderer.
+Physical laptop/Android testing remains outstanding.
 
-## Current gameplay loop
+## Prototype limits
 
-Start with bare hands and capacity one. Scoop one grain, return to the Field Buyer and sell for $1, upgrade the bag to five, earn $5, and buy a shovel that collects up to two grains per scoop. Each successful scoop now changes the nearby terrain rather than only drawing a decal.
-
-## Known limitations
-
-- The terrain is a sparse heightfield prototype, not a complete granular simulation. It cannot form caves or overhangs.
-- The renderer remains a lightweight canvas perspective scene; graphics polish is intentionally secondary.
-- Android real-device profiling and laptop owner acceptance remain open.
-- Terrain comparison against sparse voxels/hybrid approaches, tides, contracts, and deeper collapse behavior remain future work.
+- Each grain is a visible enlarged gameplay particle represented by one occupied voxel, not a literal 1–2 mm physical sand grain.
+- The current granular model is a bounded grid with local falling/sliding; it is not yet a full discrete-element physics solver.
+- The renderer uses a pinned CDN import for Three.js; it requires network access to load that module.
+- Real Android performance and touch feel have not been measured.

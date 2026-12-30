@@ -1,0 +1,50 @@
+namespace sand_core
+
+test "3D world initializes an occupied grain volume and reports its surface" {
+    let width: u32 = 12
+    let height: u32 = 12
+    let depth: u32 = 12
+    let cells = Vec.filled<u8>(width.to_u64() * height.to_u64() * depth.to_u64(), 0)
+    let initial = initialize_world(mut cells, width, height, depth, 7)
+    assert initial > width * depth
+    assert count_world_grains(cells) == initial
+    assert world_surface_height(cells, width, height, depth, 0, 0) >= 1
+    assert world_surface_height(cells, width, height, depth, width / 2, depth * 2 / 3) > 1
+}
+
+test "hand digging removes one exact voxel and respects a full bag" {
+    let state = GameState.new()
+    let cells = Vec.filled<u8>(8 * 8 * 8, 0)
+    initialize_world(mut cells, 8, 8, 8, 3)
+    let before = count_world_grains(cells)
+    assert cells[0] == 1
+    assert dig_world_grain(mut state, mut cells, 8, 8, 8, 0, 0, 0) == 1
+    assert cells[0] == 0
+    assert state.grains == 1
+    assert state.removed == 1
+    assert count_world_grains(cells) == before - 1
+    assert dig_world_grain(mut state, mut cells, 8, 8, 8, 1, 0, 0) == 0
+}
+
+test "shovel removes two adjacent voxels while respecting remaining bag space" {
+    let state = GameState.new()
+    state.capacity = 5
+    state.tool_level = 1
+    let cells = Vec.filled<u8>(8 * 8 * 8, 0)
+    initialize_world(mut cells, 8, 8, 8, 3)
+    assert dig_world_grain(mut state, mut cells, 8, 8, 8, 0, 0, 0) == 2
+    assert cells[0] == 0
+    assert cells[1] == 0
+    assert state.grains == 2
+    assert state.removed == 2
+}
+
+test "local grain settling moves floating grains without changing their count" {
+    let cells = Vec.filled<u8>(6 * 8 * 6, 0)
+    let at = ((4 * 6 + 3) * 6 + 3).to_u64()
+    cells[at] = 1
+    assert count_world_grains(cells) == 1
+    assert settle_world_grains(mut cells, 6, 8, 6, 3, 3, 2, 3) == 3
+    assert count_world_grains(cells) == 1
+    assert cells[((1 * 6 + 3) * 6 + 3).to_u64()] == 1
+}

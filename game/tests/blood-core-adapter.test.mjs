@@ -41,6 +41,40 @@ function makeFakeBloodExports() {
       const s = read(pointer); if (s.tool_level || s.cash < 5) return 0;
       s.cash -= 5; s.tool_level = 1; write(pointer, s); return 1;
     },
+    sand_world_init(pointer, length, width, height, depth) {
+      const cells = new Uint8Array(memory.buffer, pointer, length);
+      cells.fill(0);
+      for (let z = 0; z < depth; z++) for (let x = 0; x < width; x++) cells[z * width + x] = 1;
+      return width * depth;
+    },
+    sand_world_count(pointer, length) {
+      const cells = new Uint8Array(memory.buffer, pointer, length);
+      let total = 0; for (const value of cells) if (value) total++;
+      return total;
+    },
+    sand_world_dig(statePointer, pointer, length, width, height, depth, x, y, z) {
+      const cells = new Uint8Array(memory.buffer, pointer, length);
+      const s = read(statePointer);
+      if (s.grains >= s.capacity || x >= width || y >= height || z >= depth) return 0;
+      const at = (y * depth + z) * width + x;
+      if (!cells[at]) return 0;
+      let amount = 1; cells[at] = 0;
+      if (s.tool_level && s.grains + 1 < s.capacity) {
+        const neighbors = [at + 1, at - 1, at + width, at - width, at + width * depth, at - width * depth];
+        for (const next of neighbors) {
+          if (amount >= 2 || next < 0 || next >= cells.length || !cells[next]) continue;
+          cells[next] = 0; amount++;
+        }
+      }
+      s.grains += amount; s.removed += amount; write(statePointer, s);
+      return amount;
+    },
+    sand_world_settle() { return 0; },
+    sand_world_surface_height(pointer, length, width, height, depth, x, z) {
+      const cells = new Uint8Array(memory.buffer, pointer, length);
+      for (let y = height - 1; y >= 0; y--) if (cells[(y * depth + z) * width + x]) return y + 1;
+      return 0;
+    },
   };
 }
 
@@ -79,4 +113,20 @@ test('Blood adapter delegates capacity and shovel progression', () => {
 
 test('Blood adapter refuses incomplete export tables', () => {
   assert.throws(() => createBloodCore({ memory: new WebAssembly.Memory({ initial: 1 }) }), /export missing/);
+});
+
+test('Blood adapter owns a WebAssembly-backed grain volume and removes exact voxels', () => {
+  const core = createBloodCore(makeFakeBloodExports());
+  const state = { grains: 0, capacity: 1, cash: 0, removed: 0, tool_level: 0 };
+  assert.equal(core.worldInit(8, 8, 8, 4), 64);
+  assert.equal(core.worldCount(), 64);
+  assert.equal(core.surfaceHeight(0, 0), 1);
+  assert.equal(core.worldDig(state, 0, 0, 0), 1);
+  assert.equal(state.grains, 1);
+  assert.equal(state.removed, 1);
+  assert.equal(core.worldCount(), 63);
+  assert.equal(core.worldDig(state, 1, 0, 0), 0);
+  const snapshot = core.copyWorld();
+  const restored = createBloodCore(makeFakeBloodExports());
+  assert.equal(restored.worldLoad(snapshot, 8, 8, 8), 63);
 });

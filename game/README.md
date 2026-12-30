@@ -1,54 +1,48 @@
-# SAND REMOVE — Alpha 0.3
+# SAND REMOVE — Alpha 0.4
 
-A first-person-style sand-removal incremental browser game. Blood owns inventory and economy rules through WebAssembly; the browser host handles input, terrain, camera, rendering, menus, and local save transport.
+A first-person 3D sand-removal incremental game. Blood 0.0.26 owns inventory, voxel occupancy, individual grain removal, and local grain settling through WebAssembly. Three.js renders the 3D scene and instanced grains.
 
 ## Play
 
 https://goodselldartangan-star.github.io/Sand_game.github.io/
 
-For local play:
-
-```sh
-cd game
-npm run serve
-```
-
-Open `http://localhost:8000/`.
-
 ## Computer controls
 
-- **W / A / S / D** or **arrow keys** — walk and strafe.
-- **Mouse** — look around. Click the beach to capture the mouse; **Esc** releases it. Drag-look remains available.
-- **Hold F** or **hold DIG** — collect sand and excavate the beach.
-- **E** or **USE BUYER** — open the Field Buyer when close.
-- **Shift** — sprint.
+- W / A / S / D or arrow keys — walk and strafe.
+- Mouse — look around. Click the scene to capture the mouse; Esc releases it.
+- Hold F or hold DIG — remove the grain under the crosshair.
+- E or USE BUYER — open the Field Buyer when close.
+- Shift — sprint.
 
 ## Phone and tablet controls
 
-Use the left movement pad to walk, drag the beach to look, and hold **DIG** to excavate. The joystick and DIG use independent touch pointers, so moving and digging can happen at the same time. Hold **SPRINT** for faster movement. Approach the buyer and tap **USE BUYER**. The controls respect display safe areas and resize with mobile browser viewport/orientation changes.
+Use the left movement pad to walk, drag the 3D scene to look, hold DIG to remove grains, and hold SPRINT for faster movement. You can move, look, and dig with separate touch pointers. The controls follow mobile safe areas and viewport/orientation changes.
+
+## Individual grain model
+
+- The playable sand bank is a bounded 3D voxel volume. Each occupied cell is one individually addressable gameplay grain.
+- The browser ray-marches from the camera crosshair to find an occupied cell. It passes that exact voxel coordinate to Blood.
+- Bare hands remove one grain. The shovel can remove the selected grain and one touching neighbor, limited by remaining bag space.
+- Blood updates inventory and voxel occupancy atomically, then runs a bounded gravity/diagonal-slide pass near the excavation.
+- Three.js draws the occupied cells as instanced low-poly particles. The renderer does not own or invent game grains.
+- The current prototype uses a 96 × 48 × 96 grid. It represents visible, enlarged gameplay grains rather than physically sized millimetre sand particles.
 
 ## Gameplay loop
 
-1. Start with bare hands and exactly one grain of bag capacity.
-2. A successful scoop collects one grain; a full bag blocks collection.
-3. Return to the Field Buyer and dump the bag for one credit per grain.
-4. The first bag upgrade costs one credit and increases capacity to five.
-5. Earn five credits and buy the shovel. It collects up to two grains per scoop, limited by remaining bag space.
-6. Each scoop now excavates a persistent local heightfield: the surface lowers into a bowl, a small lip of displaced sand forms around it, and steep edges gradually settle. The terrain saves with the game.
+1. Start with bare hands and bag capacity one.
+2. Aim at a visible grain and remove it.
+3. Return to the Field Buyer and sell for one credit per grain.
+4. Buy a larger bag, then buy the $5 shovel.
+5. Use the shovel to remove up to two touching grains per action.
 
-## Implementation notes
+## Saves
 
-- Gameplay quantities remain exact and authoritative in Blood `0.0.26`; rendered terrain is representative.
-- The browser uses a sparse, bounded heightfield. Untouched beach cells cost no memory; active excavation is capped at 6,000 changed cells.
-- Save schema version 3 includes terrain snapshots and continues to load version 1 and 2 saves.
-- Coarse-pointer displays use a lower canvas pixel-ratio cap to reduce phone fill cost.
-- This is a heightfield prototype, not per-grain physical simulation, caves, tunnels, or overhangs.
+Save schema v4 stores the Blood voxel byte volume along with economy and player state. Alpha 0.2/0.3 saves retain their economy, but their 2D/heightfield terrain is replaced by a freshly generated 3D sand field because the earlier representation cannot be losslessly converted into individual 3D grains.
+
+## Rendering dependency
+
+The browser imports a pinned Three.js ES module (three@0.188.0) from jsDelivr through an import map. The gameplay and voxel simulation still load from the repository's Blood WebAssembly build.
 
 ## Tests
 
-```sh
-npm run check
-npm test
-```
-
-The suite covers movement, touch sprint, Blood adapter/WASM integration, and terrain excavation, settling, and save/load. The CI workflow compiles and tests the real Blood WebAssembly module. Browser automation and physical-device testing are separate checks; the latter still needs owner-device validation.
+Run npm run check and npm test from the game directory. GitHub Actions checks and tests Blood, compiles WebAssembly, and runs the integration suite against the real compiled module. Physical laptop and Android testing remains required for frame rate, memory, heat, and touch feel.

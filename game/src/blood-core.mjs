@@ -19,6 +19,11 @@ const REQUIRED_EXPORTS = [
   'sand_upgrade_capacity',
   'sand_shovel_cost',
   'sand_buy_shovel',
+  'sand_world_init',
+  'sand_world_count',
+  'sand_world_dig',
+  'sand_world_settle',
+  'sand_world_surface_height',
 ];
 
 function asU32(value) {
@@ -43,6 +48,38 @@ export function createBloodCore(exports) {
   const firstPage = exports.memory.grow(1);
   if (firstPage < 0) throw new Error('Could not reserve Blood game-state memory.');
   const statePointer = firstPage * 65_536;
+  let worldPointer = 0;
+  let worldLength = 0;
+  let worldWidth = 0;
+  let worldHeight = 0;
+  let worldDepth = 0;
+
+  function ensureWorld(width, height, depth) {
+    const w = asU32(width), h = asU32(height), d = asU32(depth);
+    if (!w || !h || !d) throw new Error('World dimensions must all be positive.');
+    const length = w * h * d;
+    if (!Number.isSafeInteger(length) || length > 2_000_000) throw new Error('World volume exceeds the safe memory limit.');
+    if (!worldPointer || length !== worldLength || w !== worldWidth || h !== worldHeight || d !== worldDepth) {
+      const pages = Math.ceil(length / 65_536);
+      const firstWorldPage = exports.memory.grow(pages);
+      if (firstWorldPage < 0) throw new Error('Could not reserve Blood sand-volume memory.');
+      worldPointer = firstWorldPage * 65_536;
+      worldLength = length;
+      worldWidth = w;
+      worldHeight = h;
+      worldDepth = d;
+    }
+    return worldLength;
+  }
+
+  function worldView() {
+    if (!worldPointer) throw new Error('Blood sand volume has not been initialized.');
+    return new Uint8Array(exports.memory.buffer, worldPointer, worldLength);
+  }
+
+  function worldArgs() {
+    return [worldPointer, worldLength, worldWidth, worldHeight, worldDepth];
+  }
 
   function writeState(state) {
     const view = new DataView(exports.memory.buffer);
@@ -80,6 +117,37 @@ export function createBloodCore(exports) {
     upgradeCapacity(state) { return transact('sand_upgrade_capacity', state); },
     shovelCost() { return query('sand_shovel_cost'); },
     buyShovel(state) { return transact('sand_buy_shovel', state); },
+    worldInit(width, height, depth, seed = 1) {
+      ensureWorld(width, height, depth);
+      return Number(exports.sand_world_init(...worldArgs(), asU32(seed))) >>> 0;
+    },
+    worldLoad(bytes, width, height, depth) {
+      const length = ensureWorld(width, height, depth);
+      if (!(bytes instanceof Uint8Array) || bytes.length !== length) throw new Error('Saved sand volume has the wrong size.');
+      worldView().set(bytes);
+      return Number(exports.sand_world_count(worldPointer, worldLength)) >>> 0;
+    },
+    worldCells() { return worldView(); },
+    copyWorld() { return worldView().slice(); },
+    worldCount() { return Number(exports.sand_world_count(worldPointer, worldLength)) >>> 0; },
+    worldDig(state, x, y, z) {
+      writeState(state);
+      const result = exports.sand_world_dig(
+        statePointer, ...worldArgs(), asU32(x), asU32(y), asU32(z)
+      );
+      readState(state);
+      return Number(result ?? 0) >>> 0;
+    },
+    worldSettle(x, z, radius = 5, passes = 2) {
+      return Number(exports.sand_world_settle(
+        ...worldArgs(), asU32(x), asU32(z), asU32(radius), asU32(passes)
+      )) >>> 0;
+    },
+    surfaceHeight(x, z) {
+      return Number(exports.sand_world_surface_height(
+        ...worldArgs(), asU32(x), asU32(z)
+      )) >>> 0;
+    },
   });
 }
 
