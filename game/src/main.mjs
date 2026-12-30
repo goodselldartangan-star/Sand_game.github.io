@@ -387,6 +387,33 @@ function movementCells() {
   return { x, z };
 }
 
+function aimAtStarterGrain() {
+  const playerCell = movementCells();
+  world.floorY = core.surfaceHeight(playerCell.x, playerCell.z) * WORLD_CONFIG.cellSize;
+
+  // Aim at the top particle near the front shoulder of the dune. This makes
+  // the first frame immediately show a grain under the crosshair.
+  const targetCell = {
+    x: Math.floor(WORLD_CONFIG.width * 0.5),
+    z: Math.floor(WORLD_CONFIG.depth * 0.5) - 4,
+  };
+  const targetHeight = core.surfaceHeight(targetCell.x, targetCell.z);
+  if (!targetHeight) return false;
+
+  const target = {
+    x: (targetCell.x - WORLD_CONFIG.width * 0.5 + 0.5) * WORLD_CONFIG.cellSize,
+    y: (targetHeight - 0.5) * WORLD_CONFIG.cellSize,
+    z: (targetCell.z - WORLD_CONFIG.depth * 0.5 + 0.5) * WORLD_CONFIG.cellSize,
+  };
+  const eyeY = world.floorY + 1.65;
+  const dx = target.x - world.x;
+  const dy = target.y - eyeY;
+  const dz = target.z - world.z;
+  world.yaw = Math.atan2(dx, dz);
+  world.pitch = Math.atan2(dy, Math.hypot(dx, dz));
+  return true;
+}
+
 function movePlayer(deltaSeconds) {
   if (shopOpen) return;
   const step = calculateMovement(keys, world.yaw, deltaSeconds, stick, sprintTouch);
@@ -431,8 +458,7 @@ async function boot() {
     scene3d = create3DWorld(canvas, WORLD_CONFIG);
     scene3d.rebuildGrains(core.worldCells(), core.worldCount());
     resize();
-    const cell = movementCells();
-    world.floorY = core.surfaceHeight(cell.x, cell.z) * WORLD_CONFIG.cellSize;
+    aimAtStarterGrain();
     scene3d.setView(world);
     ready = true;
     $('#loading').classList.add('hidden');
@@ -465,10 +491,8 @@ if (new URLSearchParams(location.search).has('test')) window.__SAND_REMOVE_TEST_
   aimAtFirstGrain: () => {
     world.x = 0;
     world.z = -1.8;
-    world.yaw = 0;
-    world.pitch = -0.52;
-    const cell = movementCells();
-    world.floorY = core.surfaceHeight(cell.x, cell.z) * WORLD_CONFIG.cellSize;
+    world.walked = 0;
+    aimAtStarterGrain();
     scene3d?.setView(world);
   },
   teleportToBuyer: () => {
