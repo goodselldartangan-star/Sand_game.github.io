@@ -66,6 +66,10 @@ try {
   const render = await page.evaluate(() => window.__SAND_REMOVE_TEST__.getRenderSnapshot());
   assert.equal(render.backend, 'WebGL', 'The visible game must use the WebGL renderer.');
   assert.match(render.version, /WebGL/i, 'A real WebGL context must be active.');
+  assert.equal(render.materialUsesMissingVertexColors, false,
+    'Instanced grains must not multiply their warm instance colors by a missing vertex-color attribute.');
+  assert.ok(render.firstGrainColor && render.firstGrainColor[0] > 0.5 && render.firstGrainColor[1] > 0.3,
+    'Individual grain instances must carry visible warm sand colors.');
   assert.ok(render.canvasWidth >= 800 && render.canvasHeight >= 600, 'The 3D canvas must have a real drawing buffer.');
   assert.ok(render.grainInstances > 1_000, 'The Three.js scene must contain thousands of individual grain instances.');
   assert.ok(render.drawCalls > 0 && render.triangles > 0, 'Three.js must submit actual 3D geometry to WebGL.');
