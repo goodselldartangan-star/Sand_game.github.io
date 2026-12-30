@@ -2,7 +2,7 @@ namespace sand_core
 
 // This is the complete gameplay state crossing the JavaScript/WebAssembly ABI.
 // Keep the field order and u32 widths in sync with src/blood-core.mjs.
-@repr(C)
+@repr(C) @derive(Copy)
 pub struct GameState {
     pub grains: u32,
     pub capacity: u32,
@@ -33,11 +33,12 @@ fn next_capacity(capacity: u32) -> u32 {
 
 @export("sand_init")
 pub fn initialize(mut state: GameState) {
-    state.grains = 0
-    state.capacity = 1
-    state.cash = 0
-    state.removed = 0
-    state.tool_level = 0
+    let initial = GameState.new()
+    state.grains = initial.grains
+    state.capacity = initial.capacity
+    state.cash = initial.cash
+    state.removed = initial.removed
+    state.tool_level = initial.tool_level
 }
 
 @export("sand_validate")
@@ -48,8 +49,8 @@ pub fn validate(mut state: GameState) {
 }
 
 // Returns the exact number of gameplay grains collected by this action.
-// Bare hands always start at one grain per action. The shovel collects two,
-// but never exceeds the remaining bag capacity.
+// Bare hands start at one grain. The shovel collects two but never exceeds
+// the remaining bag capacity.
 @export("sand_collect")
 pub fn collect(mut state: GameState) -> u32 {
     if state.grains >= state.capacity { return 0 }
