@@ -34,7 +34,7 @@ function createFirstPersonHands(camera,cellSize){
  const grip=new THREE.Mesh(new THREE.CapsuleGeometry(.024,.10,3,6),wood);grip.position.set(-.025,-.12,-.05);grip.rotation.z=Math.PI/2;shovel.add(grip);
  const blade=new THREE.Mesh(new THREE.SphereGeometry(.105,9,5),metal);blade.scale.set(.70,.95,.17);blade.position.set(.04,.39,-.40);blade.rotation.set(.36,0,-.12);shovel.add(blade);
  const rim=new THREE.Mesh(new THREE.BoxGeometry(.13,.018,.035),metal);rim.position.set(.04,.30,-.40);rim.rotation.z=-.12;shovel.add(rim);
- const held=new THREE.Mesh(new THREE.IcosahedronGeometry(cellSize*.27,0),new THREE.MeshStandardMaterial({color:0xc9a56a,roughness:.92}));held.position.set(-.005,.16,-.33);held.visible=false;hand.add(held);
+ const held=new THREE.Mesh(new THREE.IcosahedronGeometry(cellSize*.42,0),new THREE.MeshStandardMaterial({color:0xe6bf68,roughness:.78,emissive:0x593d0d,emissiveIntensity:.22}));held.position.set(-.005,.13,-.26);held.visible=false;hand.add(held);
  rig.traverse(o=>{if(!o.isMesh)return;o.renderOrder=1000;o.material.depthTest=false;o.material.depthWrite=false;});
  return {rig,hand,shovel,held,heldGrain:held,toolLevel:0,animation:1,setToolLevel(v){this.toolLevel=v?1:0;hand.visible=true;shovel.visible=this.toolLevel>0;},setHeldGrain(v){held.visible=!!v&&this.toolLevel===0;},playDig(){this.animation=0;},update(){this.animation=Math.min(1,this.animation+.14);const p=Math.sin(this.animation*Math.PI);rig.position.y=-.52-p*.10;rig.rotation.x=p*.22;rig.rotation.z=-p*.11;}};
 }
@@ -64,7 +64,7 @@ function addBuyerStation(scene, x, z) {
   sign.position.set(0, 2.08, -0.24);
   group.add(sign);
   const signFace = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.32, 0.035), cream);
-  signFace.position.set(0, 2.08, -0.17);
+  signFace.position.set(0, 2.08, -0.31);
   group.add(signFace);
   const labelCanvas = document.createElement('canvas');
   labelCanvas.width = 512; labelCanvas.height = 128;
@@ -80,9 +80,11 @@ function addBuyerStation(scene, x, z) {
     new THREE.PlaneGeometry(1.18, 0.295),
     new THREE.MeshBasicMaterial({ map: labelTexture, transparent: true })
   );
-  label.position.set(0, 2.08, -0.195);
+  label.position.set(0, 2.08, -0.3375);
   label.rotation.y = Math.PI;
   group.add(label);
+  group.userData.labelVisible = Boolean(labelTexture.image && labelTexture.image.width > 0);
+  group.userData.label = label;
   group.userData.labelVisible = Boolean(labelTexture.image && labelTexture.image.width > 0);
   group.userData.label = label;
   scene.add(group);
@@ -137,30 +139,77 @@ export function create3DWorld(canvas, config) {
   }
 
 
+  function isSurfaceGrain(cells,index){
+    if(cells[index]===0)return false;
+    const x=index%width,layer=Math.floor(index/width),z=layer%depth,y=Math.floor(layer/depth),plane=width*depth;
+    if(x===0||x===width-1||z===0||z===depth-1||y===height-1)return true;
+    return cells[index-1]===0||cells[index+1]===0
+      ||cells[index-width]===0||cells[index+width]===0
+      ||cells[index-plane]===0||cells[index+plane]===0;
+  }
+
   function ensureGrainCapacity(required){
-    if(required<=grainCapacity)return;const next=Math.min(width*height*depth,Math.max(required,Math.ceil(required*1.08)));
-    scene.remove(grains);grains.dispose?.();grainCapacity=next;grains=new THREE.InstancedMesh(duneGeometry,duneMaterial,grainCapacity);grains.instanceMatrix.setUsage(THREE.DynamicDrawUsage);grains.frustumCulled=false;scene.add(grains);instanceToVoxel=new Uint32Array(grainCapacity);
+    if(required<=grainCapacity)return;
+    const next=Math.min(width*height*depth,Math.max(required,Math.ceil(required*1.12)));
+    scene.remove(grains);grains.dispose?.();grainCapacity=next;
+    grains=new THREE.InstancedMesh(duneGeometry,duneMaterial,grainCapacity);
+    grains.instanceMatrix.setUsage(THREE.DynamicDrawUsage);grains.frustumCulled=false;scene.add(grains);
+    instanceToVoxel=new Uint32Array(grainCapacity);
   }
   function setGrainInstance(instance,index){
     const x=index%width,layer=Math.floor(index/width),z=layer%depth,y=Math.floor(layer/depth),p=worldPosition(x,y,z),hash=grainHash(x,y,z),size=.70+((hash>>>8)&31)/125;
     dummy.position.set(p.x+((((hash>>>3)&31)/31)-.5)*cellSize*.30,p.y+(((hash>>>21)&7)/7)*cellSize*.055,p.z+((((hash>>>13)&31)/31)-.5)*cellSize*.30);
-    dummy.rotation.set(((hash&255)/255)*.9,(((hash>>>16)&255)/255)*Math.PI*2,(((hash>>>24)&127)/127)*.9);dummy.scale.setScalar(size);dummy.updateMatrix();grains.setMatrixAt(instance,dummy.matrix);
+    dummy.rotation.set(((hash&255)/255)*.9,(((hash>>>16)&255)/255)*Math.PI*2,(((hash>>>24)&127)/127)*.9);
+    dummy.scale.setScalar(size);dummy.updateMatrix();grains.setMatrixAt(instance,dummy.matrix);
     color.setHSL(.085+((hash>>>4)&63)/2600,.63+((hash>>>28)&7)/40,.43+((hash>>>20)&31)/260);grains.setColorAt(instance,color);
   }
-  function rebuildGrains(cells,expectedCount){
-    const count=Number.isInteger(expectedCount)?expectedCount:cells.reduce((sum,v)=>sum+(v?1:0),0);ensureGrainCapacity(count);voxelToInstance=new Int32Array(cells.length);voxelToInstance.fill(-1);if(!instanceToVoxel||instanceToVoxel.length<grainCapacity)instanceToVoxel=new Uint32Array(grainCapacity);
-    let instance=0;for(let index=0;index<cells.length;index++){if(!cells[index])continue;setGrainInstance(instance,index);voxelToInstance[index]=instance;instanceToVoxel[instance]=index;instance++;}
-    grains.count=instance;grains.instanceMatrix.needsUpdate=true;if(grains.instanceColor)grains.instanceColor.needsUpdate=true;grains.computeBoundingSphere();lastSyncCells=cells.length;return instance;
+  function rebuildGrains(cells){
+    // Blood retains every occupied cell; only exposed grains reach the GPU.
+    let visibleCount=0;
+    for(let index=0;index<cells.length;index++)if(isSurfaceGrain(cells,index))visibleCount++;
+    ensureGrainCapacity(Math.max(1,visibleCount));
+    voxelToInstance=new Int32Array(cells.length);voxelToInstance.fill(-1);
+    if(!instanceToVoxel||instanceToVoxel.length<grainCapacity)instanceToVoxel=new Uint32Array(grainCapacity);
+    let instance=0;
+    for(let index=0;index<cells.length;index++){
+      if(!isSurfaceGrain(cells,index))continue;
+      setGrainInstance(instance,index);voxelToInstance[index]=instance;instanceToVoxel[instance]=index;instance++;
+    }
+    grains.count=instance;grains.instanceMatrix.needsUpdate=true;if(grains.instanceColor)grains.instanceColor.needsUpdate=true;
+    grains.computeBoundingSphere();lastSyncCells=cells.length;return instance;
   }
-  function syncGrainRegion(cells,cx,cz,radius,expectedCount){
-    if(!voxelToInstance||cells.length!==voxelToInstance.length)return rebuildGrains(cells,expectedCount);
-    const x0=Math.max(0,cx-radius),z0=Math.max(0,cz-radius),x1=Math.min(width-1,cx+radius),z1=Math.min(depth-1,cz+radius);let visited=0;
-    for(let y=0;y<height;y++)for(let z=z0;z<=z1;z++){const row=(y*depth+z)*width;for(let x=x0;x<=x1;x++){const cell=row+x;visited++;const instance=voxelToInstance[cell];if(cells[cell]!==0||instance<0)continue;
-      const last=grains.count-1,lastCell=instanceToVoxel[last];if(instance!==last){grains.getMatrixAt(last,matrixScratch);grains.setMatrixAt(instance,matrixScratch);grains.getColorAt(last,colorScratch);grains.setColorAt(instance,colorScratch);instanceToVoxel[instance]=lastCell;voxelToInstance[lastCell]=instance;}voxelToInstance[cell]=-1;instanceToVoxel[last]=0;grains.count=last;
-    }}
-    for(let y=0;y<height;y++)for(let z=z0;z<=z1;z++){const row=(y*depth+z)*width;for(let x=x0;x<=x1;x++){const cell=row+x;if(!cells[cell]||voxelToInstance[cell]>=0)continue;const instance=grains.count;if(instance>=grainCapacity)return rebuildGrains(cells,expectedCount);setGrainInstance(instance,cell);voxelToInstance[cell]=instance;instanceToVoxel[instance]=cell;grains.count=instance+1;}}
-    grains.instanceMatrix.needsUpdate=true;if(grains.instanceColor)grains.instanceColor.needsUpdate=true;lastSyncCells=visited;
-    if(Number.isInteger(expectedCount)&&grains.count!==expectedCount)return rebuildGrains(cells,expectedCount);
+  function syncGrainRegion(cells,cx,cz,radius){
+    if(!voxelToInstance||cells.length!==voxelToInstance.length)return rebuildGrains(cells);
+    const x0=Math.max(0,cx-radius),z0=Math.max(0,cz-radius),x1=Math.min(width-1,cx+radius),z1=Math.min(depth-1,cz+radius);
+    let visited=0;const removals=[],additions=[];
+    // Snapshot local visibility changes before swap-deleting instance slots.
+    for(let y=0;y<height;y++)for(let z=z0;z<=z1;z++){
+      const row=(y*depth+z)*width;
+      for(let x=x0;x<=x1;x++){
+        const cell=row+x;visited++;
+        const visible=isSurfaceGrain(cells,cell),instance=voxelToInstance[cell];
+        if(!visible&&instance>=0)removals.push(cell);
+        else if(visible&&instance<0)additions.push(cell);
+      }
+    }
+    for(const cell of removals){
+      const instance=voxelToInstance[cell];if(instance<0)continue;
+      const last=grains.count-1,lastCell=instanceToVoxel[last];
+      if(instance!==last){
+        grains.getMatrixAt(last,matrixScratch);grains.setMatrixAt(instance,matrixScratch);
+        grains.getColorAt(last,colorScratch);grains.setColorAt(instance,colorScratch);
+        instanceToVoxel[instance]=lastCell;voxelToInstance[lastCell]=instance;
+      }
+      voxelToInstance[cell]=-1;instanceToVoxel[last]=0;grains.count=last;
+    }
+    for(const cell of additions){
+      if(voxelToInstance[cell]>=0||!isSurfaceGrain(cells,cell))continue;
+      const instance=grains.count;
+      if(instance>=grainCapacity)return rebuildGrains(cells);
+      setGrainInstance(instance,cell);voxelToInstance[cell]=instance;instanceToVoxel[instance]=cell;grains.count=instance+1;
+    }
+    grains.instanceMatrix.needsUpdate=true;if(grains.instanceColor)grains.instanceColor.needsUpdate=true;
+    lastSyncCells=visited;
     return {count:grains.count,visited};
   }
   function setView(view) {
@@ -180,7 +229,7 @@ export function create3DWorld(canvas, config) {
       const z = Math.floor(sample.z / cellSize + depth * 0.5);
       if (x < 0 || x >= width || y < 0 || y >= height || z < 0 || z >= depth) continue;
       const index = (y * depth + z) * width + x;
-      if (cells[index] !== 0) {
+      if (cells[index] !== 0 && isSurfaceGrain(cells,index)) {
         // The grid cell is only a broad-phase hit. Confirm the camera ray
         // intersects the actual low-poly grain rendered at this cell.
         const hash = grainHash(x, y, z);
@@ -220,7 +269,7 @@ export function create3DWorld(canvas, config) {
   }
   function getRenderStats(){
     const gl=renderer.getContext();return {backend:'WebGL',version:gl.getParameter(gl.VERSION),grainInstances:grains.count,lastSyncCells,materialUsesMissingVertexColors:duneMaterial.vertexColors,firstGrainColor:grains.instanceColor?Array.from(grains.instanceColor.array.slice(0,3)):null,
-      firstPersonHandVisible:viewModel.hand.visible,firstPersonShovelVisible:viewModel.shovel.visible,heldGrainVisible:viewModel.heldGrain.visible,viewModelScale:viewModel.rig.scale.x,oceanSurfaceVisible:water.parent===scene,shorelineVisible:foamLines.every(l=>l.parent===scene),beachTextureVisible:Boolean(ground.material.map),viewModelAttached:camera.children.includes(viewModel.rig),buyerLabelVisible:Boolean(buyer.userData.labelVisible),buyerPosition:{x:buyer.position.x,z:buyer.position.z},drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,canvasWidth:renderer.domElement.width,canvasHeight:renderer.domElement.height};
+      firstPersonHandVisible:viewModel.hand.visible,firstPersonShovelVisible:viewModel.shovel.visible,heldGrainVisible:viewModel.heldGrain.visible,heldGrainScale:viewModel.heldGrain.scale.x,viewModelScale:viewModel.rig.scale.x,oceanSurfaceVisible:water.parent===scene,shorelineVisible:foamLines.every(l=>l.parent===scene),beachTextureVisible:Boolean(ground.material.map),viewModelAttached:camera.children.includes(viewModel.rig),buyerLabelVisible:Boolean(buyer.userData.labelVisible),buyerPosition:{x:buyer.position.x,z:buyer.position.z},drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,canvasWidth:renderer.domElement.width,canvasHeight:renderer.domElement.height};
   }
   function dispose() {
     renderer.dispose();

@@ -12,7 +12,7 @@
 
 ## Grain rendering
 
-Each occupied byte is one gameplay macro-grain. Three.js draws the set through one InstancedMesh. The renderer maintains voxel-to-instance and instance-to-voxel maps. After a dig, it scans only the bounded x/z region affected by Blood's local settling pass, then uses swap-delete to remove or append instances. It falls back to a full rebuild only if an unexpected count mismatch occurs.
+Each occupied byte is one gameplay macro-grain. Blood keeps the full occupancy. Three.js draws only cells that have at least one empty six-axis neighbor through one InstancedMesh; hidden interior cells do not consume GPU instances and are added when excavation/settling exposes them. The renderer maintains voxel-to-instance and instance-to-voxel maps. After a dig, it snapshots visibility changes in a radius-8 x/z region (Blood's settle source radius is 6, with one-cell slide/neighbor exposure) then uses swap-delete to remove or append surface instances.
 
 The active volume is 144 × 64 × 216 bytes (1,990,656 cells). At 4.5 cm spacing the test section is 6.48 m × 9.72 m × 2.88 m. Cells are larger than natural sand grains for reliable mobile targeting.
 

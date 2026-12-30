@@ -14,8 +14,13 @@
 - [x] Expanded test beach to 144 × 64 × 216 cells (6.48 m × 9.72 m × 2.88 m at 4.5 cm/cell).
 - [x] Save schema v5; preserves Alpha 0.4 economy while regenerating the smaller terrain volume.
 - [x] Singular/plural grammar for one-grain counters.
-- [x] Incremental instance synchronization around the excavation region, rather than rebuilding the entire volume per scoop.
+- [x] Surface-only InstancedMesh: only grains with an empty six-axis neighbor are drawn; Blood retains all interior cells.
+- [x] Incremental radius-8 instance synchronization around the radius-6 excavation/settling region.
 - [x] Desktop/mobile Playwright checks for beach/shoreline, hand, held grain, buyer distance, mobile controls, and local update bounds.
+
+## Rendering and performance model
+
+The full Blood voxel volume remains authoritative. Three.js submits only surface-exposed macro-grains, so hidden interior grains do not consume GPU instances. A radius-8 local sync covers the radius-6 Blood settle sweep plus one-cell slide destinations and newly exposed neighbors.
 
 ## Remaining prototype limits
 

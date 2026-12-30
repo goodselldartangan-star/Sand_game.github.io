@@ -31,7 +31,7 @@ Use the left movement pad to walk, drag the 3D scene to look, hold DIG to remove
 
 ## Individual-grain model
 
-Each occupied cell in the Blood-owned voxel volume is one individually addressable gameplay grain. The browser ray-marches from the crosshair to choose a cell and sends its exact coordinate to Blood. Bare hands remove one grain; the shovel can remove the selected grain plus one touching neighbor when bag space allows. Blood changes inventory and occupancy and runs a bounded local gravity/diagonal-slide pass. Three.js renders occupied cells through one instanced mesh.
+Each occupied cell in the Blood-owned voxel volume is one individually addressable gameplay grain. The browser ray-marches from the crosshair to choose a cell and sends its exact coordinate to Blood. Bare hands remove one grain; the shovel can remove the selected grain plus one touching neighbor when bag space allows. Blood changes inventory and occupancy and runs a bounded local gravity/diagonal-slide pass. Three.js renders only grains exposed to at least one empty six-axis neighbor through one instanced mesh. Blood still stores every occupied cell; interior grains enter the GPU render list as their neighbors are removed or settle away.
 
 The current 4.5 cm cells are enlarged macro-grains for mobile selection, not literal 1–2 mm sand. The active world is a finite test section; chunked expansion, deeper excavation outside this volume, complete granular contact physics, and tide-driven water interaction remain future work. The decorative beach plane outside the voxel section is not yet destructible.
 

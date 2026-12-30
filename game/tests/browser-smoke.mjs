@@ -49,6 +49,7 @@ try {
   assert.equal(render.materialUsesMissingVertexColors, false);
   assert.ok(render.firstGrainColor && render.firstGrainColor[0] > 0.5 && render.firstGrainColor[1] > 0.3);
   assert.ok(render.drawCalls > 0 && render.triangles > 0);
+  assert.ok(render.grainInstances < initial.grainCount * 0.9, 'Hidden interior grains must not be submitted to the GPU.');
   assert.equal(render.firstPersonHandVisible, true, 'The bare hand must be visible in first person.');
   assert.ok(render.viewModelScale >= 0.75 && render.viewModelScale <= 0.9, 'The hand should not dominate the view.');
   assert.equal(render.buyerLabelVisible, true, 'The Field Buyer should have its readable sign.');
@@ -72,6 +73,7 @@ try {
   assert.equal(afterDig.economy.removed, 1);
   assert.equal(afterDig.grainCount, initial.grainCount - 1);
   assert.equal(afterDig.render.heldGrainVisible, true, 'The collected grain should appear in the hand.');
+  assert.ok(afterDig.render.heldGrainScale > 0.015, 'The held grain should be large enough to see.');
   assert.ok(afterDig.render.lastSyncCells < dimensions.width * dimensions.height * dimensions.depth / 10, 'A scoop should only update a small local region.');
   assert.equal(await page.locator('#bag').innerText(), '1 / 1 grain');
   assert.equal(await page.locator('#total').innerText(), '1 grain');

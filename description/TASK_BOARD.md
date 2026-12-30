@@ -20,6 +20,7 @@ Use OPEN, IN PROGRESS, BLOCKED, or DONE. Update owner and evidence when changing
 - [x] SAVE-005 — schema v5 migration from Alpha 0.4 volume while preserving economy.
 - [x] UI-001 — singular/plural grammar for grain counters.
 - [x] PERF-001 — update instanced grains only in the local excavation/settling neighborhood.
+- [x] PERF-002 — render only surface-exposed grains; keep hidden interior occupancy in Blood and add particles when newly exposed.
 - [x] TEST-VISUAL-001 — Playwright assertions for ocean, beach, hand, grain-in-hand, buyer distance, mobile controls, and local update bounds.
 - [ ] CI-VERIFY-005 — pass Blood/WASM/Node/WebGL CI and inspect screenshots.
 - [ ] MERGE-005 — merge Alpha 0.5 after CI succeeds and verify Pages deployment.

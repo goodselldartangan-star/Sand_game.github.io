@@ -22,7 +22,8 @@ A first-person beach game where the player starts with bare hands and can carry 
 - Active voxel section expanded to 144 × 64 × 216 cells: 6.48 m × 9.72 m × 2.88 m at 4.5 cm/cell.
 - Save schema v5 preserves Alpha 0.4 economy/progression while regenerating its old smaller terrain.
 - Singular/plural grain labels.
-- Renderer syncs only the local excavation/settling region after a scoop.
+- Renderer submits only exposed surface grains; the full voxel occupancy stays in Blood.
+- Renderer syncs radius 8 around each scoop to cover the radius-6 settle sweep plus one-cell movement.
 - Browser smoke verifies beach, shoreline, hand/grain feedback, buyer distance, progression, local sync and mobile layout.
 
 ## Key files
@@ -37,7 +38,7 @@ A first-person beach game where the player starts with bare hands and can carry 
 
 ## Important boundaries
 
-The active voxel area is finite. The decorative beach outside it is not destructible yet. Cells are 4.5 cm macro-grains, not natural 1–2 mm sand. Local settling is a bounded gravity/slide prototype, not a full granular contact solver. Water/foam are visual; tide-driven sand interaction is not implemented yet. Do not claim unlimited digging, deep underground world streaming, or physical tides are already done.
+Only surface-exposed grains are submitted to Three.js; interior grains remain in Blood and become visible when exposed. The active voxel area is finite. The decorative beach outside it is not destructible yet. Cells are 4.5 cm macro-grains, not natural 1–2 mm sand. Local settling is a bounded gravity/slide prototype, not a full granular contact solver. Water/foam are visual; tide-driven sand interaction is not implemented yet. Do not claim unlimited digging, deep underground world streaming, or physical tides are already done.
 
 ## First action for the next GPT
 

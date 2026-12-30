@@ -207,8 +207,7 @@ function dig() {
   }
   core.worldSettle(target.x, target.z, 6, 2);
   volumeDirty = true;
-  const expectedGrainCount = scene3d.grainCount - amount;
-  scene3d.syncGrainRegion(core.worldCells(), target.x, target.z, 7, expectedGrainCount);
+  scene3d.syncGrainRegion(core.worldCells(), target.x, target.z, 8);
   scene3d.playDigAnimation();
   scene3d.showDigMarker(target);
   updateUI();

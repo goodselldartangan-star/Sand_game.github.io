@@ -2,7 +2,7 @@
 
 Blood 0.0.26 owns economy and the bounded 3D voxel world. Its exports create the active beach section, count occupied grains, remove a crosshair-targeted grain (plus one touching neighbor with the shovel), and settle grains locally under gravity/diagonal-slide rules.
 
-The active test region is 144 × 64 × 216 bytes (1,990,656 cells). Each occupied cell is one visible gameplay macro-grain. The low base layer makes every column within the current bounded region diggable; two overlapping rises create a large dune and lower shoulder.
+The active test region is 144 × 64 × 216 bytes (1,990,656 cells). Each occupied cell is one gameplay macro-grain. Only surface-exposed grains are rendered; hidden interior cells remain in Blood and appear when excavation exposes them. The low base layer makes every column within the current bounded region diggable; two overlapping rises create a large dune and lower shoulder.
 
 The 4.5 cm cell spacing is a prototype scale, not literal beach-sand grain size. The world is finite; chunking and streaming are not implemented yet.
 
