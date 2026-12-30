@@ -12,13 +12,14 @@
 - First bag upgrade costs $1 and raises capacity to five.
 - First tool upgrade is a $5 shovel, yielding up to two grains per scoop.
 - Keyboard/mouse desktop controls: WASD/arrows, pointer-lock mouse-look, F dig, E buyer, Shift sprint; Esc releases pointer lock.
-- Touch joystick, drag-look, and hold-to-dig remain supported.
+- Touch joystick, drag-look, hold-to-dig, and hold-to-sprint remain supported.
+- Terrain begins as a bounded sparse heightfield; visual excavation is representative and remains separate from exact Blood inventory.
 - Gameplay quantity is exact; rendered grains and excavation marks remain representative.
 
 ## Open
 
 - Verify the first real Blood build and GitHub Pages deployment.
-- Which terrain representation wins: heightfield, sparse voxels, or hybrid?
+- The first playable terrain milestone uses a sparse heightfield; compare sparse voxels and hybrid only when deeper caves/overhangs are a real gameplay need.
 - How much granular settling/collapse can mid-range Android sustain?
 - Exact tide/wet-sand simulation and save schema migration policy.
 - Tool progression after the first shovel, contracts, beach expansion, automation, prestige, and endgame.

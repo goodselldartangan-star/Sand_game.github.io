@@ -12,7 +12,7 @@
   <main id="game-shell" aria-label="SAND REMOVE game">
     <canvas id="game" aria-label="Sand-removal beach. Click to capture the mouse and look around."></canvas>
     <header class="topbar">
-      <div class="brand pill">SAND REMOVE <span> / ALPHA 0.2</span></div>
+      <div class="brand pill">SAND REMOVE <span> / ALPHA 0.3</span></div>
       <div class="zone pill" id="zone">SUNLIT BEACH</div>
     </header>
     <section class="stats" aria-label="Game statistics">
@@ -28,17 +28,18 @@
       <span><kbd>F</kbd> dig · <kbd>E</kbd> buyer · <kbd>Esc</kbd> release mouse</span>
       <span class="help-note">Click the beach to capture your mouse.</span>
     </aside>
-    <div class="mobile-help" id="mobile-help">Left pad to walk · drag the beach to look · hold DIG to scoop</div>
+    <div class="mobile-help" id="mobile-help">Left pad to walk · drag to look · hold DIG and SPRINT</div>
     <div class="crosshair" aria-hidden="true"><i></i><b></b></div>
     <div class="interaction-hint" id="hint">Find the Field Buyer. Your first bag holds exactly one grain.</div>
     <footer class="controls">
       <div class="movement-controls"><div class="movement-pad" id="pad" aria-label="Movement joystick"><div class="pad-ring"></div><div class="stick" id="stick"></div></div></div>
+      <button class="game-button sprint-button" id="sprint" type="button" aria-pressed="false">SPRINT</button>
       <div class="action-controls">
         <button class="game-button primary" id="dig" type="button" disabled>DIG <small>1 grain / scoop</small></button>
         <button class="game-button" id="use" type="button" hidden>USE BUYER</button>
       </div>
     </footer>
-    <section class="panel" id="shop" role="dialog" aria-modal="true" aria-labelledby="shop-title" hidden>
+    <section class="panel" id="shop" role="dialog" aria-modal="true" aria-labelledby="shop-title" aria-hidden="true" hidden>
       <div class="panel-head"><div><p class="eyebrow">FIELD STATION 01</p><h1 id="shop-title">Field Buyer</h1></div><button class="icon-button" id="close" type="button" aria-label="Close shop">×</button></div>
       <p class="panel-copy">Dump your bag into the buyer. Every grain is worth one credit. Reinvest your earnings in more carrying capacity and better tools.</p>
       <div class="machine-readout"><div><small>Buyer rate</small><strong>1 grain = $1</strong></div><div><small>Bag contents</small><strong id="machine-bag">0 grains</strong></div></div>

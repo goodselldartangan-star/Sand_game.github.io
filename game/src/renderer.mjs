@@ -1,3 +1,5 @@
+import { sampleTerrain } from './terrain.mjs';
+
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 function hashCell(x, z) {
@@ -6,7 +8,7 @@ function hashCell(x, z) {
   return (h ^ (h >>> 16)) >>> 0;
 }
 
-export function drawWorld(ctx, w, h, world, buyer) {
+export function drawWorld(ctx, w, h, world, buyer, terrain) {
   ctx.clearRect(0, 0, w, h);
   const horizon = h * 0.47 + world.pitch * h * 0.42 + (world.bob || 0);
   const focal = h * 0.72;
@@ -36,6 +38,39 @@ export function drawWorld(ctx, w, h, world, buyer) {
   ground.addColorStop(0, '#c8a16c'); ground.addColorStop(0.4, '#d4b27d'); ground.addColorStop(1, '#e7c992');
   ctx.fillStyle = ground; ctx.fillRect(0, groundTop, w, h - groundTop);
 
+  // Paint only edited heightfield cells. Untouched beach remains a flat, cheap base.
+  if (terrain?.cells?.size) {
+    const cellSize = terrain.cellSize || 0.5;
+    const patches = [];
+    for (const [key, elevation] of terrain.cells) {
+      const parts = key.split(',');
+      const x = Number(parts[0]) * cellSize, z = Number(parts[1]) * cellSize;
+      const center = project(x + cellSize * 0.5, z + cellSize * 0.5);
+      if (!center || center.y < groundTop - 24 || center.y > h + 40 || center.x < -60 || center.x > w + 60) continue;
+      patches.push({ x, z, elevation, depth: center.depth });
+    }
+    patches.sort((a, b) => b.depth - a.depth);
+    for (const patch of patches) {
+      const points = [
+        project(patch.x, patch.z), project(patch.x + cellSize, patch.z),
+        project(patch.x + cellSize, patch.z + cellSize), project(patch.x, patch.z + cellSize),
+      ];
+      if (points.some(point => !point)) continue;
+      ctx.beginPath(); ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+      ctx.closePath();
+      const strength = clamp(Math.abs(patch.elevation) * 2.2, 0.06, 0.42);
+      ctx.fillStyle = patch.elevation < 0
+        ? 'rgba(77,52,34,' + strength + ')'
+        : 'rgba(255,226,176,' + strength + ')';
+      ctx.fill();
+      if (patch.elevation < -0.045) {
+        ctx.strokeStyle = 'rgba(72,48,31,' + clamp(strength * 0.75, 0.08, 0.3) + ')';
+        ctx.lineWidth = 1; ctx.stroke();
+      }
+    }
+  }
+
   // Project world-anchored details relative to the camera. The old renderer
   // used a short set of fixed-Z lines, which ran out after a few metres.
   function project(x, z) {
@@ -44,7 +79,8 @@ export function drawWorld(ctx, w, h, world, buyer) {
     const side = dx * c - dz * s, depth = dx * s + dz * c;
     if (depth < 0.8 || depth > 55) return null;
     const scale = focal / (depth + 0.55);
-    return { x: w * 0.5 + side * scale, y: horizon + scale * 1.62, scale, depth };
+    const elevation = sampleTerrain(terrain, x, z);
+    return { x: w * 0.5 + side * scale, y: horizon + scale * (1.62 - elevation), scale, depth, elevation };
   }
 
   // Repeating contour grooves scroll past as the player advances.

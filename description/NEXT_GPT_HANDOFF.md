@@ -3,7 +3,7 @@
 **Project:** SAND REMOVE  
 **Repository:** https://github.com/goodselldartangan-star/Sand_game.github.io  
 **Default branch:** `main`  
-**Current source milestone:** Alpha 0.2.1  
+**Current source milestone:** Alpha 0.3  
 **Gameplay language:** Blood `0.0.26`  
 **Live website:** https://goodselldartangan-star.github.io/Sand_game.github.io/
 
@@ -24,7 +24,8 @@ Owner reported: looking up/down worked, but WASD movement was not visible. Diagn
 - `game/src/blood-core.mjs` — Blood WebAssembly ABI adapter.
 - `game/src/movement.mjs` — camera-relative WASD/arrow and touch-stick movement vector.
 - `game/src/main.mjs` — input, camera, HUD, save transport, game loop.
-- `game/src/renderer.mjs` — beach rendering, now with world-anchored movement cues.
+- `game/src/renderer.mjs` — beach rendering with heightfield projection, excavation patches, and world-anchored movement cues.
+- `game/src/terrain.mjs` — sparse edited heightfield, scoop deformation, bounded settling, and save snapshots.
 - `game/tests/` — Blood adapter/WASM tests and movement math tests.
 - `description/` — status, task board, architecture, decisions, work log, and this handoff.
 
@@ -53,3 +54,12 @@ After owner confirmation, start `TERRAIN-001`: compare heightfield, sparse-voxel
 - Keep the 20-byte five-`u32` WASM ABI stable unless the integration tests and docs are updated together.
 - Distinguish browser automation from physical-device testing.
 - Update project status, task board, work log, and handoff for every meaningful milestone.
+
+
+## Alpha 0.3 implementation handoff
+
+- Each scoop now excavates a persistent heightfield bowl with a lower displaced-sand rim; a conservative local settling step moves steep edges.
+- Terrain save schema is v3; v1/v2 save data remains supported and loads with flat terrain.
+- Touch now has hold-to-sprint, pointer-aware joystick cleanup, visual viewport/orientation resizing, and a lower coarse-pointer canvas DPR cap.
+- Four terrain tests pass locally. The full CI result must be checked on branch `work/gameplay-heightfield-mobile`.
+- Next work: review automated integration/build results, test the branch in a browser, then ask the owner to accept the laptop controls and physically test Android Chrome. Do not claim phone performance is validated until the actual device is exercised.

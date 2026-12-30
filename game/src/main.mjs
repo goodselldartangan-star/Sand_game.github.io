@@ -1,6 +1,7 @@
 import { loadBloodCore } from './blood-core.mjs';
 import { drawWorld } from './renderer.mjs';
 import { calculateMovement } from './movement.mjs';
+import { createTerrain, deformTerrain, settleTerrain, restoreTerrain, serializeTerrain } from './terrain.mjs';
 
 const $ = (s) => document.querySelector(s);
 const canvas = $('#game');
@@ -8,18 +9,27 @@ const ctx = canvas.getContext('2d', { alpha: false });
 const buyer = { x: 4, z: 9 };
 const world = { x: 0, z: 0, yaw: 0, pitch: 0, bob: 0, walked: 0, walkPhase: 0, holes: [] };
 const state = { grains: 0, capacity: 1, cash: 0, removed: 0, tool_level: 0 };
+const terrain = createTerrain();
 const keys = new Set();
 let core, ready = false, shopOpen = false, locked = false;
 let vw = innerWidth, vh = innerHeight, dpr = Math.min(devicePixelRatio || 1, 1.75);
-let drag = null, stick = { x: 0, y: 0 }, digTimer = null, noticeTimer = 0, lastSave = 0, lastFrame = performance.now();
+let drag = null, stick = { x: 0, y: 0 }, padPointer = null, sprintPointer = null, sprintTouch = false;
+let digTimer = null, noticeTimer = 0, lastSave = 0, lastFrame = performance.now();
 
 function resize() {
-  vw = innerWidth; vh = innerHeight; dpr = Math.min(devicePixelRatio || 1, 1.75);
+  const viewport = window.visualViewport;
+  vw = Math.max(1, Math.round(viewport?.width || innerWidth));
+  vh = Math.max(1, Math.round(viewport?.height || innerHeight));
+  const maxDpr = matchMedia('(pointer: coarse)').matches ? 1.35 : 1.75;
+  dpr = Math.min(devicePixelRatio || 1, maxDpr);
   canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr);
   canvas.style.width = vw + 'px'; canvas.style.height = vh + 'px';
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
-addEventListener('resize', resize, { passive: true }); resize();
+addEventListener('resize', resize, { passive: true });
+window.visualViewport?.addEventListener('resize', resize, { passive: true });
+addEventListener('orientationchange', () => { resize(); setTimeout(resize, 180); }, { passive: true });
+resize();
 const nearBuyer = () => Math.hypot(world.x - buyer.x, world.z - buyer.z) < 3.25;
 let lastDistanceDisplay = -1;
 function updateDistanceDisplay(force = false) {
@@ -35,22 +45,24 @@ const notice = (message) => {
 };
 function save() {
   if (!ready) return;
-  const data = { version: 2, economy: { ...state }, world: { x: world.x, z: world.z, yaw: world.yaw, pitch: world.pitch, walked: world.walked }, holes: world.holes.slice(-100) };
+  const data = { version: 3, economy: { ...state }, world: { x: world.x, z: world.z, yaw: world.yaw, pitch: world.pitch, walked: world.walked }, holes: world.holes.slice(-100), terrain: serializeTerrain(terrain) };
   try { localStorage.setItem('sand-remove-save', JSON.stringify(data)); } catch { /* Storage may be unavailable. */ }
 }
 function loadSave() {
   try {
     const data = JSON.parse(localStorage.getItem('sand-remove-save') || 'null');
     if (!data) return false;
-    if (data.version === 2 && data.economy) {
+    if ((data.version === 3 || data.version === 2) && data.economy) {
       Object.assign(state, data.economy); Object.assign(world, data.world || {});
       world.walked = Math.max(0, Number(world.walked) || 0);
       world.holes = Array.isArray(data.holes) ? data.holes.slice(-100).map((h, i) => ({ x: +h.x || 0, z: +h.z || 0, radius: +(h.radius ?? h.r) || .55, seed: +(h.seed ?? h.t) || i * .71 })) : [];
+      restoreTerrain(terrain, data.version === 3 ? data.terrain : []);
     } else if (data.v === 1) {
       state.grains = Math.max(0, data.grains | 0); state.capacity = Math.max(1, data.capacity | 0);
       state.cash = Math.max(0, data.cash | 0); state.removed = Math.max(0, data.removed | 0);
       world.x = +data.x || 0; world.z = +data.z || 0; world.walked = 0;
       world.holes = Array.isArray(data.holes) ? data.holes.slice(-100).map((h, i) => ({ x: +h.x || 0, z: +h.z || 0, radius: +(h.r) || .55, seed: +(h.t) || i * .71 })) : [];
+      restoreTerrain(terrain, []);
     } else return false;
     return true;
   } catch { return false; }
@@ -79,7 +91,11 @@ function dig() {
   if (!ready || shopOpen) return;
   const amount = core.collect(state);
   if (!amount) { notice('Bag full — visit the Field Buyer.'); updateUI(); return; }
-  world.holes.push({ x: world.x + Math.sin(world.yaw) * 1.9, z: world.z + Math.cos(world.yaw) * 1.9, radius: .55 + amount * .09, seed: state.removed * .71 });
+  const digX = world.x + Math.sin(world.yaw) * 1.9;
+  const digZ = world.z + Math.cos(world.yaw) * 1.9;
+  deformTerrain(terrain, digX, digZ, amount);
+  settleTerrain(terrain, 1);
+  world.holes.push({ x: digX, z: digZ, radius: .55 + amount * .09, seed: state.removed * .71 });
   if (world.holes.length > 100) world.holes.shift();
   save(); updateUI(); notice(amount === 1 ? 'One grain collected.' : amount + ' grains collected with the shovel.');
 }
@@ -88,9 +104,9 @@ function stopDig() { if (digTimer !== null) clearInterval(digTimer); digTimer = 
 function openShop() {
   if (!ready || !nearBuyer()) { notice('Move closer to the Field Buyer.'); return; }
   if (document.pointerLockElement === canvas) document.exitPointerLock();
-  stopDig(); shopOpen = true; $('#shop').hidden = false; updateUI(); $('#close').focus();
+  stopDig(); stopSprint(); shopOpen = true; $('#shop').hidden = false; $('#shop').setAttribute('aria-hidden', 'false'); updateUI(); $('#close').focus();
 }
-function closeShop() { shopOpen = false; $('#shop').hidden = true; updateUI(); canvas.focus({ preventScroll: true }); }
+function closeShop() { shopOpen = false; $('#shop').hidden = true; $('#shop').setAttribute('aria-hidden', 'true'); updateUI(); canvas.focus({ preventScroll: true }); }
 function sell() {
   const amount = core.sell(state); if (!amount) { notice('Your bag is empty.'); return; }
   save(); updateUI(); closeShop(); notice('Sold ' + amount + ' grain' + (amount === 1 ? '' : 's') + ' for $' + amount + '.');
@@ -119,12 +135,42 @@ canvas.addEventListener('pointerup', () => { drag = null; }); canvas.addEventLis
 canvas.addEventListener('click', () => { if (document.pointerLockElement !== canvas) canvas.focus({ preventScroll: true }); });
 document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === canvas; $('#desktop-help').classList.toggle('capturing', locked); });
 document.addEventListener('mousemove', (e) => { if (locked) { world.yaw += e.movementX * .0048; world.pitch = Math.max(-1.45, Math.min(1.45, world.pitch + e.movementY * .0032)); } });
-const pad = $('#pad'), knob = $('#stick');
-function moveStick(e) { const r = pad.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, m = Math.hypot(x, y), k = Math.min(1, 34 / (m || 1)); stick = { x: x * k / 34, y: y * k / 34 }; knob.style.transform = 'translate(' + x * k + 'px,' + y * k + 'px)'; }
-function resetStick() { stick = { x: 0, y: 0 }; knob.style.transform = ''; }
-pad.addEventListener('pointerdown', (e) => { e.preventDefault(); pad.setPointerCapture(e.pointerId); moveStick(e); });
-pad.addEventListener('pointermove', (e) => { if (pad.hasPointerCapture(e.pointerId)) moveStick(e); });
-pad.addEventListener('pointerup', resetStick); pad.addEventListener('pointercancel', resetStick);
+const pad = $('#pad'), knob = $('#stick'), sprintButton = $('#sprint');
+function moveStick(e) {
+  const r = pad.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
+  const m = Math.hypot(x, y), k = Math.min(1, 34 / (m || 1));
+  stick = { x: x * k / 34, y: y * k / 34 };
+  knob.style.transform = 'translate(' + x * k + 'px,' + y * k + 'px)';
+}
+function resetStick(e) {
+  if (e && e.pointerId !== padPointer) return;
+  padPointer = null; stick = { x: 0, y: 0 }; knob.style.transform = '';
+}
+pad.addEventListener('pointerdown', (e) => {
+  if (padPointer !== null) return;
+  e.preventDefault(); padPointer = e.pointerId; pad.setPointerCapture(e.pointerId); moveStick(e);
+});
+pad.addEventListener('pointermove', (e) => { if (e.pointerId === padPointer) moveStick(e); });
+pad.addEventListener('pointerup', resetStick);
+pad.addEventListener('pointercancel', resetStick);
+pad.addEventListener('lostpointercapture', resetStick);
+
+function updateSprintButton() {
+  sprintButton.classList.toggle('active', sprintTouch);
+  sprintButton.setAttribute('aria-pressed', String(sprintTouch));
+}
+function stopSprint(e) {
+  if (e && e.pointerId !== sprintPointer) return;
+  sprintPointer = null; sprintTouch = false; updateSprintButton();
+}
+sprintButton.addEventListener('pointerdown', (e) => {
+  if (sprintPointer !== null) return;
+  e.preventDefault(); sprintPointer = e.pointerId; sprintTouch = true;
+  sprintButton.setPointerCapture(e.pointerId); updateSprintButton();
+});
+sprintButton.addEventListener('pointerup', stopSprint);
+sprintButton.addEventListener('pointercancel', stopSprint);
+sprintButton.addEventListener('lostpointercapture', stopSprint);
 function typing(e) { const t = e.target?.tagName?.toLowerCase(); return ['input', 'textarea', 'select'].includes(t) || e.target?.isContentEditable; }
 addEventListener('keydown', (e) => {
   if (typing(e)) return; const k = e.key.toLowerCase();
@@ -133,10 +179,11 @@ addEventListener('keydown', (e) => {
   if (k === 'f' && !e.repeat) startDig(); if (k === 'e' && !e.repeat) openShop(); keys.add(k);
 });
 addEventListener('keyup', (e) => { const k = e.key.toLowerCase(); keys.delete(k); if (k === 'f') stopDig(); });
-addEventListener('blur', () => { keys.clear(); stopDig(); resetStick(); });
+addEventListener('blur', () => { keys.clear(); stopDig(); resetStick(); stopSprint(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { keys.clear(); stopDig(); resetStick(); stopSprint(); } });
 function movePlayer(deltaSeconds) {
   if (shopOpen) { world.bob *= 0.8; return; }
-  const step = calculateMovement(keys, world.yaw, deltaSeconds, stick);
+  const step = calculateMovement(keys, world.yaw, deltaSeconds, stick, sprintTouch);
   if (step.moving) {
     world.x += step.dx; world.z += step.dz; world.walked += step.distance;
     world.walkPhase += step.distance * 8.5;
@@ -146,7 +193,7 @@ function movePlayer(deltaSeconds) {
 function frame(now) {
   const dt = Math.min(.05, Math.max(0, (now - lastFrame) / 1000)); lastFrame = now;
   if (ready) movePlayer(dt);
-  drawWorld(ctx, vw, vh, world, buyer);
+  drawWorld(ctx, vw, vh, world, buyer, terrain);
   updateDistanceDisplay();
   if (ready && now - lastSave > 5000) { save(); lastSave = now; }
   requestAnimationFrame(frame);
@@ -161,7 +208,7 @@ async function boot() {
   }
 }
 if (new URLSearchParams(location.search).has('test')) window.__SAND_REMOVE_TEST__ = {
-  getSnapshot: () => ({ ready, economy: { ...state }, world: { ...world, holes: world.holes.length }, nearBuyer: nearBuyer(), shopOpen }),
+  getSnapshot: () => ({ ready, economy: { ...state }, world: { ...world, holes: world.holes.length }, terrain: serializeTerrain(terrain), nearBuyer: nearBuyer(), shopOpen }),
   performDig: dig, openShop, sellBag: sell, buyCapacity: upgradeBag, buyShovel,
   teleportToBuyer: () => { world.x = buyer.x; world.z = buyer.z; updateUI(); },
 };

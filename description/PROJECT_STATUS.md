@@ -1,8 +1,8 @@
-# Project Status — Alpha 0.2.1
+# Project Status — Alpha 0.3
 
-**Milestone:** Blood gameplay runtime with visible desktop movement cues and WASD regression coverage.  
+**Milestone:** Persistent local sand excavation, a bounded heightfield with settling, and improved phone controls.  
 **Repository:** `goodselldartangan-star/Sand_game.github.io`, default branch `main`.  
-**Blood pin:** `0.0.26` in `game/blood/package.blood`.  
+**Gameplay rules:** Blood `0.0.26` via WebAssembly.  
 **Live website:** https://goodselldartangan-star.github.io/Sand_game.github.io/
 
 ## Implemented
@@ -10,29 +10,26 @@
 - [x] Blood owns inventory, collection yield, sale, cash, bag upgrades, shovel purchase, and state validation.
 - [x] Compiled Blood gameplay core to WebAssembly.
 - [x] Desktop WASD/arrows, mouse look, pointer-lock release, drag-look fallback, F dig, E buyer, Shift sprint.
-- [x] Touch movement pad, drag-look, and hold DIG.
-- [x] Visible world-anchored sand ripples and repeating beach boundary flags that scroll with player movement.
-- [x] Distance-walked readout in the beach label.
-- [x] Movement isolated in `game/src/movement.mjs` with unit tests for W/S, A/D, camera-relative movement, diagonal normalization, and analog stick magnitude.
-- [x] Existing Blood/WASM core, save migration, shovel progression, GitHub Actions, and GPT handoff.
+- [x] Touch movement pad, drag-look, hold DIG, and hold SPRINT.
+- [x] Dynamic viewport/orientation resizing, safe-area-aware controls, and a lower coarse-pointer canvas pixel-ratio cap.
+- [x] Sparse local heightfield: each dig creates an excavated bowl and a small displaced-sand rim; steep edges slump gradually.
+- [x] Terrain snapshots persist in save schema v3; v1 and v2 saves remain readable.
+- [x] Movement vector tests and deterministic terrain excavation/settling/save-load tests.
 
-## Movement fix verification in this work session
+## Verification status
 
-- `npm run check` — passed.
-- `npm test` — **10 passed, 0 failed** (includes real Blood-WASM integration and five movement tests).
-- Chromium desktop test at 1440×900 with genuine Blood WASM: held W moved forward 5.8m, distance HUD advanced to 5.8m, S moved backward, D strafed right, and the rendered canvas image changed after forward travel. No browser exceptions or console errors.
-- This test reproduces the rendering/input path in a browser harness; physical computer testing remains with the owner.
-
-## Owner testing still needed
-
-- [ ] Confirm W/A/S/D motion is now clearly visible on the owner's computer.
-- [ ] Confirm pointer lock and mouse look still feel correct.
-- [ ] Test on physical Android Chrome: joystick, look drag, portrait/landscape, FPS, memory, and heat.
+- New terrain unit tests: **4 passed** locally (dig bowl/berm, tool depth and repeated scoops, conservative settling, snapshot restore).
+- Existing Blood and movement suites are included in the GitHub Actions check for this branch.
+- Automated browser/device rendering checks must be reviewed separately from unit tests.
+- Physical Android Chrome and owner laptop acceptance are still required; source-level tests cannot validate device heat, FPS, touch feel, or browser-specific behavior.
 
 ## Current gameplay loop
 
-Start with bare hands and capacity one. Collect one grain, sell it for $1, upgrade capacity to five, earn $5, then buy the shovel for up to two grains per scoop.
+Start with bare hands and capacity one. Scoop one grain, return to the Field Buyer and sell for $1, upgrade the bag to five, earn $5, and buy a shovel that collects up to two grains per scoop. Each successful scoop now changes the nearby terrain rather than only drawing a decal.
 
-## Next milestone
+## Known limitations
 
-After owner feedback, compare heightfield, sparse-voxel, and hybrid terrain prototypes. The current beach renderer is still a lightweight perspective canvas scene, not granular physics.
+- The terrain is a sparse heightfield prototype, not a complete granular simulation. It cannot form caves or overhangs.
+- The renderer remains a lightweight canvas perspective scene; graphics polish is intentionally secondary.
+- Android real-device profiling and laptop owner acceptance remain open.
+- Terrain comparison against sparse voxels/hybrid approaches, tides, contracts, and deeper collapse behavior remain future work.
