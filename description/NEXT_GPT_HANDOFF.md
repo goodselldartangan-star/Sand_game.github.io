@@ -1,16 +1,16 @@
 # Next GPT Handoff — Alpha 0.4
 
-**Project:** SAND REMOVE
-**Repository:** https://github.com/goodselldartangan-star/Sand_game.github.io
-**Default branch:** main
-**Current working branch:** work/gameplay-heightfield-mobile
-**Current source milestone:** Alpha 0.4
-**Gameplay language:** Blood 0.0.26
+**Project:** SAND REMOVE  
+**Repository:** https://github.com/goodselldartangan-star/Sand_game.github.io  
+**Default branch:** main  
+**Current working branch:** work/gameplay-heightfield-mobile  
+**Current source milestone:** Alpha 0.4  
+**Gameplay language:** Blood 0.0.26  
 **Live website:** https://goodselldartangan-star.github.io/Sand_game.github.io/
 
 ## Current direction
 
-The project is moving from a 2D heightfield prototype to a real 3D scene with individually addressable gameplay grains. Prefer Blood for authoritative simulation, inventory, voxel occupancy, removal, and settling. Browser JavaScript is for Three.js rendering, camera/input, save transport, and UI.
+The project has moved from the 2D heightfield prototype to a real 3D scene with individually addressable gameplay grains. Prefer Blood for authoritative simulation, inventory, voxel occupancy, removal, and settling. Browser JavaScript is for Three.js rendering, camera/input, save transport, and UI.
 
 ## Key files
 
@@ -31,17 +31,22 @@ The project is moving from a 2D heightfield prototype to a real 3D scene with in
 - The particles are deliberately enlarged gameplay grains, not literal millimetre sand.
 - Save version 4 stores the voxel byte volume. Older 2D saves retain economy but regenerate the 3D terrain.
 
-## Test and finish gate
+## Verified automated build
 
-1. Run npm run check and npm test.
-2. Run blood check, blood lint, blood test, and compile the real WASM.
-3. Run REQUIRE_BLOOD_WASM=1 npm test.
-4. Verify WebGL startup and grain targeting in Chromium at desktop and mobile viewport sizes.
-5. Do not claim Android FPS/heat or touch validation until physically tested.
+GitHub Actions run [#52679517074](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/52679517074) passed:
+- Blood 0.0.26 check, lint (0 findings), and 11 Blood tests.
+- Blood WebAssembly build.
+- 16 JavaScript and compiled-WASM integration tests, 0 failures.
+
+## Remaining finish gate
+
+1. Verify WebGL startup and grain targeting in Chromium at desktop and mobile viewport sizes.
+2. Owner test laptop controls, pointer lock, digging, and Field Buyer interactions.
+3. Owner test physical Android Chrome: multi-touch pad/look/DIG/SPRINT, orientation, FPS, memory, and heat.
+4. Improve local avalanches and tool-shaped excavation after the 3D controls are accepted.
 
 ## Known risks
 
-- The Blood slice ABI has changed and must be verified against the pinned 0.0.26 compiler.
 - Three.js is loaded from a pinned CDN import; the browser needs that network dependency.
 - The voxel simulation is a first coarse grain prototype, not a complete granular physics solver.
-- The earlier heightfield module is no longer the active gameplay terrain.
+- Physical Android performance/thermal results have not been measured.

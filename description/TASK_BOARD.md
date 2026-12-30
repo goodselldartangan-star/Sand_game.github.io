@@ -20,16 +20,17 @@ Use OPEN, IN PROGRESS, BLOCKED, or DONE. Update owner and evidence when changing
 
 - [x] TOUCH-002 — hold-to-sprint, pointer cancellation cleanup, safe-area and dynamic viewport sizing.
 
-## In progress — Alpha 0.4 real 3D and discrete grains
+## Complete — Alpha 0.4 3D grain foundation
 
-- [ ] REAL3D-001 — replace 2D perspective canvas with a Three.js WebGL 3D scene.
-- [ ] GRAIN-001 — Blood-owned 3D occupancy volume with exact voxel removal and shovel neighbor removal.
-- [ ] GRAIN-002 — bounded local gravity and diagonal-slide settling in Blood.
-- [ ] SAVE-004 — persist/restore the Blood voxel volume while retaining old economy saves.
-- [ ] TEST-3D-001 — compiled Blood WASM tests for world generation, exact removal, shovel yield, and settling; browser smoke test for actual 3D rendering.
+- [x] REAL3D-001 — Three.js WebGL 3D first-person scene and instanced grain rendering.
+- [x] GRAIN-001 — Blood-owned voxel occupancy volume with exact coordinate removal and shovel neighbor removal.
+- [x] GRAIN-002 — bounded local gravity and diagonal-slide settling in Blood.
+- [x] SAVE-004 — persist/restore voxel bytes while retaining legacy economy saves.
+- [x] TEST-BLOOD-3D-001 — Blood 0.0.26 checks/lint/tests, WASM build, and compiled-WASM integration. CI run [#52679517074](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/52679517074): 11 Blood tests and 16 JS/WASM tests passed.
 
-## P0 — owner acceptance testing
+## P0 — browser and owner acceptance
 
+- [ ] WEBGL-001 — visually smoke test the Three.js renderer and crosshair grain targeting in desktop/mobile browsers.
 - [ ] PLAY-001 — owner confirm desktop camera movement, grain targeting, dig, pointer lock, and buyer interactions.
 - [ ] ANDROID-001 — physical Android Chrome: joystick/look/dig/sprint multi-touch, safe areas, FPS, memory, portrait/landscape.
 
@@ -44,5 +45,5 @@ Use OPEN, IN PROGRESS, BLOCKED, or DONE. Update owner and evidence when changing
 ## P2 — expansion
 
 - [ ] BUILD-001 — foundations/placeables interacting with removable sand.
-- [ ] AREA-001 — beach expansion unlocked by money and removed-grain milestones.
+- [ ] AREA-001 — beach expansion unlocked by money and removed-sand milestones.
 - [ ] AUTO-001 — prototype one owned helper machine.

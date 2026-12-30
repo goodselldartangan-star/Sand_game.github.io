@@ -24,4 +24,4 @@ Three.js is pinned to 0.188.0 in the browser import map. The grain volume is sto
 
 Read description/NEXT_GPT_HANDOFF.md, PROJECT_STATUS.md, TASK_BOARD.md, ARCHITECTURE.md, and MULTI_GPT_WORKFLOW.md.
 
-Current priority: verify the 3D voxel simulation in CI and browser automation, then profile on real Android hardware.
+Current priority: test the Three.js renderer and grain targeting in a real browser, then measure FPS, memory, and thermal behavior on Android hardware.
