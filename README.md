@@ -1,27 +1,25 @@
 # SAND REMOVE
 
-A first-person 3D sand-removal incremental browser game. Android touch is the primary target, and desktop browsers are supported.
+A first-person 3D beach sand-removal incremental browser game. Android touch is the primary target, with desktop keyboard and mouse supported.
 
 ## Play
 
 https://goodselldartangan-star.github.io/Sand_game.github.io/
 
-The site is built by GitHub Actions. The workflow checks and tests the pinned Blood gameplay module, compiles WebAssembly, tests the real module, then publishes the static website.
+The main branch is deployed by GitHub Actions after the pinned Blood source, WebAssembly integration, and browser smoke tests pass.
 
 ## Project layout
 
-- game/ — playable 3D browser game, authoritative Blood gameplay/simulation source, tests, and generated WebAssembly output.
-- description/ — project direction, decisions, studies, task board, work log, and handoff.
-- .github/workflows/ — automated Blood checks, build, CI, and Pages deployment.
+- `game/` — playable game, Blood simulation source, Three.js renderer, tests, generated WebAssembly.
+- `description/` — project direction, architecture, decisions, studies, status, task board, work log, and multi-GPT handoff.
+- `.github/workflows/` — automated Blood checks, WASM build, desktop/mobile browser testing, and Pages deployment.
 
 ## Language and engine boundary
 
-Blood 0.0.26 owns inventory, economy, grain-volume generation, individual voxel occupancy, grain removal, and local settling. Three.js provides the 3D scene and instanced grain renderer. Browser JavaScript handles camera/input, UI, local saves, and the WebAssembly adapter.
+Blood 0.0.26 owns inventory, economy, voxel occupancy, grain generation/removal, and local settling. Three.js 0.188.0 renders the scene with an instanced mesh. JavaScript handles camera/input, interface, local persistence, and the WASM bridge.
 
-Three.js is pinned to 0.188.0 in the browser import map. The grain volume is stored in Blood WebAssembly linear memory; the browser does not own authoritative grain creation or removal.
+## Current prototype boundaries
 
-## Start work / handoff
+The active destructible test beach is a finite 144 × 64 × 216 voxel region. The surrounding decorative beach plane is not yet destructible. Gameplay cells are 4.5 cm macro-grains for mobile targeting, not natural millimetre-scale sand. Chunked world streaming, deeper excavation, full granular contact physics, and tide-driven sand interaction remain future work.
 
-Read description/NEXT_GPT_HANDOFF.md, PROJECT_STATUS.md, TASK_BOARD.md, ARCHITECTURE.md, and MULTI_GPT_WORKFLOW.md.
-
-Current priority: test the Three.js renderer and grain targeting in a real browser, then measure FPS, memory, and thermal behavior on Android hardware.
+Read `description/NEXT_GPT_HANDOFF.md`, `PROJECT_STATUS.md`, `TASK_BOARD.md`, `ARCHITECTURE.md`, and `MULTI_GPT_WORKFLOW.md` before contributing.

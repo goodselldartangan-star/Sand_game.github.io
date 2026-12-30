@@ -1,28 +1,11 @@
 # Blood gameplay and grain-world module
 
-package.blood pins Blood 0.0.26. sand_core.blood owns:
+Blood 0.0.26 owns economy and the bounded 3D voxel world. Its exports create the active beach section, count occupied grains, remove a crosshair-targeted grain (plus one touching neighbor with the shovel), and settle grains locally under gravity/diagonal-slide rules.
 
-- Inventory, sale, cash, bag upgrades, shovel progression, and save-state validation.
-- A caller-owned mutable byte-slice representing the 3D grain occupancy volume.
-- Deterministic initial beach/dune volume generation.
-- Exact grain removal at a ray-selected coordinate, plus one adjacent grain for the shovel.
-- Local bounded gravity and diagonal sliding.
-- Grain counts and surface-height queries used by the browser for render and player footing.
+The active test region is 144 × 64 × 216 bytes (1,990,656 cells). Each occupied cell is one visible gameplay macro-grain. The low base layer makes every column within the current bounded region diggable; two overlapping rises create a large dune and lower shoulder.
 
-## WebAssembly ABI
+The 4.5 cm cell spacing is a prototype scale, not literal beach-sand grain size. The world is finite; chunking and streaming are not implemented yet.
 
-The economy state remains the flat 20-byte repr(C) record of five u32 fields. The voxel volume is passed as mut [u8]; Blood's WebAssembly slice ABI is (ptr, len). The browser adapter allocates the volume in the module's exported linear memory and passes the slice pointer/length to Blood functions. Refresh JavaScript typed-array views after any memory.grow.
+The economy state and voxel volume remain in Blood WebAssembly memory. The browser passes a 20-byte economy record and a mutable byte slice for world operations. Keep `package.blood`'s FFI allowlist and `src/blood-core.mjs` synchronized with Blood exports.
 
-World exports:
-
-- sand_world_init(ptr, len, width, height, depth, seed) -> u32
-- sand_world_count(ptr, len) -> u32
-- sand_world_dig(state_ptr, cells_ptr, cells_len, width, height, depth, x, y, z) -> u32
-- sand_world_settle(cells_ptr, cells_len, width, height, depth, center_x, center_z, radius, passes) -> u32
-- sand_world_surface_height(cells_ptr, cells_len, width, height, depth, x, z) -> u32
-
-Keep the manifest ffi.symbols allowlist, JavaScript adapter, and compiled-WASM tests synchronized.
-
-## Build
-
-Run blood check, blood lint, blood test, then compile with blood build sand_core.main --target wasm32-unknown-unknown --emit cdylib -o ../wasm/sand_core.wasm.
+Run `blood check`, `blood lint`, `blood test`, then build with `blood build sand_core.main --target wasm32-unknown-unknown --emit cdylib -o ../wasm/sand_core.wasm`.

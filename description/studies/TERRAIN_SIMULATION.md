@@ -1,18 +1,21 @@
-# Study: Individual Sand Grains / 3D Representation
+# Study: Individual Sand Grains / 3D Beach
 
-## Alpha 0.4 prototype
+## Alpha 0.5 test section
 
-The active sandbox is a fixed 96 × 48 × 96 u8 voxel volume in Blood WebAssembly memory. Each occupied byte corresponds to one individually addressable gameplay grain. The browser renders occupied cells through one Three.js InstancedMesh.
+The active sandbox is a 144 × 64 × 216 u8 voxel volume (1,990,656 bytes) in Blood WASM memory. Each occupied byte is one removable gameplay macro-grain. The default 4.5 cm spacing creates a 6.48 m × 9.72 m × 2.88 m destructible section.
 
-Blood generates the volume, removes the selected cell, optionally removes one adjacent cell with the shovel, and runs a small bounded local settle pass. The browser only ray-marches for the crosshair target and renders the state.
+Blood fills a continuous low base plus overlapping rises to create a diggable beach section and an irregular dune/shoulder. It owns world generation, inventory, selected-grain removal, adjacent shovel removal and local settling.
 
-## Why this scale
+Three.js draws occupied cells in an InstancedMesh. The renderer keeps voxel/instance mappings and updates only a bounded excavation neighborhood after a scoop instead of rebuilding the whole volume.
 
-The particles are enlarged gameplay grains so they can be distinguished and selected on phone screens. This is a discrete visual/gameplay model, not literal millimetre-scale beach sand or a full discrete-element method simulation.
+## Scale caveat
 
-## Next experiments
+These are enlarged gameplay grains for mobile targeting, not literal 1–2 mm physical sand. The surrounding decorative beach plane is not part of the destructible voxel section.
 
-- Compare cell sizes and grid dimensions on mid-range Android.
-- Add more convincing local avalanches and tool-shaped excavation.
-- Measure instance rebuild time, WASM volume memory, ray-march cost, save size, and physical-device heat.
-- Evaluate chunked sparse voxel regions before increasing the active world volume.
+## Next studies
+
+- Chunked sparse voxel streaming for expanding beach sections and deeper excavation.
+- Mobile-safe cell scale, chunk size, mesh generation and collision costs.
+- More convincing heap support, avalanches and tool-shaped excavation.
+- Wet-sand cohesion, tide levels, waves and flooding behavior.
+- Measure FPS, memory, save size, instance update time and device thermal performance.

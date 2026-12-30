@@ -1,37 +1,38 @@
-# Project Status — Alpha 0.4
+# Project Status — Alpha 0.5 (vision alignment)
 
-**Milestone:** First true 3D scene and Blood-owned discrete sand-grain volume.  
-**Repository:** goodselldartangan-star/Sand_game.github.io.  
-**Gameplay/simulation:** Blood 0.0.26 via WebAssembly.  
-**3D renderer:** Three.js 0.188.0 ES module, pinned through the browser import map.
+**Working branch:** `work/vision-alignment-alpha-0-5`  
+**Base:** Alpha 0.4, commit `1e9331460586f9a16418af1bddfef073c7f72190`  
+**Runtime:** Blood 0.0.26 WebAssembly + Three.js 0.188.0.
 
-## Implemented in this branch
+## Vision-alignment changes in this branch
 
-- [x] Three.js WebGL perspective scene with first-person camera, beach ground, Field Buyer station, and instanced low-poly grain particles.
-- [x] Fixed 96 × 48 × 96 voxel occupancy volume stored in Blood WASM linear memory.
-- [x] Blood world generation, occupancy count, exact coordinate removal, one adjacent shovel grain, bounded local gravity/diagonal settling, and surface-height query.
-- [x] Crosshair ray-march to pick an occupied voxel; JavaScript sends the selected coordinate to Blood.
-- [x] Version 4 saves persist the voxel bytes; v1/v2/v3 saves keep their economy but start a new 3D volume.
-- [x] Existing movement, desktop mouse look, touch pad, DIG, SPRINT, and Field Buyer UI connected to the 3D scene.
+- [x] Beach composition: textured dry sand, darker wet-sand band, visible ocean plane, animated foam/shoreline, sky gradient.
+- [x] First-person bare hand visible from spawn; collected grain appears in hand.
+- [x] Shovel visible in the player's hand after purchase.
+- [x] Field Buyer moved outside spawn interaction radius.
+- [x] Smaller and more varied grain meshes.
+- [x] Expanded test beach to 144 × 64 × 216 cells (6.48 m × 9.72 m × 2.88 m at 4.5 cm/cell).
+- [x] Save schema v5; preserves Alpha 0.4 economy while regenerating the smaller terrain volume.
+- [x] Singular/plural grammar for one-grain counters.
+- [x] Incremental instance synchronization around the excavation region, rather than rebuilding the entire volume per scoop.
+- [x] Desktop/mobile Playwright checks for beach/shoreline, hand, held grain, buyer distance, mobile controls, and local update bounds.
 
-## Automated verification
+## Remaining prototype limits
 
-GitHub Actions run [#52679833588](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/52679517074) passed on commit 5f6749e7be8fc89da034c738c4701e1ad60c3520:
+- Active 3D terrain is finite, not an infinite/chunked beach. Decorative ground outside the voxel volume is not destructible.
+- Each gameplay cell is a 4.5 cm macro-grain for targeting, not physical millimetre-scale sand.
+- Settling is bounded local gravity/diagonal-slide, not a full granular contact solver.
+- Ocean and foam are visual; tides do not yet alter the sand or holes.
+- Physical laptop/Android acceptance is still needed for FPS, memory, heat, orientation, and multi-touch feel.
 
-- JavaScript syntax checks passed.
-- Blood 0.0.26 blood check passed; lint reported 0 findings.
-- Blood tests: 11 passed, 0 failed.
-- Blood WebAssembly module compiled successfully.
-- JavaScript and compiled-WASM integration suite: 12 passed, 0 failed. The real module test covered economy rules, world generation, exact grain removal, shovel removal, occupancy count, and volume restore.
+## CI status
 
-## Verification still needed
+Alpha 0.4 baseline is green. Alpha 0.5 changes are on the working branch and must pass Blood, WASM, Node, and WebGL browser CI before merge. The browser test captures desktop and mobile screenshots.
 
-- Browser/WebGL visual smoke test and direct grain-targeting check remain open. The development environment could not resolve the pinned jsDelivr host, so I did not claim a browser render test.
-- Physical laptop and Android testing remain outstanding: frame rate, memory, heat, orientation, and multi-touch feel.
+## Next milestones
 
-## Prototype limits
-
-- Each grain is a visible enlarged gameplay particle represented by one occupied voxel, not a literal 1–2 mm physical sand grain.
-- The current granular model is a bounded grid with local falling/sliding; it is not yet a full discrete-element physics solver.
-- The renderer imports pinned Three.js 0.188.0 from jsDelivr, so runtime needs access to that CDN.
-- The active world is a finite 96 × 48 × 96 volume; chunked world expansion remains future work.
+1. Pass Alpha 0.5 CI and inspect the screenshots.
+2. Owner acceptance on desktop and physical Android Chrome.
+3. Build chunked terrain streaming beyond the current test section.
+4. Improve local avalanches, cohesive wet sand, and tool-shaped excavation.
+5. Add tide-driven water interaction.

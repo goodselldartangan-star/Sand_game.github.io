@@ -5,8 +5,8 @@ import { WORLD_CONFIG } from './world-config.mjs';
 
 const $ = (selector) => document.querySelector(selector);
 const canvas = $('#game');
-const buyer = { x: 2.7, z: -0.65 };
-const world = { x: 0, z: -1.8, yaw: 0, pitch: -0.52, floorY: 0, walked: 0 };
+const buyer = { x: -2.45, z: 3.0 };
+const world = { x: 0, z: -3.5, yaw: 0, pitch: -0.22, floorY: 0, walked: 0 };
 const state = { grains: 0, capacity: 1, cash: 0, removed: 0, tool_level: 0 };
 const keys = new Set();
 
@@ -78,9 +78,9 @@ function base64ToBytes(encoded, expectedLength) {
 
 function restorePlayer(savedWorld = {}) {
   world.x = Number.isFinite(Number(savedWorld.x)) ? Number(savedWorld.x) : 0;
-  world.z = Number.isFinite(Number(savedWorld.z)) ? Number(savedWorld.z) : -1.8;
+  world.z = Number.isFinite(Number(savedWorld.z)) ? Number(savedWorld.z) : -3.5;
   world.yaw = Number.isFinite(Number(savedWorld.yaw)) ? Number(savedWorld.yaw) : 0;
-  world.pitch = Number.isFinite(Number(savedWorld.pitch)) ? Number(savedWorld.pitch) : -0.52;
+  world.pitch = Number.isFinite(Number(savedWorld.pitch)) ? Number(savedWorld.pitch) : -0.22;
   world.walked = Math.max(0, Number(savedWorld.walked) || 0);
   world.floorY = 0;
 }
@@ -90,13 +90,22 @@ function loadSave() {
     const data = JSON.parse(localStorage.getItem('sand-remove-save') || 'null');
     if (!data) return false;
 
-    if (data.version === 4 && data.economy) {
+    if (data.version === 5 && data.economy) {
       Object.assign(state, data.economy);
       restorePlayer(data.world);
       core.worldLoad(base64ToBytes(data.volume, cellCount), WORLD_CONFIG.width, WORLD_CONFIG.height, WORLD_CONFIG.depth);
       volumeSave = data.volume;
       volumeDirty = false;
       return true;
+    }
+
+    // Alpha 0.4 used a smaller 96 × 48 × 96 volume. Preserve its economy,
+    // but regenerate the expanded beach section at the new dimensions.
+    if (data.version === 4 && data.economy) {
+      Object.assign(state, data.economy);
+      restorePlayer({ x: 0, z: -3.5, yaw: 0, pitch: -0.22, walked: 0 });
+      volumeDirty = true;
+      return 'legacy';
     }
 
     // Preserve economy from previous 2D builds. A new 3D sand volume is
@@ -131,7 +140,7 @@ function save() {
     volumeDirty = false;
   }
   const data = {
-    version: 4,
+    version: 5,
     economy: { ...state },
     world: { x: world.x, z: world.z, yaw: world.yaw, pitch: world.pitch, walked: world.walked },
     volume: volumeSave,
@@ -139,13 +148,17 @@ function save() {
   try { localStorage.setItem('sand-remove-save', JSON.stringify(data)); } catch { /* Storage may be unavailable. */ }
 }
 
+function grainWord(amount) { return amount === 1 ? 'grain' : 'grains'; }
+
 function updateUI() {
-  $('#bag').textContent = state.grains + ' / ' + state.capacity + ' grains';
+  $('#bag').textContent = state.grains + ' / ' + state.capacity + ' ' + grainWord(state.capacity);
   $('#cash').textContent = '$' + state.cash;
-  $('#total').textContent = state.removed.toLocaleString() + ' grains';
+  $('#total').textContent = state.removed.toLocaleString() + ' ' + grainWord(state.removed);
   $('#tool').textContent = state.tool_level ? 'SHOVEL · 2 / SCOOP' : 'BARE HANDS';
   $('#fill').style.width = Math.min(100, 100 * state.grains / Math.max(1, state.capacity)) + '%';
-  $('#machine-bag').textContent = state.grains + (state.grains === 1 ? ' grain' : ' grains');
+  $('#machine-bag').textContent = state.grains + ' ' + grainWord(state.grains);
+  scene3d?.setHeldGrain(state.grains > 0);
+  scene3d?.setToolLevel(state.tool_level);
   $('#sell').textContent = 'DUMP BAG · $' + state.grains;
   const cost = core.upgradeCost(state.capacity);
   const next = core.nextCapacity(state.capacity);
@@ -188,7 +201,9 @@ function dig() {
   }
   core.worldSettle(target.x, target.z, 6, 2);
   volumeDirty = true;
-  scene3d.rebuildGrains(core.worldCells(), core.worldCount());
+  scene3d.syncGrainRegion(core.worldCells(), target.x, target.z, 6, core.worldCount());
+  scene3d.playDigAnimation();
+  scene3d.showDigMarker(target);
   save();
   updateUI();
   notice(amount === 1 ? 'One grain removed.' : amount + ' individual grains removed.');
@@ -251,7 +266,8 @@ function buyShovel() {
   if (!core.buyShovel(state)) return;
   save();
   updateUI();
-  notice('Shovel purchased — it can remove up to two touching grains.');
+  scene3d?.setToolLevel(state.tool_level);
+  notice('Shovel equipped — it can remove up to two touching grains.');
 }
 
 $('#dig').addEventListener('pointerdown', (event) => {
@@ -395,7 +411,7 @@ function aimAtStarterGrain() {
   // the first frame immediately show a grain under the crosshair.
   const targetCell = {
     x: Math.floor(WORLD_CONFIG.width * 0.5),
-    z: Math.floor(WORLD_CONFIG.depth * 0.5) - 4,
+    z: Math.floor(WORLD_CONFIG.depth * 2 / 3) - 8,
   };
   const targetHeight = core.surfaceHeight(targetCell.x, targetCell.z);
   if (!targetHeight) return false;
@@ -418,9 +434,12 @@ function movePlayer(deltaSeconds) {
   if (shopOpen) return;
   const step = calculateMovement(keys, world.yaw, deltaSeconds, stick, sprintTouch);
   if (step.moving) {
-    world.x += step.dx;
-    world.z += step.dz;
-    world.walked += step.distance;
+    const previousX = world.x, previousZ = world.z;
+    const halfWidth = WORLD_CONFIG.width * WORLD_CONFIG.cellSize * 0.5 - 0.25;
+    const halfDepth = WORLD_CONFIG.depth * WORLD_CONFIG.cellSize * 0.5 - 0.25;
+    world.x = Math.max(-halfWidth, Math.min(halfWidth, world.x + step.dx));
+    world.z = Math.max(-halfDepth, Math.min(halfDepth, world.z + step.dz));
+    world.walked += Math.hypot(world.x - previousX, world.z - previousZ);
   }
   const cell = movementCells();
   const floorCells = core.surfaceHeight(cell.x, cell.z);
@@ -434,7 +453,7 @@ function frame(now) {
   lastFrame = now;
   if (ready) {
     movePlayer(deltaSeconds);
-    scene3d.render();
+    scene3d.render(deltaSeconds);
   }
   updateDistanceDisplay();
   if (ready && now - lastSave > 5000) {
@@ -457,6 +476,8 @@ async function boot() {
     core.validate(state);
     scene3d = create3DWorld(canvas, WORLD_CONFIG);
     scene3d.rebuildGrains(core.worldCells(), core.worldCount());
+    scene3d.setToolLevel(state.tool_level);
+    scene3d.setHeldGrain(state.grains > 0);
     resize();
     if (restored === true) {
       const cell = movementCells();
@@ -482,6 +503,8 @@ if (new URLSearchParams(location.search).has('test')) window.__SAND_REMOVE_TEST_
     ready,
     economy: { ...state },
     world: { x: world.x, y: world.floorY, z: world.z, yaw: world.yaw, pitch: world.pitch },
+    nearBuyer: nearBuyer(),
+    worldDimensions: { ...WORLD_CONFIG },
     grainCount: ready ? core.worldCount() : 0,
     render: ready ? scene3d.getRenderStats() : null,
     shopOpen,
@@ -495,7 +518,7 @@ if (new URLSearchParams(location.search).has('test')) window.__SAND_REMOVE_TEST_
   buyShovel,
   aimAtFirstGrain: () => {
     world.x = 0;
-    world.z = -1.8;
+    world.z = -3.5;
     world.walked = 0;
     aimAtStarterGrain();
     scene3d?.setView(world);

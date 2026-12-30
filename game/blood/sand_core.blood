@@ -117,19 +117,22 @@ priv fn volume_index(width: u32, depth: u32, x: u32, y: u32, z: u32) -> u64 {
 pub fn initialize_world(mut cells: [u8], width: u32, height: u32, depth: u32, seed: u32) -> u32 {
     let needed = width.to_u64() * height.to_u64() * depth.to_u64()
     if width < 4 || height < 3 || depth < 4 || cells.len() < needed { return 0 }
-
-    for i in 0..needed {
-        cells[i] = 0
-    }
+    for i in 0..needed { cells[i] = 0 }
 
     let center_x = width / 2
     let center_z = depth * 2 / 3
     let radius = if width < depth { width / 3 } else { depth / 3 }
     if radius < 2 { radius = 2 }
     let radius_sq = radius * radius
-    let max_rise = height * 3 / 5
-    if max_rise > 28 { max_rise = 28 }
+    let max_rise = height * 3 / 10
+    if max_rise > 20 { max_rise = 20 }
     if max_rise < 2 { max_rise = 2 }
+
+    let secondary_x = width * 3 / 4
+    let secondary_z = depth * 3 / 5
+    let secondary_radius = if radius / 2 < 2 { 2 } else { radius / 2 }
+    let secondary_radius_sq = secondary_radius * secondary_radius
+    let secondary_rise = if max_rise / 3 < 1 { 1 } else { max_rise / 3 }
     let total: u32 = 0
 
     for z in 0..depth {
@@ -137,13 +140,20 @@ pub fn initialize_world(mut cells: [u8], width: u32, height: u32, depth: u32, se
             let dx = if x >= center_x { x - center_x } else { center_x - x }
             let dz = if z >= center_z { z - center_z } else { center_z - z }
             let distance_sq = dx * dx + dz * dz
-            let rise = if distance_sq < radius_sq {
-                (radius_sq - distance_sq) * max_rise / radius_sq
-            } else { 0 }
-            let noise = (x * 17 + z * 11 + seed % 7) % 2
-            let column_height = 1 + rise + noise
-            if column_height > height { column_height = height }
+            let rise = if distance_sq < radius_sq { (radius_sq - distance_sq) * max_rise / radius_sq } else { 0 }
 
+            let sx = if x >= secondary_x { x - secondary_x } else { secondary_x - x }
+            let sz = if z >= secondary_z { z - secondary_z } else { secondary_z - z }
+            let secondary_distance_sq = sx * sx + sz * sz
+            let shoulder = if secondary_distance_sq < secondary_radius_sq {
+                (secondary_radius_sq - secondary_distance_sq) * secondary_rise / secondary_radius_sq
+            } else { 0 }
+
+            // A low continuous base makes the active beach section diggable.
+            // Overlapping rises create an irregular dune and a second shoulder.
+            let noise = (x * 17 + z * 11 + (x * z) % 19 + seed % 13) % 4
+            let column_height = 1 + rise + shoulder + noise
+            if column_height > height { column_height = height }
             for y in 0..column_height {
                 cells[volume_index(width, depth, x, y, z)] = 1
                 total += 1

@@ -1,17 +1,15 @@
 # Work Log
 
-## Alpha 0.3 — playable terrain and phone controls
+## Alpha 0.5 — vision alignment (working branch)
 
-- Added the sparse heightfield and touch sprint controls.
-- Alpha 0.3 tests and Blood/WASM CI passed before beginning the 3D replacement.
-
-## Alpha 0.4 — real 3D and discrete grains
-
-- Replaced the browser's canvas-perspective renderer with a Three.js WebGL scene and an instanced grain mesh.
-- Added Blood exports for a 3D u8 occupancy volume, world generation, grain counts, exact hand/shovel removal, bounded local gravity/diagonal settling, and surface-height queries.
-- Expanded the Blood WebAssembly adapter to allocate the volume in module memory and persist/copy it as a save payload.
-- Replaced the old heightfield interaction with crosshair ray-marching to an occupied cell; Blood is authoritative for removing grains and changing inventory.
-- Updated the game shell, controls text, and save schema to v4. Legacy economy state is retained, while the old 2D terrain is regenerated as a new 3D volume.
-- Added Blood world tests and compiled-WASM integration coverage.
-- GitHub Actions run #52679833588 passed: Blood 0.0.26 check passed, 0 lint findings, 11 Blood tests passed, WebAssembly built, and all 12 JavaScript/compiled-WASM tests passed.
-- Browser/WebGL visual smoke testing was not completed because the current development environment could not resolve jsDelivr. Real laptop and Android testing also remains open.
+- Inspected the Alpha 0.4 main-branch WebGL screenshots. They showed a steep, regular mound filling almost the entire view; the waterline was hidden by the ground plane, there was no first-person hand/tool, and the Field Buyer was already in reach from spawn.
+- Added a textured beach ground ending at the shore, darker wet-sand band, visible ocean plane, animated foam lines and procedural sky gradient.
+- Added a camera-attached first-person bare hand. A collected grain appears in the hand; buying the shovel displays a held shovel model.
+- Moved the Field Buyer outside the starting interaction radius. The opening task is now to remove a grain and travel to sell.
+- Reduced and varied the grain particle geometry for a less regular pebble-like appearance.
+- Expanded the finite test volume from 96 × 48 × 96 to 144 × 64 × 216 and changed Blood generation to use a low base across the section plus two overlapping rises, rather than one steep symmetrical pile.
+- Bumped save schema to v5; Alpha 0.4 preserves economy but regenerates its smaller volume.
+- Fixed singular/plural text for the one-grain starting bag and total.
+- Added voxel-to-instance mappings and local swap-delete sync for the 13 × 13 × 64-cell region affected by excavation/settling. The complete volume is no longer scanned/rebuilt for every dig.
+- Extended Playwright WebGL checks for opening beach composition, first-person hand, held grain, buyer distance, desktop/mobile UI, progression and local sync bounds.
+- JavaScript syntax checks passed in the local source folder. Full Blood/WASM/WebGL CI and screenshots are pending on the branch.
