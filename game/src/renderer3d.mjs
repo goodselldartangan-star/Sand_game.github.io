@@ -85,6 +85,7 @@ function addBuyerStation(scene, x, z, baseY, facingYaw) {
   const group = new THREE.Group();
   group.position.set(x, baseY, z);
   group.rotation.y = facingYaw;
+  group.scale.setScalar(0.52);
 
   const wood = new THREE.MeshStandardMaterial({ color: 0x9b7048, roughness: 0.92 });
   const woodLight = new THREE.MeshStandardMaterial({ color: 0xc0925f, roughness: 0.88 });
@@ -146,6 +147,8 @@ function addBuyerStation(scene, x, z, baseY, facingYaw) {
   labelCanvas.width = 512;
   labelCanvas.height = 128;
   const labelContext = labelCanvas.getContext('2d');
+  labelContext.translate(labelCanvas.width, 0);
+  labelContext.scale(-1, 1);
   labelContext.fillStyle = '#29474a';
   labelContext.font = '900 78px system-ui';
   labelContext.textAlign = 'center';
@@ -271,6 +274,7 @@ function addFirstPersonHands(camera) {
   root.add(tool);
   tool.visible = false;
 
+  root.scale.setScalar(0.78);
   root.renderOrder = 10;
   camera.add(root);
 
@@ -372,7 +376,7 @@ export function create3DWorld(canvas, config) {
   const shoreFoam = makeFoamStrip(config.shorelineZ + 0.02, 0.66, 0.34);
   const outerFoam = makeFoamStrip(config.shorelineZ + 0.72, 0.22, 0.16);
 
-  const grainGeometry = new THREE.IcosahedronGeometry(cellSize * 0.445, 0);
+  const grainGeometry = new THREE.IcosahedronGeometry(cellSize * 0.22, 0);
   const grainMaterial = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     roughness: 0.96,
@@ -453,23 +457,23 @@ export function create3DWorld(canvas, config) {
       const y = Math.floor(layer / depth);
       const pos = worldPosition(x, y, z);
       const hash = grainHash(x, y, z);
-      const size = 0.69 + ((hash >>> 8) & 63) / 235;
-      const jitterX = ((((hash >>> 3) & 255) / 255) - 0.5) * cellSize * 0.34;
+      const size = 0.76 + ((hash >>> 8) & 63) / 190;
+      const jitterX = ((((hash >>> 3) & 255) / 255) - 0.5) * cellSize * 0.46;
       const jitterY = ((((hash >>> 11) & 31) / 31) - 0.5) * cellSize * 0.09;
-      const jitterZ = ((((hash >>> 18) & 255) / 255) - 0.5) * cellSize * 0.34;
+      const jitterZ = ((((hash >>> 18) & 255) / 255) - 0.5) * cellSize * 0.46;
       dummy.position.set(pos.x + jitterX, pos.y + jitterY, pos.z + jitterZ);
       dummy.rotation.set(
         ((hash & 255) / 255) * 0.72,
         (((hash >>> 16) & 255) / 255) * Math.PI * 2,
         (((hash >>> 24) & 127) / 127) * 0.72
       );
-      dummy.scale.set(size * 1.04, size * 0.90, size);
+      dummy.scale.set(size * 1.08, size * 0.82, size);
       dummy.updateMatrix();
       grains.setMatrixAt(instance, dummy.matrix);
 
-      const hue = 0.092 + ((hash >>> 4) & 31) / 2050;
-      const lightness = 0.49 + ((hash >>> 20) & 31) / 245;
-      color.setHSL(hue, 0.58, lightness);
+      const hue = 0.083 + ((hash >>> 4) & 63) / 2200;
+      const lightness = 0.44 + ((hash >>> 20) & 31) / 190;
+      color.setHSL(hue, 0.62, lightness);
       grains.setColorAt(instance, color);
       instance++;
     }
@@ -489,7 +493,7 @@ export function create3DWorld(canvas, config) {
   function findDigTarget(cells, maxDistance = 5.8) {
     camera.updateMatrixWorld();
     camera.getWorldDirection(direction);
-    const step = cellSize * 0.36;
+    const step = cellSize * 0.20;
     for (let distance = 0.12; distance <= maxDistance; distance += step) {
       sample.copy(direction).multiplyScalar(distance).add(camera.position);
       const x = Math.floor(sample.x / cellSize + width * 0.5);
@@ -500,11 +504,11 @@ export function create3DWorld(canvas, config) {
       if (cells[index] === 0) continue;
 
       const hash = grainHash(x, y, z);
-      const size = 0.69 + ((hash >>> 8) & 63) / 235;
+      const size = 0.76 + ((hash >>> 8) & 63) / 190;
       const pos = worldPosition(x, y, z);
-      const centerX = pos.x + ((((hash >>> 3) & 255) / 255) - 0.5) * cellSize * 0.34;
+      const centerX = pos.x + ((((hash >>> 3) & 255) / 255) - 0.5) * cellSize * 0.46;
       const centerY = pos.y + ((((hash >>> 11) & 31) / 31) - 0.5) * cellSize * 0.09;
-      const centerZ = pos.z + ((((hash >>> 18) & 255) / 255) - 0.5) * cellSize * 0.34;
+      const centerZ = pos.z + ((((hash >>> 18) & 255) / 255) - 0.5) * cellSize * 0.46;
       const toX = centerX - camera.position.x;
       const toY = centerY - camera.position.y;
       const toZ = centerZ - camera.position.z;
@@ -513,7 +517,7 @@ export function create3DWorld(canvas, config) {
       const perpendicularX = toX - direction.x * along;
       const perpendicularY = toY - direction.y * along;
       const perpendicularZ = toZ - direction.z * along;
-      const radius = cellSize * 0.445 * size * 0.90;
+      const radius = cellSize * 0.22 * size * 0.90;
       if (perpendicularX * perpendicularX + perpendicularY * perpendicularY + perpendicularZ * perpendicularZ <= radius * radius) {
         return { x, y, z, distance: Math.max(0, along - radius) };
       }

@@ -115,6 +115,7 @@ try {
   const mobileRender = await mobilePage.evaluate(() => window.__SAND_REMOVE_TEST__.getRenderSnapshot());
   assert.equal(mobileRender.backend, 'WebGL');
   assert.equal(mobileRender.shorelinePresent, true);
+  assert.equal(mobileRender.buyerVisibleFromCamera, true, 'The Field Buyer should be visible from the opening portrait view too.');
   assert.equal(mobileRender.handsVisible, true);
   assert.ok(await mobilePage.locator('#pad').isVisible(), 'The touch movement pad must be visible on mobile.');
   assert.ok(await mobilePage.locator('#sprint').isVisible(), 'The touch sprint button must be visible on mobile.');

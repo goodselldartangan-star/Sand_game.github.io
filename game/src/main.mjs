@@ -40,7 +40,7 @@ addEventListener('resize', resize, { passive: true });
 window.visualViewport?.addEventListener('resize', resize, { passive: true });
 addEventListener('orientationchange', () => { resize(); setTimeout(resize, 180); }, { passive: true });
 
-const nearBuyer = () => Math.hypot(world.x - buyer.x, world.z - buyer.z) < 2.7;
+const nearBuyer = () => Math.hypot(world.x - buyer.x, world.z - buyer.z) < 2.1;
 const cellCount = WORLD_CONFIG.width * WORLD_CONFIG.height * WORLD_CONFIG.depth;
 let lastDistanceDisplay = -1;
 let lastAimUpdate = 0;
