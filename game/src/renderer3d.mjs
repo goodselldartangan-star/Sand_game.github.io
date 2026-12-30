@@ -313,6 +313,7 @@ export function create3DWorld(canvas, config) {
   const camera = new THREE.PerspectiveCamera(70, 1, 0.025, 140);
   camera.rotation.order = 'YXZ';
   camera.position.set(config.spawn.x, 1.65, config.spawn.z);
+  scene.add(camera);
 
   scene.add(new THREE.HemisphereLight(0xe5f5f0, 0x91744f, 1.35));
   const sun = new THREE.DirectionalLight(0xffe2b8, 1.65);
@@ -326,9 +327,9 @@ export function create3DWorld(canvas, config) {
     roughness: 1,
     metalness: 0,
   });
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(100, 100), groundMaterial);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(100, 80), groundMaterial);
   ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -0.025;
+  ground.position.set(0, -0.025, config.shorelineZ - 40);
   ground.receiveShadow = true;
   scene.add(ground);
 
