@@ -6,7 +6,7 @@ import { WORLD_CONFIG } from './world-config.mjs';
 const $ = (selector) => document.querySelector(selector);
 const canvas = $('#game');
 const buyer = { x: 2.7, z: -0.65 };
-const world = { x: 0, z: -1.8, yaw: 0, pitch: -0.18, floorY: 0, walked: 0 };
+const world = { x: 0, z: -1.8, yaw: 0, pitch: -0.52, floorY: 0, walked: 0 };
 const state = { grains: 0, capacity: 1, cash: 0, removed: 0, tool_level: 0 };
 const keys = new Set();
 
@@ -80,7 +80,7 @@ function restorePlayer(savedWorld = {}) {
   world.x = Number.isFinite(Number(savedWorld.x)) ? Number(savedWorld.x) : 0;
   world.z = Number.isFinite(Number(savedWorld.z)) ? Number(savedWorld.z) : -1.8;
   world.yaw = Number.isFinite(Number(savedWorld.yaw)) ? Number(savedWorld.yaw) : 0;
-  world.pitch = Number.isFinite(Number(savedWorld.pitch)) ? Number(savedWorld.pitch) : -0.18;
+  world.pitch = Number.isFinite(Number(savedWorld.pitch)) ? Number(savedWorld.pitch) : -0.52;
   world.walked = Math.max(0, Number(savedWorld.walked) || 0);
   world.floorY = 0;
 }
@@ -104,7 +104,7 @@ function loadSave() {
     // losslessly to individual spatial grains.
     if ((data.version === 3 || data.version === 2) && data.economy) {
       Object.assign(state, data.economy);
-      restorePlayer({ x: 0, z: -1.8, yaw: 0, pitch: -0.18, walked: 0 });
+      restorePlayer({ x: 0, z: -1.8, yaw: 0, pitch: -0.52, walked: 0 });
       volumeDirty = true;
       return 'legacy';
     }
@@ -383,7 +383,7 @@ document.addEventListener('visibilitychange', () => {
 
 function movementCells() {
   const x = Math.floor(world.x / WORLD_CONFIG.cellSize + WORLD_CONFIG.width * 0.5);
-  const z = Math.floor(world.z / WORLD_CONFIG.cellSize);
+  const z = Math.floor(world.z / WORLD_CONFIG.cellSize + WORLD_CONFIG.depth * 0.5);
   return { x, z };
 }
 
@@ -452,9 +452,12 @@ if (new URLSearchParams(location.search).has('test')) window.__SAND_REMOVE_TEST_
     economy: { ...state },
     world: { x: world.x, y: world.floorY, z: world.z, yaw: world.yaw, pitch: world.pitch },
     grainCount: ready ? core.worldCount() : 0,
+    render: ready ? scene3d.getRenderStats() : null,
     shopOpen,
   }),
   performDig: dig,
+  getAimTarget: () => ready ? scene3d.findDigTarget(core.worldCells()) : null,
+  getRenderSnapshot: () => ready ? scene3d.getRenderStats() : null,
   openShop,
   sellBag: sell,
   buyCapacity: upgradeBag,
@@ -463,7 +466,9 @@ if (new URLSearchParams(location.search).has('test')) window.__SAND_REMOVE_TEST_
     world.x = 0;
     world.z = -1.8;
     world.yaw = 0;
-    world.pitch = -0.35;
+    world.pitch = -0.52;
+    const cell = movementCells();
+    world.floorY = core.surfaceHeight(cell.x, cell.z) * WORLD_CONFIG.cellSize;
     scene3d?.setView(world);
   },
   teleportToBuyer: () => {
