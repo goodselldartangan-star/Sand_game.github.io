@@ -121,6 +121,9 @@ try {
   assert.ok(await mobilePage.locator('#sprint').isVisible(), 'The touch sprint button must be visible on mobile.');
   assert.ok(await mobilePage.locator('#dig').isVisible(), 'The mobile DIG control must be visible.');
   assert.ok(await mobilePage.locator('#mobile-help').isVisible(), 'Mobile-specific instructions must be visible.');
+  const helpBox = await mobilePage.locator('#mobile-help').boundingBox();
+  const statsBox = await mobilePage.locator('.stats').boundingBox();
+  assert.ok(helpBox.y >= statsBox.y + statsBox.height, 'Mobile instructions must not overlap the inventory and cash HUD.');
   assert.equal(await mobilePage.locator('#desktop-help').isVisible(), false, 'Desktop instructions should not occupy the phone viewport.');
   assert.ok(await mobilePage.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'The mobile game must not overflow horizontally.');
   await mobilePage.screenshot({ path: 'test-results/three-dimensional-sand-mobile.png' });

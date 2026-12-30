@@ -144,18 +144,18 @@ function addBuyerStation(scene, x, z, baseY, facingYaw) {
   group.add(signFace);
 
   const labelCanvas = document.createElement('canvas');
-  labelCanvas.width = 512;
-  labelCanvas.height = 128;
+  labelCanvas.width = 768;
+  labelCanvas.height = 192;
   const labelContext = labelCanvas.getContext('2d');
     labelContext.fillStyle = '#29474a';
-  labelContext.font = '900 78px system-ui';
+  labelContext.font = '900 112px Arial, sans-serif';
   labelContext.textAlign = 'center';
   labelContext.textBaseline = 'middle';
-  labelContext.fillText('FIELD BUYER', 256, 65);
+  labelContext.fillText('FIELD BUYER', 384, 98);
   const labelTexture = new THREE.CanvasTexture(labelCanvas);
   labelTexture.colorSpace = THREE.SRGBColorSpace;
   const label = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.30, 0.30),
+    new THREE.PlaneGeometry(1.32, 0.30),
     new THREE.MeshBasicMaterial({ map: labelTexture, transparent: true })
   );
   label.position.set(0, 2.22, 0.148);
