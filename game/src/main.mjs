@@ -458,7 +458,12 @@ async function boot() {
     scene3d = create3DWorld(canvas, WORLD_CONFIG);
     scene3d.rebuildGrains(core.worldCells(), core.worldCount());
     resize();
-    aimAtStarterGrain();
+    if (restored === true) {
+      const cell = movementCells();
+      world.floorY = core.surfaceHeight(cell.x, cell.z) * WORLD_CONFIG.cellSize;
+    } else {
+      aimAtStarterGrain();
+    }
     scene3d.setView(world);
     ready = true;
     $('#loading').classList.add('hidden');
