@@ -12,3 +12,5 @@ Persistent handoff notes for future contributors and assistant sessions. Update 
   - Count water cells before filling the InstancedMesh and allocate enough capacity once. The old in-loop growth recreated the mesh and discarded matrices already written in that rebuild.
 - Next: verify the new CI run; fix any Playwright/WebGL failures; only then consider merging. Keep PR draft until browser verification is green.
 - Known simulation limitations: water table is fixed, infiltration is local relaxation rather than a pressure solver, and sand settling is a grid-based approximation rather than a full granular/angle-of-repose model.
+
+- Follow-up commit `eec907abbe0a465e5dc06cfe60e116808574237c` triggered PR workflow run `53186004794`; it was pending when checked. Run `53185074594` had completed Chromium installation only after the initial snapshot; recheck both runs before claiming browser verification.
