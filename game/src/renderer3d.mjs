@@ -414,6 +414,9 @@ export function create3DWorld(canvas, config) {
   const direction = new THREE.Vector3();
   const sample = new THREE.Vector3();
   const buyerProjection = new THREE.Vector3();
+  let wetSandGrainInstances = 0;
+  let wetSandSampleLightness = null;
+  let wetSandReferenceLightness = null;
 
   function resize(widthPx = innerWidth, heightPx = innerHeight) {
     const w = Math.max(1, widthPx), h = Math.max(1, heightPx);
@@ -447,6 +450,9 @@ export function create3DWorld(canvas, config) {
     }
 
     let instance = 0;
+    let dampGrainCount = 0;
+    let dampSampleLightness = null;
+    let dampReferenceLightness = null;
     for (let index = 0; index < cells.length; index++) {
       if (cells[index] === 0) continue;
       const x = index % width;
@@ -470,8 +476,17 @@ export function create3DWorld(canvas, config) {
       grains.setMatrixAt(instance, dummy.matrix);
 
       const hue = 0.083 + ((hash >>> 4) & 63) / 2200;
-      const lightness = 0.44 + ((hash >>> 20) & 31) / 190;
-      color.setHSL(hue, 0.62, lightness);
+      const dryLightness = 0.44 + ((hash >>> 20) & 31) / 190;
+      const wetness = y <= 2
+        ? Math.max(0, Math.min(1, 1 - Math.abs(pos.z - config.shorelineZ) / 1.2))
+        : 0;
+      const lightness = Math.max(0.25, dryLightness - wetness * 0.12);
+      color.setHSL(hue - wetness * 0.004, 0.62 - wetness * 0.16, lightness);
+      if (wetness > 0.15) dampGrainCount++;
+      if (wetness > 0.75 && dampSampleLightness === null) {
+        dampSampleLightness = lightness;
+        dampReferenceLightness = dryLightness;
+      }
       grains.setColorAt(instance, color);
       instance++;
     }
@@ -479,6 +494,9 @@ export function create3DWorld(canvas, config) {
     grains.instanceMatrix.needsUpdate = true;
     if (grains.instanceColor) grains.instanceColor.needsUpdate = true;
     grains.computeBoundingSphere();
+    wetSandGrainInstances = dampGrainCount;
+    wetSandSampleLightness = dampSampleLightness;
+    wetSandReferenceLightness = dampReferenceLightness;
     return instance;
   }
 
@@ -570,6 +588,9 @@ export function create3DWorld(canvas, config) {
       backend: 'WebGL',
       version: gl.getParameter(gl.VERSION),
       grainInstances: grains.count,
+      wetSandGrainInstances,
+      wetSandSampleLightness,
+      wetSandReferenceLightness,
       materialUsesMissingVertexColors: grainMaterial.vertexColors,
       firstGrainColor: grains.instanceColor ? Array.from(grains.instanceColor.array.slice(0, 3)) : null,
       drawCalls: renderer.info.render.calls,
