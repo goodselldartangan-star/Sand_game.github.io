@@ -423,7 +423,7 @@ export function create3DWorld(canvas, config) {
   const direction = new THREE.Vector3();
   const sample = new THREE.Vector3();
   const buyerProjection = new THREE.Vector3();
-  let wetSandGrainInstances = 0;
+  let wetSandGrainInstances = dampGrainCount;
   let wetSandSampleLightness = null;
   let wetSandReferenceLightness = null;
 
@@ -460,6 +460,7 @@ export function create3DWorld(canvas, config) {
 
     let instance = 0;
     let dampGrainCount = 0;
+    let waterInstanceCount = 0;
     let dampSampleLightness = null;
     let dampReferenceLightness = null;
     for (let index = 0; index < cells.length; index++) {
@@ -470,10 +471,10 @@ export function create3DWorld(canvas, config) {
       const y = Math.floor(layer / depth);
       const pos = worldPosition(x, y, z);
       if (cells[index] === 2) {
-        if (dampGrainCount >= waterCapacity) {
+        if (waterInstanceCount >= waterCapacity) {
           scene.remove(waterCells);
           waterCells.dispose?.();
-          waterCapacity = Math.max(waterCapacity * 2, dampGrainCount + 1);
+          waterCapacity = Math.max(waterCapacity * 2, waterInstanceCount + 1);
           waterCells = new THREE.InstancedMesh(waterGeometryCells, waterMaterialCells, waterCapacity);
           waterCells.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
           waterCells.frustumCulled = false;
@@ -483,8 +484,8 @@ export function create3DWorld(canvas, config) {
         dummy.rotation.set(0, 0, 0);
         dummy.scale.set(1, 1, 1);
         dummy.updateMatrix();
-        waterCells.setMatrixAt(dampGrainCount, dummy.matrix);
-        dampGrainCount++;
+        waterCells.setMatrixAt(waterInstanceCount, dummy.matrix);
+        waterInstanceCount++;
         continue;
       }
       if (cells[index] !== 1) continue;
@@ -519,7 +520,7 @@ export function create3DWorld(canvas, config) {
       instance++;
     }
     grains.count = instance;
-    waterCells.count = dampGrainCount;
+    waterCells.count = waterInstanceCount;
     waterCells.instanceMatrix.needsUpdate = true;
     waterCells.computeBoundingSphere();
     grains.instanceMatrix.needsUpdate = true;
