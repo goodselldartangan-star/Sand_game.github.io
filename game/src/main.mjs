@@ -44,6 +44,8 @@ const nearBuyer = () => Math.hypot(world.x - buyer.x, world.z - buyer.z) < 2.1;
 const cellCount = WORLD_CONFIG.width * WORLD_CONFIG.height * WORLD_CONFIG.depth;
 let lastDistanceDisplay = -1;
 let lastAimUpdate = 0;
+let lastWaterStep = 0;
+let waterPhase = 0;
 let currentAimTarget = null;
 
 function updateDistanceDisplay(force = false) {
@@ -191,6 +193,8 @@ function dig() {
     return;
   }
   core.worldSettle(target.x, target.z, 6, 2);
+  const shoreCell = Math.floor(WORLD_CONFIG.shorelineZ / WORLD_CONFIG.cellSize + WORLD_CONFIG.depth * 0.5);
+  core.worldWaterStep(shoreCell, waterPhase++);
   scene3d.playDig();
   volumeDirty = true;
   scene3d.rebuildGrains(core.worldCells(), core.worldCount());
@@ -292,8 +296,8 @@ canvas.addEventListener('pointerdown', (event) => {
 });
 canvas.addEventListener('pointermove', (event) => {
   if (!drag || drag.id !== event.pointerId || document.pointerLockElement === canvas) return;
-  world.yaw += (event.clientX - drag.x) * 0.0048;
-  world.pitch = Math.max(-1.05, Math.min(0.55, world.pitch - (event.clientY - drag.y) * 0.0032));
+  world.yaw += (event.clientX - drag.x) * 0.0038;
+  world.pitch = Math.max(-1.05, Math.min(0.55, world.pitch - (event.clientY - drag.y) * 0.0028));
   drag = { x: event.clientX, y: event.clientY, id: event.pointerId };
 });
 canvas.addEventListener('pointerup', () => { drag = null; });
@@ -305,8 +309,8 @@ document.addEventListener('pointerlockchange', () => {
 });
 document.addEventListener('mousemove', (event) => {
   if (!locked) return;
-  world.yaw += event.movementX * 0.0048;
-  world.pitch = Math.max(-1.05, Math.min(0.55, world.pitch - event.movementY * 0.0032));
+  world.yaw += event.movementX * 0.0038;
+  world.pitch = Math.max(-1.05, Math.min(0.55, world.pitch - event.movementY * 0.0028));
 });
 
 const pad = $('#pad');
@@ -456,6 +460,15 @@ function frame(now) {
           : 'Aim at an individual grain. Move closer to the bank and hold DIG.';
       }
       lastAimUpdate = now;
+    }
+    if (now - lastWaterStep > 420) {
+      const shoreCell = Math.floor(WORLD_CONFIG.shorelineZ / WORLD_CONFIG.cellSize + WORLD_CONFIG.depth * 0.5);
+      const moved = core.worldWaterStep(shoreCell, waterPhase++);
+      if (moved) {
+        volumeDirty = true;
+        scene3d.rebuildGrains(core.worldCells(), core.worldCount());
+      }
+      lastWaterStep = now;
     }
     scene3d.render(now * 0.001);
   }
