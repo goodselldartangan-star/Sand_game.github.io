@@ -39,6 +39,22 @@ test "shovel removes two adjacent voxels while respecting remaining bag space" {
     assert state.removed == 2
 }
 
+
+test "shovel never removes or collects adjacent water cells" {
+    let state = GameState.new()
+    state.capacity = 5
+    state.tool_level = 1
+    let cells = Vec.filled<u8>(8 * 8 * 8, 0)
+    let target: u64 = (2 * 8 + 2) * 8 + 2
+    cells[target] = 1
+    cells[target + 1] = 2
+    assert dig_world_grain(mut state, mut cells, 8, 8, 8, 2, 2, 2) == 1
+    assert cells[target] == 0
+    assert cells[target + 1] == 2
+    assert state.grains == 1
+    assert count_world_grains(cells) == 0
+}
+
 test "water moves a thin shoreline band while conserving sand grains" {
     let cells = Vec.filled<u8>(8 * 8 * 8, 0)
     for x in 0..8 {
