@@ -34,7 +34,7 @@ Use the left pad to walk, drag the 3D scene to look, hold DIG to remove grains, 
 - The first-person camera ray-marches to an occupied grain under the crosshair. Blood receives that voxel coordinate and performs the removal/inventory transaction.
 - Bare hands remove exactly one grain. The shovel can remove a selected grain plus one touching neighbour, limited by remaining bag space.
 - The terrain now has a deeper sand bed and a sloped beach transition. Excavation can cut down through multiple layers instead of exposing a shallow flat base immediately.
-- After each scoop, Blood runs a wider 12-cell, eight-pass local gravity/diagonal-slide relaxation. Grains fall into holes and slump off unsupported edges; the result is deliberately approximate rather than a full discrete-element solver.
+- After each scoop, Blood runs a wider 12-cell, eight-pass local gravity/diagonal-slide relaxation. Grains fall into holes and slump off unsupported edges. Diagonal preference alternates each relaxation pass to reduce persistent one-sided drift; the result remains an approximation rather than a full discrete-element solver.
 - Blood uses compact cell states: 0 = air, 1 = sand, 2 = water. The ocean is an infinite source at the shoreline. Water advances through connected empty cells below a fixed water table, so open excavations connected to the sea can fill. Water blocks sand settling and is rendered as separate 3D voxel water instances.
 - Sand and water remain distinct in saved voxel volumes, and sand-count/inventory accounting excludes water.
 - Three.js renders the occupied cells using an instanced mesh rather than one scene object per grain.
@@ -58,7 +58,7 @@ The current successful GitHub Actions run is [#52796286426](https://github.com/g
 
 ## Important limitations
 
-- Water infiltration uses a fixed water table and bounded grid relaxation. There is not yet a full fluid pressure solver, erosion/deposition loop, or dynamic tide.
+- Water infiltration uses a fixed water table and bounded grid relaxation, with an explicit volume-length guard. There is not yet a full fluid pressure solver, erosion/deposition loop, or dynamic tide.
 - The voxel volume is finite, not an expanding/chunked beach. Underground tunnels/overhangs and freely placeable buildings are not complete gameplay features yet.
 - Local settling is bounded and approximate. Full realistic granular physics is still a research/profiling task.
 - No physical Android phone or owner computer acceptance test has been completed. Chromium emulation is not a substitute for real-device FPS, memory, heat, and touch testing.
