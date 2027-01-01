@@ -118,7 +118,13 @@ try {
   });
   const mobileResponse = await mobilePage.goto(`${baseUrl}/?test=1`, { waitUntil: 'domcontentloaded' });
   assert.equal(mobileResponse?.status(), 200, 'The mobile game page must load successfully.');
-  await mobilePage.waitForFunction(() => window.__SAND_REMOVE_TEST__?.getSnapshot().ready, null, { timeout: 90_000 });
+  await mobilePage.waitForFunction(() => {
+    const testApi = window.__SAND_REMOVE_TEST__;
+    if (!testApi) return false;
+    return testApi.getSnapshot().ready || document.querySelector('#loading-detail')?.classList.contains('error');
+  }, null, { timeout: 90_000 });
+  const mobileBoot = await mobilePage.evaluate(() => ({ snapshot: window.__SAND_REMOVE_TEST__?.getSnapshot(), loadingError: document.querySelector('#loading-detail')?.textContent }));
+  assert.equal(mobileBoot.snapshot?.ready, true, 'The mobile game must boot before touch assertions: ' + mobileBoot.loadingError + ' | ' + mobileErrors.join(' | '));
   const mobileRender = await mobilePage.evaluate(() => window.__SAND_REMOVE_TEST__.getRenderSnapshot());
   assert.equal(mobileRender.backend, 'WebGL');
   assert.equal(mobileRender.shorelinePresent, true);
