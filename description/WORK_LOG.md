@@ -27,3 +27,11 @@
 - Kept all changes on work/gpt-project-layout-system. No game source changed, no merge/deployment performed.
 - The workflow remains manually coordinated across separate ChatGPT conversations; it does not launch autonomous agents or guarantee shared context/tool access.
 - Remaining proof work: exercise the process on multiple real tasks, measure friction and first-pass acceptance, refine the templates, then package a portable starter kit.
+
+
+## QA-PILOT-002 assignment prepared — 2027-01-01
+
+- Created `description/QA_PILOT_002_ASSIGNMENT.md` with verification-only acceptance criteria for excavation, local sand settling, connected/disconnected water behavior, desktop controls, mobile emulation, physical Android evidence where available, and stability/performance observations.
+- Target revision fixed to physics branch commit `810d1f729c4260885352b3461502b91077053602` (base `eb4266abaf6eb91c55997dfbca74daf17100b8c0`). PR #4 remains open and unmerged.
+- QA execution has **not** started. The assignment does not claim any new test results. No production code changes, merge or deployment.
+- Captured the owner's five granular-simulation/game references in `description/GRANULAR_PHYSICS_RESEARCH_LEADS.md` for a separate Research / Granular Physics Specialist task. They are leads, not yet evaluated evidence or implementation recommendations.
