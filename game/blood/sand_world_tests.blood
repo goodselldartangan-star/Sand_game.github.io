@@ -51,6 +51,7 @@ test "water moves a thin shoreline band while conserving sand grains" {
     let moved = water_step(mut cells, 8, 8, 8, 3, 0)
     assert moved > 0
     assert count_world_grains(cells) == before
+    assert cells[(6 * 8 + 2) * 8] == 2
 }
 
 test "local grain settling moves floating grains without changing their count" {
