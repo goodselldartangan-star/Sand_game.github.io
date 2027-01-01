@@ -52,3 +52,14 @@ Persistent handoff notes for future contributors and assistant sessions. Update 
   - Commit `11b6e590592ff1d119a9c8778de0ffae5c6e0d01`: add Blood tests for positive-X and negative-X diagonal preference.
 - Next: wait for and inspect CI for the new Blood change. Then move to better avalanche/slope stability and water flow/erosion; preserve the currently passing browser test as a regression gate.
 - Important: CI success above applies to head `a22d3ba45e9db2fdec4cdbc91cd36d3092749481`, not the two newer commits. Do not describe the newest changes as tested until the new run succeeds.
+
+## 2027-01-01 — Second physics pass: directional bias
+
+- Latest successful browser baseline: PR workflow run `53186691862` on head `a22d3ba45e9db2fdec4cdbc91cd36d3092749481`. Both job `test-and-build` and deploy gate completed successfully; deploy was correctly skipped for this draft PR.
+- Playwright verified WebGL 2 rendering, 262,225 Blood grains matched 262,225 Three.js instances, removed one targeted voxel, and produced desktop before/after plus mobile screenshots. Artifact: `3d-browser-smoke-screenshots` (run #53186691862).
+- New Blood physics changes:
+  - Sand relaxation alternates X/Z traversal direction each pass, reducing a deterministic grid scan bias while retaining bounded local settling.
+  - Water infiltration alternates X/Y/Z traversal direction using its existing phase parameter, reducing persistent grid-corner bias.
+  - Added Blood regression coverage for water infiltration under both phase parities and conservation of sand grains.
+- CI run `53187349356` was queued for the latest physics commits at the time of this log entry. Confirm Blood tests, WASM build/integration, desktop+mobile WebGL smoke, and screenshot artifact before treating this pass as validated.
+- Still not simulated: pressure/viscosity, fluid velocity, erosion/deposition, capillary moisture, and true angle-of-repose dynamics. The current alternating scan is a bias reduction, not a fluid solver or full granular solver.
