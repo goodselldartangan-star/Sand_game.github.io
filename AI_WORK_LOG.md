@@ -26,3 +26,17 @@ Persistent handoff notes for future contributors and assistant sessions. Update 
 - PR #4 remains draft; do not merge/deploy until desktop and mobile browser smoke tests both pass.
 
 - Additional browser-test hardening in `ff38b91`: close the desktop page after its dig assertions/screenshots and release its WebGL context before opening the mobile viewport. This avoids holding two large voxel scenes/GPU contexts simultaneously and may resolve mobile boot starvation. Mobile failure diagnostics remain in place.
+
+
+## 2027-01-01 — Browser verification and second physics pass
+
+- PR #4 head before this pass: `a22d3ba45e9db2fdec4cdbc91cd36d3092749481`.
+- CI run `53186691862` completed successfully. All steps passed, including Blood checks/tests, WASM build/integration, Chromium WebGL software-rendering setup, desktop and mobile browser smoke tests, individual grain removal, and screenshot upload.
+- New Blood physics commit `60d3d6079ee5b6131ef68a18600edf1c26e276bf`:
+  - Alternates diagonal slide preference on successive settling passes to reduce systematic one-sided drift.
+  - Adds a voxel-buffer length guard to water_step so malformed/truncated volumes return safely instead of indexing beyond the buffer.
+- Blood regression tests added in `ed3849b50c9fcb93e04007614c33b37ef0391363`:
+  - Settling conserves sand and does not move/overwrite water.
+  - Water step rejects truncated volume buffers safely.
+- These new commits have not yet been validated by CI at the time of this note. Check the newest PR run and resolve Blood compiler/test failures before adding further simulation complexity.
+- Still missing: slope/angle-of-repose tuning, true avalanche behavior, fluid pressure, erosion/deposition, and physical-device performance tests.
