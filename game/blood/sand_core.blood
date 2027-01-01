@@ -264,9 +264,12 @@ pub fn settle_world_grains(
     let moved: u32 = 0
 
     for pass in 0..passes {
+        // Alternate horizontal traversal on every pass to remove persistent directional bias.
         for y in 1..height {
-            for z in z0..z1 {
-                for x in x0..x1 {
+            for zi in 0..(z1 - z0) {
+                let z = if pass % 2 == 0 { z0 + zi } else { z1 - 1 - zi }
+                for xi in 0..(x1 - x0) {
+                    let x = if pass % 2 == 0 { x0 + xi } else { x1 - 1 - xi }
                     let at = volume_index(width, depth, x, y, z)
                     if cells[at] == 1 {
                         let below = at - (width * depth).to_u64()
