@@ -1,6 +1,6 @@
 # GPT Project Layout System
 
-**Status:** v0.1 — operating design, to be trialled on the Sand Game  
+**Status:** v0.2 — reusable operating framework; field validation still in progress  
 **Purpose:** Turn a project into a coordinated set of clearly owned GPT workstreams without creating unnecessary agents or conflicting edits.
 
 ## 1. Operating principles
@@ -171,3 +171,19 @@ Use the Sand Game team charter as the first pilot. Evaluate:
 - Less time spent re-reading context or repairing coordination mistakes.
 
 After one or two milestones, revise this system from observed results rather than adding roles speculatively.
+
+
+## 13. Companion operating documents
+
+Use the companion guides for the detailed reusable procedures and templates:
+
+- Project discovery: `GPT_PROJECT_INTAKE_TEMPLATE.md`
+- Team composition: `GPT_ROLE_SELECTION_GUIDE.md`
+- Ownership and conflict resolution: `GPT_COORDINATION_RULES.md`
+- Reusable role instructions: `GPT_SPECIALIST_PROMPT_LIBRARY.md`
+- Verification and evidence: `GPT_QA_STANDARDS.md`
+- Pilot measurement and improvement: `GPT_PROJECT_METRICS.md`
+- Starting and closing sessions: `GPT_SESSION_STARTUP.md`
+- Assignment and completion handoff: `GPT_TASK_HANDOFF_TEMPLATE.md`
+
+The framework is not considered fully validated until it has been used on several real tasks, reviewed for coordination overhead and revised from observed results. The current implementation is a manually coordinated multi-session workflow, not an autonomous agent orchestration service.
