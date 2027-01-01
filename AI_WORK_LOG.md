@@ -69,3 +69,12 @@ Persistent handoff notes for future contributors and assistant sessions. Update 
 - CI run `53187458835` caught a Blood type-check issue in the new alternating water scan: loop offsets are `u64`, while voxel coordinates are `u32`. Converted X/Y/Z offsets explicitly with `.to_u32()` in follow-up commit `ac2b0b2`. Recheck the latest run; the previous run's JS tests passed, but Blood lint/test stopped before WASM/browser steps.
 
 - CI run `53187570150` failed in Blood check at `sand_core.blood:349`: compiler identified `yi` as already `u32`; the prior `.to_u32()` conversion was invalid. Removed all redundant conversions in follow-up commit `6ff40eff5ef116b220db741f64d17bd2e1340fda`. Await and inspect the workflow for that commit; do not claim the alternating-water change is validated until Blood, WASM, and browser steps pass.
+
+
+## 2027-01-01 — Water traversal compile fix and project ownership proposal
+
+- Investigated failed run `53189441074`. Blood check still found a `u64`/ `u32` mismatch at the water traversal offset. Earlier attempted replacement targeted a `for` loop, but the actual implementation used explicitly typed `u32` while counters; the source did not change as intended.
+- Corrected the actual `water_step` loop in commit `647e5278dc380581ef33f178f1407fc068a2e261`: use a `u32` pass counter and reverse mapped X/Y/Z coordinates on alternating phase/pass parity. This avoids mixed-width range offsets and preserves bounded deterministic passes.
+- New CI run `53190490326` is queued for commit `647e5278...`. Do not claim this pass is validated until Blood check/lint/tests, WASM build/integration, Playwright WebGL, and desktop/mobile checks all pass.
+- Next physics work after green CI: verify settling traversal types and behavior; add a stable-slope / avalanche regression test before changing the solver further. Avoid adding uncompiled algorithmic complexity.
+- Project organization idea requested: use explicit specialist GPT/workstream ownership for each project domain (e.g. Blood physics, 3D renderer, controls/mobile, QA/performance, docs/release), with one coordinator maintaining interfaces, integration, priorities, and a shared source-of-truth log. Do not split ownership without defining file boundaries, contracts, test responsibilities, and conflict/escalation rules. After this sand pass is validated, design a reusable GPT project-layout system with templates and handoff protocols.
