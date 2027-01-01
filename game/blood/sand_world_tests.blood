@@ -80,3 +80,21 @@ test "local grain settling moves floating grains without changing their count" {
     let settled_index: u64 = (1 * 6 + 3) * 6 + 3
     assert cells[settled_index] == 1
 }
+
+
+test "settling conserves sand and treats water as an immovable barrier" {
+    let cells = Vec.filled<u8>(6 * 8 * 6, 0)
+    let water_at: u64 = (2 * 6 + 3) * 6 + 3
+    let grain_at: u64 = (4 * 6 + 3) * 6 + 3
+    cells[water_at] = 2
+    cells[grain_at] = 1
+    let before = count_world_grains(cells)
+    settle_world_grains(mut cells, 6, 8, 6, 3, 3, 2, 8)
+    assert cells[water_at] == 2
+    assert count_world_grains(cells) == before
+}
+
+test "water step safely rejects a truncated voxel volume" {
+    let cells = Vec.filled<u8>(12, 0)
+    assert water_step(mut cells, 8, 8, 8, 3, 0) == 0
+}
