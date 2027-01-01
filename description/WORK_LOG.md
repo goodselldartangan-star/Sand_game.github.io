@@ -31,3 +31,13 @@
 - Changes are isolated on `work/gpt-project-layout-system`; draft PR #5 targets `work/deep-sand-water-physics`. No game source changed and no deployment was requested.
 - This defines a manual specialist-session workflow; it does not create or start autonomous GPT agents.
 - Next: review the charters with the owner, use one focused task as a pilot, then revise the layout based on actual coordination overhead. Keep physics CI validation separate.
+
+## QA-PILOT-001 — automated validation handoff — 2027-01-01
+
+- Accepted independent QA completion report for `work/deep-sand-water-physics`, tested commit `810d1f729c4260885352b3461502b91077053602`, base `eb4266abaf6eb91c55997dfbca74daf17100b8c0`, PR #4.
+- Reported gates: JavaScript checks pass; JavaScript tests 12/12; Blood 0.0.26 check pass; Blood lint 0 findings; Blood tests 18/18; WASM compilation pass; real compiled-WASM integration pass; desktop Chromium/WebGL 2 pass; mobile-emulated Chromium/WebGL 2 pass.
+- Screenshot artifact `18421816932` was inspected by QA. Successful physics validation run [#53190512062](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53190512062); latest overall completed validation [#53191835846](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53191835846).
+- QA made no file changes. PR #4 remains open and unmerged; no deployment was initiated.
+- Acceptance gaps: no physical Android test, no physical GPU performance measurements, no demonstrated end-to-end excavation-to-water-flood scenario, no complete angle-of-repose/granular solver, no long-duration performance validation; water-step interface documentation needs updating.
+- Coordinator decision: run QA-PILOT-002 before major further physics expansion to validate excavation, water infiltration/flooding and mobile interaction as an integrated gameplay scenario. Establish mobile performance budgets before increasing world complexity. Request an owner-run physical Android report when a suitable test build/device is available.
+- Follow-up: update water-step interface documentation as a bounded documentation task after confirming the current interface; do not infer undocumented API details from the QA summary.
