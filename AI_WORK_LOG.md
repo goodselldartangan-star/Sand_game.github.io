@@ -24,3 +24,5 @@ Persistent handoff notes for future contributors and assistant sessions. Update 
 - Commits: `bd9ee16` (shovel only removes sand), `577d6d4` (Blood regression test), `aac24fa` (mobile boot diagnostics).
 - Current run `53186567864` was queued for `577d6d4`; newer commit `aac24fa` should trigger another workflow. Verify latest SHA/run and review the new mobile error before changing simulation further.
 - PR #4 remains draft; do not merge/deploy until desktop and mobile browser smoke tests both pass.
+
+- Additional browser-test hardening in `ff38b91`: close the desktop page after its dig assertions/screenshots and release its WebGL context before opening the mobile viewport. This avoids holding two large voxel scenes/GPU contexts simultaneously and may resolve mobile boot starvation. Mobile failure diagnostics remain in place.
