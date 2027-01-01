@@ -5,7 +5,7 @@ export function calculateMovement(keys, yaw, deltaSeconds, stick = { x: 0, y: 0 
   const strafe = (keys.has('d') || keys.has('arrowright') ? 1 : 0)
     - (keys.has('a') || keys.has('arrowleft') ? 1 : 0) + stick.x;
   const inputLength = Math.hypot(forward, strafe);
-  if (inputLength < 0.0001 || deltaSeconds <= 0) return { dx: 0, dz: 0, distance: 0, moving: false };
+  if (inputLength < 0.12 || deltaSeconds <= 0) return { dx: 0, dz: 0, distance: 0, moving: false };
   const normalization = inputLength > 1 ? 1 / inputLength : 1;
   const sprint = keys.has('shift') || touchSprint ? 1.55 : 1;
   const step = 5.2 * sprint * Math.min(deltaSeconds, 0.05) * normalization;
