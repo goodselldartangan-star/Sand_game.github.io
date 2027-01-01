@@ -17,7 +17,11 @@ Use BACKLOG, READY, IN PROGRESS, REVIEW, VERIFIED, DONE, or BLOCKED. Every activ
 ## Sand Game QA pilot
 
 - [x] QA-PILOT-001 — independent automated QA verification of physics branch commit 810d1f729c4260885352b3461502b91077053602. Reported JavaScript 12/12, Blood 18/18, lint clean, WASM build/integration, desktop and mobile-emulated WebGL 2 passing. Screenshot artifact 18421816932 inspected. Runs: [#53190512062](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53190512062), [#53191835846](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53191835846). No files changed by QA; PR #4 remains open and unmerged; no deployment.
-- [ ] QA-PILOT-002 — end-to-end excavation, water infiltration/flooding and mobile interaction acceptance. Physical Android evidence if available. No merge/deploy.
+- [ ] QA-PILOT-002 — [verification-only assignment](QA_PILOT_002_ASSIGNMENT.md) for end-to-end excavation, water infiltration/flooding and mobile interaction acceptance. Target: `810d1f729c4260885352b3461502b91077053602`. Physical Android evidence if available. No production edits, merge or deploy.
+
+## Research backlog
+
+- [ ] RESEARCH-GRANULAR-001 — [granular physics research leads](GRANULAR_PHYSICS_RESEARCH_LEADS.md): compare owner-supplied games, Granularity and Columbia hybrid-grains research; identify evidence-backed, mobile-conscious experiments. Separate from QA-PILOT-002.
 
 ## Game owner acceptance and development
 
