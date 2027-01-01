@@ -39,6 +39,20 @@ test "shovel removes two adjacent voxels while respecting remaining bag space" {
     assert state.removed == 2
 }
 
+test "water moves a thin shoreline band while conserving sand grains" {
+    let cells = Vec.filled<u8>(8 * 8 * 8, 0)
+    for x in 0..8 {
+        for z in 3..6 {
+            cells[(3 * 8 + z) * 8 + x] = 1
+            cells[(4 * 8 + z) * 8 + x] = 1
+        }
+    }
+    let before = count_world_grains(cells)
+    let moved = water_step(mut cells, 8, 8, 8, 3, 0)
+    assert moved > 0
+    assert count_world_grains(cells) == before
+}
+
 test "local grain settling moves floating grains without changing their count" {
     let cells = Vec.filled<u8>(6 * 8 * 6, 0)
     let at: u64 = (4 * 6 + 3) * 6 + 3

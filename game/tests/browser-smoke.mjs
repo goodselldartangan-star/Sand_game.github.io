@@ -74,6 +74,9 @@ try {
   assert.ok(render.grainInstances > 1_000, 'The Three.js scene must contain thousands of individual grain instances.');
   assert.ok(render.drawCalls > 0 && render.triangles > 0, 'Three.js must submit actual 3D geometry to WebGL.');
   assert.equal(render.shorelinePresent, true, 'A visible beach/ocean scene must include the shoreline and animated water surface.');
+  assert.ok(render.wetSandGrainInstances > 0, 'Individual grains near the waterline must receive a damp-sand tint.');
+  assert.ok(render.wetSandSampleLightness < render.wetSandReferenceLightness,
+    'Damp shoreline grains must be darker than their dry-sand shading baseline.');
   assert.equal(render.buyerVisibleFromCamera, true, 'The Field Buyer station must be visible from the first-person starting view.');
   assert.equal(render.handsVisible, true, 'The starting bare-hands tool must be visible in first person.');
 

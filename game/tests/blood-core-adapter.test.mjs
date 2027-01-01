@@ -75,6 +75,9 @@ function makeFakeBloodExports() {
       for (let y = height - 1; y >= 0; y--) if (cells[(y * depth + z) * width + x]) return y + 1;
       return 0;
     },
+    // The adapter fixture represents the export surface; detailed transport is
+    // covered by the compiled Blood/WASM integration test.
+    sand_world_water_step() { return 0; },
   };
 }
 
@@ -119,6 +122,8 @@ test('Blood adapter owns a WebAssembly-backed grain volume and removes exact vox
   const core = createBloodCore(makeFakeBloodExports());
   const state = { grains: 0, capacity: 1, cash: 0, removed: 0, tool_level: 0 };
   assert.equal(core.worldInit(8, 8, 8, 4), 64);
+  assert.equal(core.worldCount(), 64);
+  assert.equal(core.worldWaterStep(3, 0), 0);
   assert.equal(core.worldCount(), 64);
   assert.equal(core.surfaceHeight(0, 0), 1);
   assert.equal(core.worldDig(state, 0, 0, 0), 1);

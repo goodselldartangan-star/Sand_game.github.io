@@ -21,6 +21,7 @@ Package {
             "sand_world_dig",
             "sand_world_settle",
             "sand_world_surface_height",
+            "sand_world_water_step",
         ]
     }
 }
