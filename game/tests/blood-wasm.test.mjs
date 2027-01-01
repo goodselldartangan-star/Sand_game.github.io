@@ -52,6 +52,10 @@ test('compiled Blood WebAssembly owns economy rules and the individual 3D grain 
   assert.equal(worldState.removed, 3);
   assert.equal(core.worldCount(), initialGrains - 3);
 
+  const waterBefore = core.worldCount();
+  core.worldWaterStep(5, 0);
+  assert.equal(core.worldCount(), waterBefore, 'Water transport must conserve individual sand grains.');
+
   const snapshot = core.copyWorld();
   const expectedCount = core.worldCount();
   assert.equal(core.worldLoad(snapshot, 8, 8, 8), expectedCount);
