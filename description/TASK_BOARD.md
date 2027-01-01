@@ -23,7 +23,8 @@ Use OPEN, IN PROGRESS, BLOCKED, or DONE. Record owner and evidence when changing
 
 ## GPT team pilot — QA-PILOT-001
 
-- [ ] **QA-PILOT-001 — IN PROGRESS** — QA/Performance workstream: independently verify the water traversal change at source commit `647e5278dc380581ef33f178f1407fc068a2e261`. Prior run [#53190490326](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53190490326) was cancelled during pinned Blood compiler setup; attempt 2 has been queued. Required: Blood checks/tests, WASM build/integration, desktop + portrait WebGL smoke, artifact review. No merge/deploy.
+- [x] **QA-PILOT-001 — DONE / VERIFIED** — QA/Performance Specialist independently validated branch `work/deep-sand-water-physics`, tested commit `810d1f729c4260885352b3461502b91077053602`, base `eb4266abaf6eb91c55997dfbca74daf17100b8c0`, PR #4. JavaScript checks passed; JS tests 12/12; Blood 0.0.26 check passed; Blood lint 0 findings; Blood tests 18/18; WASM compilation and real compiled-WASM integration passed; desktop Chromium/WebGL 2 and mobile-emulated Chromium/WebGL 2 passed. Screenshot artifact `18421816932` inspected. Successful physics validation run [#53190512062](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53190512062); latest overall completed validation [#53191835846](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53191835846). No files changed by QA; PR #4 remains open/unmerged; no deployment initiated.
+- [ ] **QA-PILOT-002 — NEXT** — End-to-end excavation, water infiltration/flooding, and mobile interaction acceptance. Capture reproducible scenario, screenshots/video, browser console, and any failures. Include physical Android device testing if available. No merge/deploy.
 
 ## P0 — owner acceptance
 
