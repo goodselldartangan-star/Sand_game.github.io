@@ -40,3 +40,15 @@ Persistent handoff notes for future contributors and assistant sessions. Update 
   - Water step rejects truncated volume buffers safely.
 - These new commits have not yet been validated by CI at the time of this note. Check the newest PR run and resolve Blood compiler/test failures before adding further simulation complexity.
 - Still missing: slope/angle-of-repose tuning, true avalanche behavior, fluid pressure, erosion/deposition, and physical-device performance tests.
+
+
+## 2027-01-01 — Browser gate passed; granular relaxation follow-up
+
+- Verified PR workflow run `53186691862` for head `a22d3ba45e9db2fdec4cdbc91cd36d3092749481`: overall success.
+- All required jobs passed: JavaScript host/tests, Blood check/lint/tests, Blood-to-WASM compile, WASM integration, Playwright install, Chromium install with software WebGL, actual 3D rendering + individual grain removal, and screenshot upload. Desktop and mobile smoke tests passed.
+- Browser screenshot artifact: `3d-browser-smoke-screenshots` (artifact ID `18420930965`).
+- Follow-up simulation change:
+  - Commit `148e3956bd26f9991b1fbc3dc5aa7dc791f07d72`: alternate diagonal preference based on pass and cell coordinates during local sand settling, reducing systematic left/right and front/back slumping bias.
+  - Commit `11b6e590592ff1d119a9c8778de0ffae5c6e0d01`: add Blood tests for positive-X and negative-X diagonal preference.
+- Next: wait for and inspect CI for the new Blood change. Then move to better avalanche/slope stability and water flow/erosion; preserve the currently passing browser test as a regression gate.
+- Important: CI success above applies to head `a22d3ba45e9db2fdec4cdbc91cd36d3092749481`, not the two newer commits. Do not describe the newest changes as tested until the new run succeeds.
