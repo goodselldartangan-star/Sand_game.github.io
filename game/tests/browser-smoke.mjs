@@ -54,6 +54,8 @@ try {
     if (!testApi) return false;
     return testApi.getSnapshot().ready || document.querySelector('#loading-detail')?.classList.contains('error');
   }, null, { timeout: 90_000 });
+  const bootCheck = await page.evaluate(() => ({ snapshot: window.__SAND_REMOVE_TEST__?.getSnapshot(), loadingError: document.querySelector('#loading-detail')?.textContent }));
+  assert.equal(bootCheck.snapshot?.ready, true, 'The game must boot before WebGL assertions: ' + bootCheck.loadingError);
   await page.waitForFunction(() => {
     const stats = window.__SAND_REMOVE_TEST__?.getRenderSnapshot();
     return stats && stats.drawCalls > 0 && stats.triangles > 0;
