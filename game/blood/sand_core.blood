@@ -155,7 +155,8 @@ pub fn initialize_world(mut cells: [u8], width: u32, height: u32, depth: u32, se
             } else {
                 texture_noise % 2
             }
-            let column_height = 1 + rise + surface_noise
+            let column_height = 9 + rise + surface_noise
+            let column_height = if z >= depth * 82 / 100 { 0 } else { column_height }
             let safe_height = if column_height > height { height } else { column_height }
 
             for y in 0..safe_height {
@@ -170,7 +171,7 @@ pub fn initialize_world(mut cells: [u8], width: u32, height: u32, depth: u32, se
 pub fn count_world_grains(cells: [u8]) -> u32 {
     let total: u32 = 0
     for i in 0..cells.len() {
-        if cells[i] != 0 { total += 1 }
+        if cells[i] == 1 { total += 1 }
     }
     total
 }
@@ -193,7 +194,7 @@ pub fn dig_world_grain(
     if state.grains >= state.capacity { return 0 }
 
     let target = volume_index(width, depth, x, y, z)
-    if cells[target] == 0 { return 0 }
+    if cells[target] != 1 { return 0 }
 
     let wanted: u32 = if state.tool_level == 0 { 1 } else { 2 }
     let space = state.capacity - state.grains
@@ -261,7 +262,7 @@ pub fn settle_world_grains(
             for z in z0..z1 {
                 for x in x0..x1 {
                     let at = volume_index(width, depth, x, y, z)
-                    if cells[at] != 0 {
+                    if cells[at] == 1 {
                         let below = at - (width * depth).to_u64()
                         if cells[below] == 0 {
                             cells[below] = 1
@@ -292,30 +293,38 @@ pub fn settle_world_grains(
     moved
 }
 
-// Water-driven shoreline transport. Only a narrow surf band is visited.
-// Each selected surface grain moves one cell seaward/downhill; count is conserved.
+// Water is stored in the same compact volume as a distinct cell value:
+// 0 = air, 1 = sand, 2 = water. The sea is an infinite source just beyond
+// shore_z. Water advances only through connected empty cells below its level,
+// so excavated basins and tunnels can fill while intact sand stays impermeable.
 @export("sand_world_water_step")
 pub fn water_step(mut cells: [u8], width: u32, height: u32, depth: u32, shore_z: u32, phase: u32) -> u32 {
-    if width < 2 || height < 2 || depth < 4 || shore_z + 3 >= depth { return 0 }
+    if width < 2 || height < 2 || depth < 4 || shore_z >= depth { return 0 }
+    let water_level: u32 = 6
+    if water_level > height { water_level = height }
     let moved: u32 = 0
-    for x in 1..(width - 1) {
-        if (x + phase) % 3 != 0 { continue }
-        for band in 0..3 {
-            let z = shore_z + band.to_u32()
-            let surface = world_surface_height(cells, width, height, depth, x, z)
-            if surface < 2 { continue }
-            let y = surface - 1
-            let from = volume_index(width, depth, x, y, z)
-            let down = volume_index(width, depth, x, y - 1, z + 1)
-            let same = volume_index(width, depth, x, y, z + 1)
-            if cells[down] == 0 {
-                cells[down] = 1
-                cells[from] = 0
-                moved += 1
-            } else if cells[same] == 0 && band < 2 {
-                cells[same] = 1
-                cells[from] = 0
-                moved += 1
+
+    // Repeated bounded relaxation lets water travel inland and rise inside
+    // connected cavities without running a costly unbounded particle solver.
+    for pass in 0..3 {
+        for y in 0..water_level {
+            for z in 0..shore_z {
+                for x in 0..width {
+                    let at = volume_index(width, depth, x, y, z)
+                    if cells[at] == 0 {
+                        let sea_edge = z + 1 >= shore_z
+                        let from_below = y > 0 && cells[at - (width * depth).to_u64()] == 2
+                        let from_above = y + 1 < water_level && cells[at + (width * depth).to_u64()] == 2
+                        let from_left = x > 0 && cells[at - 1] == 2
+                        let from_right = x + 1 < width && cells[at + 1] == 2
+                        let from_sea = z + 1 < depth && cells[at + width.to_u64()] == 2
+                        let from_land = z > 0 && cells[at - width.to_u64()] == 2
+                        if sea_edge || from_below || from_above || from_left || from_right || from_sea || from_land {
+                            cells[at] = 2
+                            moved += 1
+                        }
+                    }
+                }
             }
         }
     }
