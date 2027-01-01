@@ -104,8 +104,9 @@ try {
   const afterRender = await page.evaluate(() => window.__SAND_REMOVE_TEST__.getRenderSnapshot());
   assert.equal(afterRender.grainInstances, afterDig.grainCount, 'The Three.js instances must match Blood occupancy after removal.');
   await page.screenshot({ path: 'test-results/three-dimensional-sand-after-dig.png' });
+  await page.close(); // Release the desktop WebGL context before creating the mobile viewport.
 
-    const mobilePage = await browser.newPage({
+  const mobilePage = await browser.newPage({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
     isMobile: true,
