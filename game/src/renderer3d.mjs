@@ -526,7 +526,7 @@ export function create3DWorld(canvas, config) {
     grains.instanceMatrix.needsUpdate = true;
     if (grains.instanceColor) grains.instanceColor.needsUpdate = true;
     grains.computeBoundingSphere();
-    wetSandGrainInstances = 0;
+    wetSandGrainInstances = dampGrainCount;
     wetSandSampleLightness = dampSampleLightness;
     wetSandReferenceLightness = dampReferenceLightness;
     return instance;
