@@ -5,7 +5,7 @@ Use BACKLOG, READY, IN PROGRESS, REVIEW, VERIFIED, DONE, or BLOCKED. Every activ
 ## GPT Project System — completion work
 
 - [x] GPT-SYSTEM-001 — initial framework, Sand Game team charter and handoff template.
-- [x] GPT-SYSTEM-002 — coordination and conflict rules, including authority, shared-file ownership, interface changes, disagreement resolution and approval gates.
+- [x] GPT-SYSTEM-002 — coordination and conflict rules, including authority, shared-file ownership, interface changes, disagreement resolution, approval gates and GitHub-only GPT-to-GPT communication with safe cleanup of obsolete transient messages.
 - [x] GPT-SYSTEM-003 — reusable project intake and role-selection guide.
 - [x] GPT-SYSTEM-004 — specialist prompt library and session startup guide.
 - [x] GPT-SYSTEM-005 — QA evidence standards and completion gates.
