@@ -506,8 +506,8 @@ export function create3DWorld(canvas, config) {
 
       const hue = 0.083 + ((hash >>> 4) & 63) / 2200;
       const dryLightness = 0.44 + ((hash >>> 20) & 31) / 190;
-      const wetness = y <= 2
-        ? Math.max(0, Math.min(1, 1 - Math.abs(pos.z - config.shorelineZ) / 1.2))
+      const wetness = y >= 4 && y <= 8
+        ? Math.max(0, Math.min(1, 1 - Math.abs(pos.z - config.shorelineZ) / 1.6))
         : 0;
       const lightness = Math.max(0.25, dryLightness - wetness * 0.12);
       color.setHSL(hue - wetness * 0.004, 0.62 - wetness * 0.16, lightness);
