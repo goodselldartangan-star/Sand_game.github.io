@@ -70,6 +70,32 @@ test "water moves a thin shoreline band while conserving sand grains" {
     assert cells[(6 * 8 + 2) * 8] == 2
 }
 
+test "water infiltration alternates scan phase without consuming sand" {
+    let first = Vec.filled<u8>(8 * 8 * 8, 0)
+    let second = Vec.filled<u8>(8 * 8 * 8, 0)
+    for x in 0..8 {
+        for z in 3..6 {
+            first[(3 * 8 + z) * 8 + x] = 1
+            first[(4 * 8 + z) * 8 + x] = 1
+            second[(3 * 8 + z) * 8 + x] = 1
+            second[(4 * 8 + z) * 8 + x] = 1
+        }
+    }
+    let sand_before = count_world_grains(first)
+    assert water_step(mut first, 8, 8, 8, 6, 0) > 0
+    assert water_step(mut second, 8, 8, 8, 6, 1) > 0
+    assert count_world_grains(first) == sand_before
+    assert count_world_grains(second) == sand_before
+    let first_water: u32 = 0
+    let second_water: u32 = 0
+    for i in 0..first.len() {
+        if first[i] == 2 { first_water += 1 }
+        if second[i] == 2 { second_water += 1 }
+    }
+    assert first_water > 0
+    assert second_water > 0
+}
+
 test "local grain settling moves floating grains without changing their count" {
     let cells = Vec.filled<u8>(6 * 8 * 6, 0)
     let at: u64 = (4 * 6 + 3) * 6 + 3
