@@ -351,7 +351,7 @@ export function create3DWorld(canvas, config) {
   });
   const water = new THREE.Mesh(waterGeometry, waterMaterial);
   water.rotation.x = -Math.PI / 2;
-  const waterLevelY = 6 * cellSize;
+  const waterLevelY = 7 * cellSize;
   water.position.set(0, waterLevelY, config.shorelineZ + 35);
   scene.add(water);
   const waterBase = waterGeometry.attributes.position.array.slice();
