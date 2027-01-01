@@ -65,3 +65,5 @@ Persistent handoff notes for future contributors and assistant sessions. Update 
 - Still not simulated: pressure/viscosity, fluid velocity, erosion/deposition, capillary moisture, and true angle-of-repose dynamics. The current alternating scan is a bias reduction, not a fluid solver or full granular solver.
 
 - Latest observed head: `d449afd2c2a63b3e1712591b01c86de73dfc91eb`. PR run `53187386849` is active; Blood compiler and Node setup passed and WebAssembly linker installation was in progress at last check. Earlier runs for intermediate commits were cancelled by GitHub's newer-commit concurrency handling; do not treat those as test failures. Check run `53187386849` (and any newer run) for the final result.
+
+- CI run `53187458835` caught a Blood type-check issue in the new alternating water scan: loop offsets are `u64`, while voxel coordinates are `u32`. Converted X/Y/Z offsets explicitly with `.to_u32()` in follow-up commit `ac2b0b2`. Recheck the latest run; the previous run's JS tests passed, but Blood lint/test stopped before WASM/browser steps.
