@@ -98,3 +98,20 @@ test "water step safely rejects a truncated voxel volume" {
     let cells = Vec.filled<u8>(12, 0)
     assert water_step(mut cells, 8, 8, 8, 3, 0) == 0
 }
+
+
+test "settling alternates diagonal preference toward positive X" {
+    let cells = Vec.filled<u8>(6 * 6 * 6, 0)
+    cells[(0 * 6 + 2) * 6 + 2] = 1
+    cells[(1 * 6 + 2) * 6 + 2] = 1
+    assert settle_world_grains(mut cells, 6, 6, 6, 2, 2, 1, 1) == 1
+    assert cells[(0 * 6 + 2) * 6 + 3] == 1
+}
+
+test "settling alternates diagonal preference toward negative X" {
+    let cells = Vec.filled<u8>(6 * 6 * 6, 0)
+    cells[(0 * 6 + 2) * 6 + 3] = 1
+    cells[(1 * 6 + 2) * 6 + 3] = 1
+    assert settle_world_grains(mut cells, 6, 6, 6, 3, 2, 1, 1) == 1
+    assert cells[(0 * 6 + 2) * 6 + 2] == 1
+}
