@@ -63,3 +63,5 @@ Persistent handoff notes for future contributors and assistant sessions. Update 
   - Added Blood regression coverage for water infiltration under both phase parities and conservation of sand grains.
 - CI run `53187349356` was queued for the latest physics commits at the time of this log entry. Confirm Blood tests, WASM build/integration, desktop+mobile WebGL smoke, and screenshot artifact before treating this pass as validated.
 - Still not simulated: pressure/viscosity, fluid velocity, erosion/deposition, capillary moisture, and true angle-of-repose dynamics. The current alternating scan is a bias reduction, not a fluid solver or full granular solver.
+
+- Latest observed head: `d449afd2c2a63b3e1712591b01c86de73dfc91eb`. PR run `53187386849` is active; Blood compiler and Node setup passed and WebAssembly linker installation was in progress at last check. Earlier runs for intermediate commits were cancelled by GitHub's newer-commit concurrency handling; do not treat those as test failures. Check run `53187386849` (and any newer run) for the final result.
