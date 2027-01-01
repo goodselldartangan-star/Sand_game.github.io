@@ -296,12 +296,12 @@ pub fn settle_world_grains(
 // Each selected surface grain moves one cell seaward/downhill; count is conserved.
 @export("sand_world_water_step")
 pub fn water_step(mut cells: [u8], width: u32, height: u32, depth: u32, shore_z: u32, phase: u32) -> u32 {
-    if width < 2 || height < 2 || depth < 3 || shore_z + 2 >= depth { return 0 }
+    if width < 2 || height < 2 || depth < 4 || shore_z + 3 >= depth { return 0 }
     let moved: u32 = 0
     for x in 1..(width - 1) {
         if (x + phase) % 3 != 0 { continue }
         for band in 0..3 {
-            let z = shore_z + band
+            let z = shore_z + band.to_u32()
             let surface = world_surface_height(cells, width, height, depth, x, z)
             if surface < 2 { continue }
             let y = surface - 1
