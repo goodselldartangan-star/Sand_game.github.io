@@ -14,3 +14,13 @@ Persistent handoff notes for future contributors and assistant sessions. Update 
 - Known simulation limitations: water table is fixed, infiltration is local relaxation rather than a pressure solver, and sand settling is a grid-based approximation rather than a full granular/angle-of-repose model.
 
 - Follow-up commit `eec907abbe0a465e5dc06cfe60e116808574237c` triggered PR workflow run `53186004794`; it was pending when checked. Run `53185074594` had completed Chromium installation only after the initial snapshot; recheck both runs before claiming browser verification.
+
+## 2027-01-01 — Browser failure diagnosis and shovel/water correctness
+
+- CI run `53186041153` completed with failure after the desktop Chromium/WebGL assertions passed. The failure was the second (mobile viewport) boot wait at `game/tests/browser-smoke.mjs:121`, which timed out after 90 seconds. Chromium installation itself succeeded.
+- Updated the mobile smoke test to wait for either readiness or the explicit loading error and include captured page errors in the assertion, so the next run should reveal the real mobile boot failure instead of a generic timeout.
+- Fixed a material-state bug in `dig_world_grain`: shovel neighbour selection previously treated any non-air cell as removable, which allowed adjacent water (`2`) to be removed and counted as collected sand. It now removes only sand (`1`).
+- Added a Blood regression test that places water next to a shovel target and verifies the water remains, inventory increments by one, and sand count becomes zero.
+- Commits: `bd9ee16` (shovel only removes sand), `577d6d4` (Blood regression test), `aac24fa` (mobile boot diagnostics).
+- Current run `53186567864` was queued for `577d6d4`; newer commit `aac24fa` should trigger another workflow. Verify latest SHA/run and review the new mobile error before changing simulation further.
+- PR #4 remains draft; do not merge/deploy until desktop and mobile browser smoke tests both pass.
