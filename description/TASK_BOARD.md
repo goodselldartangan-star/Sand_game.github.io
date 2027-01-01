@@ -21,6 +21,10 @@ Use OPEN, IN PROGRESS, BLOCKED, or DONE. Record owner and evidence when changing
 - [x] PLAY-WEBGL-001 — real Blood-WASM WebGL smoke tests, desktop and portrait viewports.
 - [x] DEPLOY-001 — successful Pages deployment on current main.
 
+## GPT team pilot — QA-PILOT-001
+
+- [ ] **QA-PILOT-001 — IN PROGRESS** — QA/Performance workstream: independently verify the water traversal change at source commit `647e5278dc380581ef33f178f1407fc068a2e261`. Prior run [#53190490326](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53190490326) was cancelled during pinned Blood compiler setup; attempt 2 has been queued. Required: Blood checks/tests, WASM build/integration, desktop + portrait WebGL smoke, artifact review. No merge/deploy.
+
 ## P0 — owner acceptance
 
 - [ ] PLAY-OWNER-001 — owner play-test desktop camera, grain aim, dig, pointer lock, buyer, sale, upgrades.
