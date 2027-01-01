@@ -264,7 +264,8 @@ pub fn settle_world_grains(
     let moved: u32 = 0
 
     for pass in 0..passes {
-        // Alternate horizontal traversal on every pass to remove persistent directional bias.
+        // Reverse horizontal scan order every pass so one corner does not
+        // consistently win when multiple grains compete for the same void.
         for y in 1..height {
             for zi in 0..(z1 - z0) {
                 let z = if pass % 2 == 0 { z0 + zi } else { z1 - 1 - zi }
@@ -277,58 +278,46 @@ pub fn settle_world_grains(
                             cells[below] = 1
                             cells[at] = 0
                             moved += 1
-                        } else if pass % 2 == 0 {
-                            // Alternate diagonal preference to avoid a persistent directional bias.
-                            if x > 0 && cells[below - 1] == 0 {
-                                cells[below - 1] = 1
-                                cells[at] = 0
-                                moved += 1
-                            } else if x + 1 < width && cells[below + 1] == 0 {
-                                cells[below + 1] = 1
-                                cells[at] = 0
-                                moved += 1
-                            } else if z > 0 && cells[below - width.to_u64()] == 0 {
-                                cells[below - width.to_u64()] = 1
-                                cells[at] = 0
-                                moved += 1
-                            } else if z + 1 < depth && cells[below + width.to_u64()] == 0 {
-                                cells[below + width.to_u64()] = 1
-                                cells[at] = 0
-                                moved += 1
-                            }
                         } else {
-                            if x + 1 < width && cells[below + 1] == 0 {
-                                cells[below + 1] = 1
-                                cells[at] = 0
-                                moved += 1
-                            } else if (_pass + x + z) % 2 == 0 && x + 1 < width && cells[below + 1] == 0 {
-                            cells[below + 1] = 1
-                            cells[at] = 0
-                            moved += 1
-                        } else if (_pass + x + z) % 2 != 0 && x > 0 && cells[below - 1] == 0 {
-                            cells[below - 1] = 1
-                            cells[at] = 0
-                            moved += 1
-                        } else if (_pass + x + z) % 2 == 0 && z + 1 < depth && cells[below + width.to_u64()] == 0 {
-                            cells[below + width.to_u64()] = 1
-                            cells[at] = 0
-                            moved += 1
-                        } else if (_pass + x + z) % 2 != 0 && z > 0 && cells[below - width.to_u64()] == 0 {
-                            cells[below - width.to_u64()] = 1
-                            cells[at] = 0
-                            moved += 1
-                        } else if x > 0 && cells[below - 1] == 0 {
-                                cells[below - 1] = 1
-                                cells[at] = 0
-                                moved += 1
-                            } else if z + 1 < depth && cells[below + width.to_u64()] == 0 {
-                                cells[below + width.to_u64()] = 1
-                                cells[at] = 0
-                                moved += 1
-                            } else if z > 0 && cells[below - width.to_u64()] == 0 {
-                                cells[below - width.to_u64()] = 1
-                                cells[at] = 0
-                                moved += 1
+                            // Alternate the first diagonal direction by cell
+                            // parity and pass. Water (2) is never an empty slot.
+                            let positive_first = (pass + x + z) % 2 == 0
+                            if positive_first {
+                                if x + 1 < width && cells[below + 1] == 0 {
+                                    cells[below + 1] = 1
+                                    cells[at] = 0
+                                    moved += 1
+                                } else if x > 0 && cells[below - 1] == 0 {
+                                    cells[below - 1] = 1
+                                    cells[at] = 0
+                                    moved += 1
+                                } else if z + 1 < depth && cells[below + width.to_u64()] == 0 {
+                                    cells[below + width.to_u64()] = 1
+                                    cells[at] = 0
+                                    moved += 1
+                                } else if z > 0 && cells[below - width.to_u64()] == 0 {
+                                    cells[below - width.to_u64()] = 1
+                                    cells[at] = 0
+                                    moved += 1
+                                }
+                            } else {
+                                if x > 0 && cells[below - 1] == 0 {
+                                    cells[below - 1] = 1
+                                    cells[at] = 0
+                                    moved += 1
+                                } else if x + 1 < width && cells[below + 1] == 0 {
+                                    cells[below + 1] = 1
+                                    cells[at] = 0
+                                    moved += 1
+                                } else if z > 0 && cells[below - width.to_u64()] == 0 {
+                                    cells[below - width.to_u64()] = 1
+                                    cells[at] = 0
+                                    moved += 1
+                                } else if z + 1 < depth && cells[below + width.to_u64()] == 0 {
+                                    cells[below + width.to_u64()] = 1
+                                    cells[at] = 0
+                                    moved += 1
+                                }
                             }
                         }
                     }
