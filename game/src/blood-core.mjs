@@ -24,6 +24,7 @@ const REQUIRED_EXPORTS = [
   'sand_world_dig',
   'sand_world_settle',
   'sand_world_surface_height',
+  'sand_world_water_step',
 ];
 
 function asU32(value) {
@@ -142,6 +143,9 @@ export function createBloodCore(exports) {
       return Number(exports.sand_world_settle(
         ...worldArgs(), asU32(x), asU32(z), asU32(radius), asU32(passes)
       )) >>> 0;
+    },
+    worldWaterStep(shoreZ, phase = 0) {
+      return Number(exports.sand_world_water_step(...worldArgs(), asU32(shoreZ), asU32(phase))) >>> 0;
     },
     surfaceHeight(x, z) {
       return Number(exports.sand_world_surface_height(
