@@ -63,6 +63,7 @@ try {
   assert.equal(initial.ready, true, 'Blood WASM and the Three.js scene must finish booting.');
   assert.ok(initial.grainCount > 1_000, `Expected a populated Blood grain volume, got ${initial.grainCount}.`);
 
+  await page.waitForFunction(() => window.__SAND_REMOVE_TEST__.getRenderSnapshot().waterCellInstances > 0, null, { timeout: 15_000 });
   const render = await page.evaluate(() => window.__SAND_REMOVE_TEST__.getRenderSnapshot());
   assert.equal(render.backend, 'WebGL', 'The visible game must use the WebGL renderer.');
   assert.match(render.version, /WebGL/i, 'A real WebGL context must be active.');
@@ -74,6 +75,7 @@ try {
   assert.ok(render.grainInstances > 1_000, 'The Three.js scene must contain thousands of individual grain instances.');
   assert.ok(render.drawCalls > 0 && render.triangles > 0, 'Three.js must submit actual 3D geometry to WebGL.');
   assert.equal(render.shorelinePresent, true, 'A visible beach/ocean scene must include the shoreline and animated water surface.');
+  assert.ok(render.waterCellInstances > 0, 'Water from the sea must occupy visible empty voxel cells at the shoreline.');
   assert.ok(render.wetSandGrainInstances > 0, 'Individual grains near the waterline must receive a damp-sand tint.');
   assert.ok(render.wetSandSampleLightness < render.wetSandReferenceLightness,
     'Damp shoreline grains must be darker than their dry-sand shading baseline.');
