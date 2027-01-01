@@ -345,15 +345,15 @@ pub fn water_step(mut cells: [u8], width: u32, height: u32, depth: u32, shore_z:
     // connected cavities without running a costly unbounded particle solver.
     for pass in 0..3 {
         // Reverse alternating axes so water fronts do not always advance from the same grid corner.
-        for yi in 0..water_level {
-            let yi_u32 = yi
-            let y = if (phase + pass) % 2 == 0 { yi_u32 } else { water_level - 1 - yi_u32 }
-            for zi in 0..shore_z {
-                let zi_u32 = zi
-                let z = if (phase + pass) % 2 == 0 { zi_u32 } else { shore_z - 1 - zi_u32 }
-                for xi in 0..width {
-                    let xi_u32 = xi
-                    let x = if (phase + pass) % 2 == 0 { xi_u32 } else { width - 1 - xi_u32 }
+        let yi: u32 = 0
+        while yi < water_level {
+            let y = if (phase + pass) % 2 == 0 { yi } else { water_level - 1 - yi }
+            let zi: u32 = 0
+            while zi < shore_z {
+                let z = if (phase + pass) % 2 == 0 { zi } else { shore_z - 1 - zi }
+                let xi: u32 = 0
+                while xi < width {
+                    let x = if (phase + pass) % 2 == 0 { xi } else { width - 1 - xi }
                     let at = volume_index(width, depth, x, y, z)
                     if cells[at] == 0 {
                         let sea_edge = z + 1 >= shore_z
@@ -368,8 +368,11 @@ pub fn water_step(mut cells: [u8], width: u32, height: u32, depth: u32, shore_z:
                             moved += 1
                         }
                     }
+                    xi += 1
                 }
+                zi += 1
             }
+            yi += 1
         }
     }
     moved
