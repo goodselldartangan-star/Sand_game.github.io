@@ -292,6 +292,36 @@ pub fn settle_world_grains(
     moved
 }
 
+// Water-driven shoreline transport. Only a narrow surf band is visited.
+// Each selected surface grain moves one cell seaward/downhill; count is conserved.
+@export("sand_world_water_step")
+pub fn water_step(mut cells: [u8], width: u32, height: u32, depth: u32, shore_z: u32, phase: u32) -> u32 {
+    if width < 2 || height < 2 || depth < 3 || shore_z + 2 >= depth { return 0 }
+    let moved: u32 = 0
+    for x in 1..(width - 1) {
+        if (x + phase) % 3 != 0 { continue }
+        for band in 0..3 {
+            let z = shore_z + band
+            let surface = world_surface_height(cells, width, height, depth, x, z)
+            if surface < 2 { continue }
+            let y = surface - 1
+            let from = volume_index(width, depth, x, y, z)
+            let down = volume_index(width, depth, x, y - 1, z + 1)
+            let same = volume_index(width, depth, x, y, z + 1)
+            if cells[down] == 0 {
+                cells[down] = 1
+                cells[from] = 0
+                moved += 1
+            } else if cells[same] == 0 && band < 2 {
+                cells[same] = 1
+                cells[from] = 0
+                moved += 1
+            }
+        }
+    }
+    moved
+}
+
 // Returns the top surface in cell units for player footing and camera height.
 @export("sand_world_surface_height")
 pub fn world_surface_height(cells: [u8], width: u32, height: u32, depth: u32, x: u32, z: u32) -> u32 {
