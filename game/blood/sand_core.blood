@@ -156,6 +156,12 @@ pub fn initialize_world(mut cells: [u8], width: u32, height: u32, depth: u32, se
                 texture_noise % 2
             }
             let column_height = 9 + rise + surface_noise
+            let shore_start = depth * 75 / 100
+            if z > shore_start && z < depth * 82 / 100 {
+                let shore_span = depth * 7 / 100
+                let drop = (z - shore_start) * 3 / shore_span
+                column_height = if column_height > drop { column_height - drop } else { 1 }
+            }
             let column_height = if z >= depth * 82 / 100 { 0 } else { column_height }
             let safe_height = if column_height > height { height } else { column_height }
 
@@ -300,7 +306,7 @@ pub fn settle_world_grains(
 @export("sand_world_water_step")
 pub fn water_step(mut cells: [u8], width: u32, height: u32, depth: u32, shore_z: u32, phase: u32) -> u32 {
     if width < 2 || height < 2 || depth < 4 || shore_z >= depth { return 0 }
-    let water_level: u32 = 6
+    let water_level: u32 = 7
     if water_level > height { water_level = height }
     let moved: u32 = 0
 
