@@ -423,7 +423,7 @@ export function create3DWorld(canvas, config) {
   const direction = new THREE.Vector3();
   const sample = new THREE.Vector3();
   const buyerProjection = new THREE.Vector3();
-  let wetSandGrainInstances = dampGrainCount;
+  let wetSandGrainInstances = 0;
   let wetSandSampleLightness = null;
   let wetSandReferenceLightness = null;
 
@@ -460,7 +460,17 @@ export function create3DWorld(canvas, config) {
 
     let instance = 0;
     let dampGrainCount = 0;
-    let waterInstanceCount = 0;
+    const waterInstanceCount = cells.reduce((sum, cell) => sum + (cell === 2 ? 1 : 0), 0);
+    if (waterInstanceCount > waterCapacity) {
+      scene.remove(waterCells);
+      waterCells.dispose?.();
+      waterCapacity = waterInstanceCount;
+      waterCells = new THREE.InstancedMesh(waterGeometryCells, waterMaterialCells, waterCapacity);
+      waterCells.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      waterCells.frustumCulled = false;
+      scene.add(waterCells);
+    }
+    let waterInstance = 0;
     let dampSampleLightness = null;
     let dampReferenceLightness = null;
     for (let index = 0; index < cells.length; index++) {
@@ -471,21 +481,11 @@ export function create3DWorld(canvas, config) {
       const y = Math.floor(layer / depth);
       const pos = worldPosition(x, y, z);
       if (cells[index] === 2) {
-        if (waterInstanceCount >= waterCapacity) {
-          scene.remove(waterCells);
-          waterCells.dispose?.();
-          waterCapacity = Math.max(waterCapacity * 2, waterInstanceCount + 1);
-          waterCells = new THREE.InstancedMesh(waterGeometryCells, waterMaterialCells, waterCapacity);
-          waterCells.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-          waterCells.frustumCulled = false;
-          scene.add(waterCells);
-        }
         dummy.position.set(pos.x, pos.y, pos.z);
         dummy.rotation.set(0, 0, 0);
         dummy.scale.set(1, 1, 1);
         dummy.updateMatrix();
-        waterCells.setMatrixAt(waterInstanceCount, dummy.matrix);
-        waterInstanceCount++;
+        waterCells.setMatrixAt(waterInstance++, dummy.matrix);
         continue;
       }
       if (cells[index] !== 1) continue;
