@@ -41,3 +41,12 @@
 - Added the rule to `GPT_COORDINATION_RULES.md`, `GPT_SESSION_STARTUP.md` and `GPT_SPECIALIST_PROMPT_LIBRARY.md`.
 - Defined safe cleanup: transient messages may be deleted after useful conclusions are captured in canonical records; preserve decisions, task history, work logs, evidence and audit-relevant outcomes.
 - Documentation-only changes on `work/gpt-project-layout-system`; no game source changes, no merge or deployment.
+
+## QA-PILOT-002 — independent acceptance handoff — 2027-01-01
+
+- Reviewed the QA specialist's final report on PR #4: [QA-PILOT-002 handoff](https://github.com/goodselldartangan-star/Sand_game.github.io/pull/4#issuecomment-8294057536).
+- Exact assigned head SHA `810d1f729c4260885352b3461502b91077053602`; base `eb4266abaf6eb91c55997dfbca74daf17100b8c0`. CI run [#53190512062](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53190512062) succeeded and was associated with the exact head SHA, but its workflow tested synthetic PR merge SHA `0b079fee5cfe308561f2e18c56f0680383119566`; recorded as PR-merge CI evidence, not standalone head-only execution.
+- Automated evidence: JS 12/12; Blood 18/18; lint 0 findings; WASM compile/integration and WebGL 2 smoke succeeded. Smoke removed one grain and uploaded desktop/mobile-portrait screenshots (artifact 18421816932). These checks do not establish the full player journey.
+- QA result: **BLOCKED / NEEDS MORE EVIDENCE**. No live excavation-to-water journey, disconnected-cavity negative test, player-driven sale, desktop/mobile input interaction, landscape check, FPS/frame-time/memory/soak observation, or physical Android test was performed. Settling, inventory and water behavior have narrow automated/code evidence only; portrait is layout-only evidence.
+- No confirmed product defect was asserted. The blocker is missing acceptance evidence, not a reported failure.
+- Updated `TASK_BOARD.md` to record QA-PILOT-002 as BLOCKED and link the durable report. PR #4 and PR #5 remain unmerged; no game source, PR state or deployment was changed.
