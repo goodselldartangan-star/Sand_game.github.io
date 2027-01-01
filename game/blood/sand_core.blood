@@ -158,7 +158,7 @@ pub fn initialize_world(mut cells: [u8], width: u32, height: u32, depth: u32, se
             let column_height = 9 + rise + surface_noise
             let shore_start = depth * 75 / 100
             if z > shore_start && z < depth * 82 / 100 {
-                let shore_span = depth * 7 / 100
+                let shore_span = depth * 6 / 100
                 let drop = (z - shore_start) * 3 / shore_span
                 column_height = if column_height > drop { column_height - drop } else { 1 }
             }
