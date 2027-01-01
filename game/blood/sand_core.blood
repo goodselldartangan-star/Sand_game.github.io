@@ -343,17 +343,19 @@ pub fn water_step(mut cells: [u8], width: u32, height: u32, depth: u32, shore_z:
 
     // Repeated bounded relaxation lets water travel inland and rise inside
     // connected cavities without running a costly unbounded particle solver.
-    for pass in 0..3 {
-        // Reverse alternating axes so water fronts do not always advance from the same grid corner.
+    let pass: u32 = 0
+    while pass < 3 {
+        // Reverse all traversal axes on alternating passes to avoid a fixed grid-corner bias.
+        let reverse = (phase + pass) % 2 != 0
         let yi: u32 = 0
         while yi < water_level {
-            let y = if (phase + pass) % 2 == 0 { yi } else { water_level - 1 - yi }
+            let y = if reverse { water_level - 1 - yi } else { yi }
             let zi: u32 = 0
             while zi < shore_z {
-                let z = if (phase + pass) % 2 == 0 { zi } else { shore_z - 1 - zi }
+                let z = if reverse { shore_z - 1 - zi } else { zi }
                 let xi: u32 = 0
                 while xi < width {
-                    let x = if (phase + pass) % 2 == 0 { xi } else { width - 1 - xi }
+                    let x = if reverse { width - 1 - xi } else { xi }
                     let at = volume_index(width, depth, x, y, z)
                     if cells[at] == 0 {
                         let sea_edge = z + 1 >= shore_z
@@ -374,6 +376,7 @@ pub fn water_step(mut cells: [u8], width: u32, height: u32, depth: u32, shore_z:
             }
             yi += 1
         }
+        pass += 1
     }
     moved
 }
