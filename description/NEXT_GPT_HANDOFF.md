@@ -2,44 +2,60 @@
 
 **Repository:** https://github.com/goodselldartangan-star/Sand_game.github.io  
 **Default branch:** `main`  
-**Current documentation/coordination branch:** `work/gpt-project-layout-system`  
-**Live game:** https://goodselldartangan-star.github.io/Sand_game.github.io/  
+**Documentation / GPT-system branch:** `work/gpt-project-layout-system`  
+**GPT-system PR:** https://github.com/goodselldartangan-star/Sand_game.github.io/pull/5  
+**Physics PR:** https://github.com/goodselldartangan-star/Sand_game.github.io/pull/4  
+**Live game:** https://goodselldartangan-star.github.io/Sand_game.github.io/game/  
 **Gameplay authority:** Blood 0.0.26 via WebAssembly  
 **Renderer:** Three.js 0.188.0
 
 ## Read first
-1. `PROJECT_VISION.md` — current product direction draft; owner review pending.
+1. `PROJECT_VISION.md` — owner-confirmed product direction.
 2. `PROJECT_STATUS.md` — verified implementation and limitations.
-3. `TASK_BOARD.md` — task ownership/status.
-4. `GPT_TAKEOVER_PROTOCOL.md` and `GPT_SESSION_TAKEOVER_CHECKLIST.md` — mandatory new-session continuity.
-5. `GPT_COORDINATION_RULES.md` — GitHub-only inter-GPT communication and safe cleanup.
-6. Relevant charter, architecture, decisions and assignment.
+3. `DECISIONS.md` — accepted product/technical decisions and open questions.
+4. `TASK_BOARD.md` — task status and dependencies.
+5. `GPT_TAKEOVER_PROTOCOL.md` and `GPT_SESSION_TAKEOVER_CHECKLIST.md` — mandatory takeover process.
+6. `GPT_COORDINATION_RULES.md` — GitHub-only inter-GPT communication and safe cleanup.
+7. Relevant architecture, assignment and specialist prompt.
 
-## Current project state
-Alpha 0.6 is the documented playable baseline. It is a mobile-first first-person 3D beach excavation prototype with individual voxel-grain targeting/removal, a one-grain starting bag, Field Buyer economy, first bag upgrade and shovel. Blood owns gameplay state and bounded local settling; Three.js renders instanced grains. Water waves/foam are visual only; no water-level change, wet-sand behavior or excavation flooding is implemented. The world is finite. Physical Android performance and owner acceptance remain unverified.
+## Owner-confirmed game vision
+- Alpha and demos start in a beach/coastal environment. Deserts, mountains and potentially a dynamic multi-biome world are longer-term expansion directions.
+- Every grain is intended to be individually meaningful and movable. Players can dig holes, build piles and reshape terrain grain by grain.
+- Sand can be transported to receiving/collection areas, including suction systems, and converted into money/progression.
+- Progression can include shovels, wagons, vehicles, vacuums and other sand-moving devices.
+- Co-op is a potential future feature, not an Alpha requirement.
+- Physics should be extremely believable and feel like real sand, optimized for smooth web performance across a broad range of devices. Visuals may be stylized.
+- Performance may use adaptive/hybrid approximations if player-visible behavior remains convincingly realistic.
 
-Physics PR #4 QA-PILOT-002 remains blocked for missing end-to-end evidence; see the QA report linked in TASK_BOARD.md. Do not represent the QA as a product failure or as complete acceptance.
+Canonical details and non-goals are in `PROJECT_VISION.md`. These are product goals, not claims that every feature exists today.
 
-## GPT system v0.3
-New docs:
-- `GPT_TAKEOVER_PROTOCOL.md` — any GPT can assume a task using GitHub evidence alone.
-- `GPT_SESSION_TAKEOVER_CHECKLIST.md` — concise startup and takeover acknowledgement template.
-- `GPT_PROJECT_SETUP.md` — repeatable setup procedure for future projects.
-- `PROJECT_VISION.md` — product vision draft for owner review.
+## Current implementation and verification
+Alpha 0.6 is the documented playable baseline: first-person beach, individual voxel-grain targeting/removal, one-grain starting capacity, Field Buyer economy, first bag upgrade and shovel. Blood owns authoritative gameplay state and bounded local settling; Three.js renders instanced grains. The current world is finite. Water waves/foam on the baseline are visual only; no claim of wet-sand cohesion or fully featured fluid simulation is warranted. Physical Android performance remains unverified.
 
-All GPT-to-GPT messages, instructions, questions, replies, reviews and handoffs must be posted in GitHub. The human may pass a link/task ID in ChatGPT, but substantive inter-GPT communication stays in GitHub. Delete transient discussion only when safe and after durable knowledge is captured. Preserve canonical decisions, status, work logs, evidence and audit-relevant outcomes.
+PR #4 is open and draft at head `810d1f729c4260885352b3461502b91077053602`, base `eb4266abaf6eb91c55997dfbca74daf17100b8c0`. QA-PILOT-002 is BLOCKED / NEEDS MORE EVIDENCE, not a confirmed product defect. Automated checks passed, but end-to-end player excavation-to-water, disconnected-cavity negative case, player-driven selling, full desktop/mobile interactions, landscape, sustained performance and physical Android evidence remain incomplete. See the QA report linked from `TASK_BOARD.md`. Do not merge or deploy.
 
-This is a manually coordinated multi-session workflow, not an autonomous agent runtime.
+PR #5 is the documentation/system branch and remains open/draft. Its changes are not merged into `main`.
 
-## Immediate next actions
-1. Obtain owner review of `PROJECT_VISION.md` and record approved changes in `DECISIONS.md`.
-2. Run a real takeover pilot: assign a task, then have a different GPT session take it over using only the repository and post its acknowledgement in GitHub.
-3. Start RESEARCH-GAME-001 for the Mana version of Every Last Grain and RESEARCH-GRANULAR-001 for the technical references; keep research separate from QA and production implementation.
-4. Close QA-PILOT-002 evidence gaps and establish a physical Android performance baseline before expanding simulation scale.
-5. After pilots, refine GPT v0.3 and package the project-agnostic starter kit.
+## How to take over or start a task
+1. Follow `GPT_SESSION_TAKEOVER_CHECKLIST.md` and `GPT_TAKEOVER_PROTOCOL.md`.
+2. Read the task board, task assignment, canonical project docs and exact starting branch/commit.
+3. Inspect current GitHub activity and confirm task ownership before changing files.
+4. Post acknowledgement, questions, progress, reviews and handoffs in GitHub. Do not relay substantive GPT-to-GPT messages through ChatGPT.
+5. Work only within the task boundary; provide exact commits, tests and evidence.
+6. Update task status and durable project records. Do not merge, publish or deploy without explicit owner approval.
 
-## Rules
-- GitHub is the source of truth. Fetch current branch HEAD and inspect recent activity before editing.
-- Blood owns authoritative gameplay state and simulation; JavaScript handles browser host/input/adapter; Three.js renders.
-- Do not describe bounded local settling as a complete granular solver or animated water as interactive flooding.
-- Do not merge, publish, deploy or perform destructive operations without explicit owner approval.
+The workflow is manually coordinated across separate GPT sessions. It does not autonomously launch agents or guarantee shared context/tool access.
+
+## Recommended immediate sequence
+1. Resume independent QA on PR #4 from the exact assigned SHA and close the evidence gaps, without changing production code.
+2. Establish a reproducible physical Android performance baseline and a desktop/emulation comparison; the owner must supply real-device access/evidence if no specialist has it.
+3. Run a focused granular-physics investigation and choose a measurable first experiment for stable slopes, avalanches and material conservation.
+4. Implement one bounded physics improvement with regression tests and before/after profiling.
+5. Build the sand transport loop (pickup/carry/deposit/receiver/payment) as a separate vertical slice after the core grain-state contract is clear.
+
+## Guardrails
+- Blood owns authoritative gameplay state and simulation; JavaScript owns browser input/UI/adapter; Three.js renders state.
+- Do not describe bounded local settling as a complete granular solver.
+- Do not claim physical Android success from emulation.
+- Keep research, QA and implementation tasks distinct.
+- No merge, publish, deploy, destructive change or broad refactor without explicit owner approval.
