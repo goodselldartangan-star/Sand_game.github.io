@@ -1,3 +1,5 @@
+> Historical research note from the Alpha 0.4 prototype. Its dimensions and implementation description are not the current game state. For current architecture, see [ARCHITECTURE.md](../ARCHITECTURE.md), [PROJECT_STATUS.md](../PROJECT_STATUS.md), and the canonical [repository audit](../../coordination/REPOSITORY_AUDIT_2027-01-02.md).
+
 # Study: Individual Sand Grains / 3D Representation
 
 ## Alpha 0.4 prototype
