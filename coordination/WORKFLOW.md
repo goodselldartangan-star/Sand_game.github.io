@@ -40,9 +40,13 @@ The canonical GitHub task must contain all information needed to execute the wor
 - QA should independently reproduce important claims rather than rely solely on implementation notes.
 - Do not approve your own work as the only reviewer for high-risk physics changes.
 
-## Research protocol
+## Research and reuse protocol
 
-For each substantial technical decision: frame the question; search public work; inspect source and license; compare to our architecture; run a minimal experiment; benchmark against a recorded baseline; document adopt/adapt/reject with evidence.
+For each substantial technical decision, first frame the actual problem and constraints, then investigate relevant scientific studies/papers, existing games, open-source projects, physics engines, libraries, established algorithms, and real-world implementations. Use these as learning material and potential solutions before proposing a custom system.
+
+Compare candidates against our game's requirements, existing architecture, scale, performance budget, target platforms, maintenance burden, and license. Prefer a suitable proven approach or a small adaptation over reinventing it. Do not invite/add an engine, framework, library, service, or dependency unless a specific need justifies its cost and complexity.
+
+Inspect exact source versions and licenses before reuse. Then run the smallest useful experiment, benchmark against a recorded baseline where relevant, and document an evidence-based adopt/adapt/prototype/reject decision in the research register. If we choose to build something ourselves, record why the available prior art is unsuitable. This protocol does not authorize dependency additions, architecture changes, code copying, or scope expansion without the required approvals.
 
 ## Communication boundary
 
