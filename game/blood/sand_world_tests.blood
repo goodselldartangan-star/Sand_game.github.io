@@ -151,7 +151,7 @@ test "sea-connected cavity fills while a disconnected cavity stays dry" {
     // One narrow empty corridor reaches the sea at shore_z; a separate void
     // remains completely enclosed by sand.
     for z in 2..6 {
-        cells[volume_index(width, depth, 3, 2, z)] = 0
+        cells[volume_index(width, depth, 3, 2, z.to_u32())] = 0
     }
     cells[volume_index(width, depth, 5, 2, 2)] = 0
     let sand_before = count_world_grains(cells)
@@ -163,7 +163,7 @@ test "sea-connected cavity fills while a disconnected cavity stays dry" {
     }
     assert rounds < 12
     for z in 2..6 {
-        assert cells[volume_index(width, depth, 3, 2, z)] == 2
+        assert cells[volume_index(width, depth, 3, 2, z.to_u32())] == 2
     }
     assert cells[volume_index(width, depth, 5, 2, 2)] == 0
     assert count_world_grains(cells) == sand_before
@@ -197,12 +197,12 @@ test "identical water inputs produce identical complete voxel volumes" {
     let first = Vec.filled<u8>(8 * 8 * 8, 1)
     let second = Vec.filled<u8>(8 * 8 * 8, 1)
     for z in 2..6 {
-        first[volume_index(8, 8, 3, 2, z)] = 0
-        second[volume_index(8, 8, 3, 2, z)] = 0
+        first[volume_index(8, 8, 3, 2, z.to_u32())] = 0
+        second[volume_index(8, 8, 3, 2, z.to_u32())] = 0
     }
     for phase in 0..8 {
-        water_step(mut first, 8, 8, 8, 6, phase)
-        water_step(mut second, 8, 8, 8, 6, phase)
+        water_step(mut first, 8, 8, 8, 6, phase.to_u32())
+        water_step(mut second, 8, 8, 8, 6, phase.to_u32())
     }
     for i in 0..first.len() {
         assert first[i] == second[i]
