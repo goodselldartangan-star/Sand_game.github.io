@@ -31,7 +31,7 @@ This is a point-in-time coordination inventory. GitHub remains the source of tru
 
 - [#9 GRAIN-PERF-001](../issues/9) — design-only change-set/ABI proposal; implementation remains blocked pending measured baseline, owner playtest/decision, and approved contract.
 - [#10 PERF-BASELINE-001](../issues/10) — Alpha 0.6 100-dig baseline; current PR #14 run is in progress.
-- [#16 PHYSICS-WATER-001](../issues/16) — separate, owner-approved next physics milestone for sand displacing water; not started until after Alpha 0.8 playtest.
+- [#16 PHYSICS-WATER-001](../issues/16) — separate, owner-approved next physics milestone for sand displacing water; initial prior-art comparison is recorded in the research register, but implementation is blocked until after Alpha 0.8 playtest.
 
 ## Closed issues
 
