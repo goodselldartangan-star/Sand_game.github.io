@@ -13,6 +13,7 @@ let browser;
 
 
 async function waitForGameBoot(page, label, runtimeErrors) {
+  let waitFailure = null;
   try {
     await page.waitForFunction(() => {
       const testApi = window.__SAND_REMOVE_TEST__;
@@ -21,46 +22,49 @@ async function waitForGameBoot(page, label, runtimeErrors) {
         || document.querySelector('#loading-detail')?.classList.contains('error');
     }, null, { timeout: 90_000 });
   } catch (error) {
-    const diagnostics = await page.evaluate(() => {
-      const detail = document.querySelector('#loading-detail');
-      const testApi = window.__SAND_REMOVE_TEST__;
-      return {
-        title: document.title,
-        readyState: document.readyState,
-        userAgent: navigator.userAgent,
-        testApiPresent: !!testApi,
-        snapshot: testApi ? testApi.getSnapshot() : null,
-        loadingDetail: detail?.textContent || '',
-        loadingClasses: detail?.className || '',
-        loadingVisible: !!detail && getComputedStyle(detail).display !== 'none',
-        canvas: (() => {
-          const canvas = document.querySelector('#game');
-          return canvas ? {
-            width: canvas.width,
-            height: canvas.height,
-            clientWidth: canvas.clientWidth,
-            clientHeight: canvas.clientHeight,
-          } : null;
-        })(),
-        webglAvailable: (() => {
-          const canvas = document.createElement('canvas');
-          return !!(canvas.getContext('webgl2') || canvas.getContext('webgl'));
-        })(),
-        bodyText: document.body.innerText.slice(0, 1600),
-      };
-    });
+    waitFailure = error.message;
+  }
+
+  const diagnostics = await page.evaluate(() => {
+    const detail = document.querySelector('#loading-detail');
+    const testApi = window.__SAND_REMOVE_TEST__;
+    return {
+      title: document.title,
+      readyState: document.readyState,
+      userAgent: navigator.userAgent,
+      testApiPresent: !!testApi,
+      snapshot: testApi ? testApi.getSnapshot() : null,
+      loadingDetail: detail?.textContent || '',
+      loadingClasses: detail?.className || '',
+      loadingVisible: !!detail && getComputedStyle(detail).display !== 'none',
+      canvas: (() => {
+        const canvas = document.querySelector('#game');
+        return canvas ? {
+          width: canvas.width,
+          height: canvas.height,
+          clientWidth: canvas.clientWidth,
+          clientHeight: canvas.clientHeight,
+        } : null;
+      })(),
+      webglAvailable: (() => {
+        const canvas = document.createElement('canvas');
+        return !!(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+      })(),
+      bodyText: document.body.innerText.slice(0, 1600),
+    };
+  });
+
+  if (waitFailure || !diagnostics.snapshot?.ready) {
     await mkdir('test-results', { recursive: true });
     await page.screenshot({
-      path: `test-results/${label}-boot-timeout.png`,
+      path: `test-results/${label}-boot-failure.png`,
       fullPage: true,
     }).catch(() => {});
     throw new Error(
-      `${label} game boot did not complete. Diagnostics: ${JSON.stringify(diagnostics)}. Browser errors: ${runtimeErrors.join(' | ')}`,
-      { cause: error },
+      `${label} game boot failed. Wait failure: ${waitFailure || 'none'}. Diagnostics: ${JSON.stringify(diagnostics)}. Browser errors: ${runtimeErrors.join(' | ')}`,
     );
   }
 }
-
 async function waitForServer() {
   for (let attempt = 0; attempt < 80; attempt++) {
     try {
