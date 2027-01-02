@@ -1,4 +1,4 @@
-# SAND REMOVE — Alpha 0.6
+# SAND REMOVE — live Alpha 0.6 / candidate Alpha 0.8
 
 A first-person 3D sand-removal incremental browser game. Blood 0.0.26 owns gameplay and the discrete-grain simulation through WebAssembly; Three.js renders the scene.
 
@@ -59,3 +59,10 @@ The current successful GitHub Actions run is [#52796286426](https://github.com/g
 - The voxel volume is finite, not an expanding/chunked beach. Underground tunnels/overhangs and freely placeable buildings are not complete gameplay features yet.
 - Local settling is bounded and approximate. Full realistic granular physics is still a research/profiling task.
 - No physical Android phone or owner computer acceptance test has been completed. Chromium emulation is not a substitute for real-device FPS, memory, heat, and touch testing.
+
+
+## Current unmerged candidate — Alpha 0.8
+
+Draft PR #4 adds deeper excavation terrain, a sloped transition toward the ocean, improved bounded sand settling, and sea-connected water infiltration. Four corrective QA items passed exact-head CI [#53236871688](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53236871688). The owner can play the local candidate from draft PR #15's [preview artifact](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53241486039/artifacts/18442861976). It is not live or merged.
+
+Sand displacing water is intentionally deferred to separate issue #16 after the owner playtest. Water is not solid footing or a dig target. The current candidate does not claim buoyancy, swimming, or drag.
