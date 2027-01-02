@@ -30,14 +30,14 @@ Use OPEN, IN PROGRESS, BLOCKED, or DONE. Record owner and evidence when changing
 
 - [x] QA-PILOT-001 — [issue #6](../issues/6): independent review completed at PR #4 head `810d1f729c4260885352b3461502b91077053602`; verdict **NEEDS CHANGES**. See [QA findings](../issues/6#issuecomment-8295881972) and corrective [issue #11](../issues/11). PR #4 remains draft/unmerged.
 - [x] RESEARCH-001 — [issue #8](../issues/8): Simulation Architect research register and validation plan delivered and verified on `main`.
-- [BLOCKED / INCOMPLETE] PERF-BASELINE-001 — [issue #10](../issues/10): no measured 100-dig baseline yet; main run #53235993474 timed out waiting for mobile game boot at `browser-smoke.mjs:117`. Technical Lead to diagnose harness/boot failure and complete test-only benchmark capture.
-- [MERGED / RE-QA PENDING] PR4-QA-FIX-001 — [issue #11](../issues/11): [PR #12](../pull/12) merged by owner authorization at `42c5870e2789c35acd9790cfd735d54caff92f6e`; updated PR #4 CI [run #53236871688](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53236871688) is green. Remaining player-journey/device acceptance is not covered by the smoke.
+- [BLOCKED / INCOMPLETE] PERF-BASELINE-001 — [issue #10](../issues/10): no measured 100-dig baseline yet. Main run #53235993474 timed out on the mobile boot wait after desktop passed. Draft [PR #14](../pull/14) adds test-only timeout diagnostics and screenshots; validate CI, diagnose, then benchmark.
+- [IN PROGRESS / FOLLOW-UP REQUIRED] PR4-QA-FIX-001 — [issue #11](../issues/11): [PR #12](../pull/12) merged by owner authorization at `42c5870e2789c35acd9790cfd735d54caff92f6e`; exact-head PR #4 CI [run #53236871688](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53236871688) is green. Four original findings have code/tests, but sand-settling still treats water as an immovable barrier despite the owner requirement that sand displace water. Player-journey/touch acceptance also remains.
 - [BLOCKED / DESIGN PREP] GRAIN-PERF-001 — [issue #9](../issues/9): preliminary exact-cell ChangeSet/ABI/overflow proposal documented; implementation waits for PR #4 final QA/owner merge decision, measured performance baseline, and owner-approved implementation contract.
 - [x] GPT-GOV-001 — [coordination files](../coordination/): GitHub-canonical handoff rule and minimal role+link startup prompt adopted in governance v1.1.0.
 
 ## P0 — testing workflow
 
-- [IN REVIEW] PREVIEW-ARTIFACT-001 — [PR #13](../pull/13): add downloadable local preview artifacts to successful PR CI runs; no production deployment. Draft pending CI verification and owner approval.
+- [CI PASS / OWNER REVIEW] PREVIEW-ARTIFACT-001 — [PR #13](../pull/13): CI run #53237402899 passed and artifact 18441046396 was downloaded/inspected (static site, JS, CSS, WASM, README). This artifact is PR #13's Alpha 0.6 snapshot, not PR #4. Draft pending owner approval; deploy skipped.
 
 ## P1 — core simulation/gameplay improvements
 
