@@ -1,12 +1,25 @@
 # GPT Collaboration Workflow
 
-Version: 1.0.0
+Version: 1.1.0
 
-## Startup
-Every GPT must load the current coordination rules, workflow, assigned role, startup message, project status, and task board. Do not rely on old prompt text or memory when repository files are available.
+## Source of truth and startup
+
+GitHub is the single source of truth for project work. Task context, role, scope, constraints, acceptance criteria, current state, evidence, and deliverables must live in the linked GitHub issue or PR and the repository documents it references.
+
+A temporary GPT startup message must be short and contain:
+- the assigned role;
+- one direct link to the canonical GitHub task issue or PR;
+- an instruction to follow that task and its linked repository guidance, and report back on GitHub.
+
+Do not paste a second copy of the task specification into ChatGPT. Do not make the GPT depend on conversation history or instructions that are not recorded in GitHub. If essential information is missing from the linked GitHub task, update the task first; do not compensate with a long prompt.
+
+**Copy-paste template:**
+
+> You are the [ROLE] for SAND REMOVE. Follow the assignment, linked project rules, and acceptance criteria here: [GITHUB TASK LINK]. Use GitHub as the source of truth and post your findings or deliverables on that task. Do not exceed its scope or approval boundaries.
 
 ## Task lifecycle
-1. Owner or lead defines a task with purpose, scope, constraints, acceptance criteria, and expected evidence.
+
+1. Owner or lead defines a task in GitHub with purpose, scope, constraints, acceptance criteria, expected evidence, dependencies, and approval boundaries.
 2. A GPT claims only work within its assigned role and current permissions. Record ownership in the issue/task board; do not assume another GPT is working on it.
 3. Inspect current code/docs and related open issues/PRs before editing.
 4. Research relevant prior art when the task involves a non-trivial algorithm, architecture, optimization, or test methodology.
@@ -17,16 +30,20 @@ Every GPT must load the current coordination rules, workflow, assigned role, sta
 9. Owner approves scope changes and merges/releases.
 
 ## Handoffs
-A handoff must include: current state, task/issue link, changed files, commits/PR, tests run and not run, known risks, unresolved questions, and next concrete action.
+
+The canonical GitHub task must contain all information needed to execute the work. A handoff report must record: exact base/head SHA, what was inspected/changed, files changed, tests actually run and not run, environment, results/artifacts, risks, unresolved questions, and next concrete action. Link the report from the task. The temporary GPT's chat prompt is only a pointer, not a second specification.
 
 ## Reviews
+
 - Simulation changes require conservation, determinism/reproducibility, edge-case, and regression checks appropriate to the change.
 - Renderer/performance changes require before/after measurements and visual correctness checks.
 - QA should independently reproduce important claims rather than rely solely on implementation notes.
 - Do not approve your own work as the only reviewer for high-risk physics changes.
 
 ## Research protocol
+
 For each substantial technical decision: frame the question; search public work; inspect source and license; compare to our architecture; run a minimal experiment; benchmark against a recorded baseline; document adopt/adapt/reject with evidence.
 
 ## Communication boundary
-Use GitHub issues, PRs, and repository documents. Do not attempt GPT-to-GPT communication through ChatGPT conversations.
+
+Use GitHub issues, PRs, and repository documents. Do not attempt GPT-to-GPT communication through ChatGPT conversations. The human owner launches temporary GPT sessions and relays no task context beyond the canonical GitHub link and short role pointer.
