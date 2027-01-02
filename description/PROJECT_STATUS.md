@@ -48,7 +48,7 @@ PR #4 ([Alpha 0.8: deeper excavation, sand slumping, and water infiltration](../
 - [ ] [Issue #8 — research sprint](../issues/8): physics, optimization, public projects, datasets, and validation experiments.
 - [ ] [Issue #10 — PERF-BASELINE-001](../issues/10): measure current `main` without changing behavior.
 - [QA PASS / OWNER REVIEW] [Issue #11 — PR #4 QA follow-up](../issues/11): corrective implementation and technical QA PASS recorded in [draft PR #12](../pull/12); issue remains open pending owner review/merge authorization.
-- [ ] [Issue #9 — GRAIN-PERF-001](../issues/9): local change-set pipeline; implementation remains blocked pending PR #4 corrections, QA re-review, and owner approval.
+- [ ] [Issue #9 — GRAIN-PERF-001](../issues/9): preliminary exact-cell ChangeSet/ABI/overflow proposal documented; implementation remains blocked pending owner approval/integration of PR #12, final QA confirmation on the resulting PR #4 head, benchmark evidence, and an approved implementation contract.
 - [ ] Owner desktop and physical Android acceptance remain outstanding.
 
 ## Not yet verified
@@ -70,5 +70,5 @@ PR #4 ([Alpha 0.8: deeper excavation, sand slumping, and water infiltration](../
 1. Owner reviews draft PR #12 and decides whether to authorize its merge into PR #4's branch; keep both PRs draft/unmerged until then.
 2. After any authorized integration, verify PR #4's exact head/base and CI; confirm QA against that resulting head.
 3. Capture the reproducible performance baseline on current main in parallel via issue #10.
-4. Only after the PR #4 gate and owner approval, begin GRAIN-PERF-001 with unchanged physics rules.
+4. Only after the PR #4 corrective path is owner-approved and integrated, final QA is confirmed on the resulting PR #4 head, and the implementation contract is approved, begin GRAIN-PERF-001 with unchanged physics rules.
 5. Use the research sprint to inform the later avalanche/realism milestone.
