@@ -63,6 +63,9 @@ jobs:
       - name: Verify actual 3D rendering and individual grain removal
         working-directory: game
         run: node tests/browser-smoke.mjs
+      - name: Run deterministic 100-dig performance baseline
+        working-directory: game
+        run: node tests/performance-baseline.mjs
       - name: Upload browser screenshots
         if: always()
         uses: actions/upload-artifact@v4

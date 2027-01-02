@@ -29,6 +29,8 @@ let vw = innerWidth;
 let vh = innerHeight;
 let volumeSave = null;
 let volumeDirty = true;
+let benchmarkInitialWorld = null;
+let benchmarkInitialGrainCount = null;
 
 function resize() {
   const viewport = window.visualViewport;
@@ -552,5 +554,98 @@ if (new URLSearchParams(location.search).has('test')) window.__SAND_REMOVE_TEST_
     scene3d?.setView(world);
     updateUI();
   },
+  // Test-only deterministic baseline harness. This API exists only on ?test=1.
+  resetBenchmarkWorld: () => {
+    if (!ready) throw new Error('Game is not ready.');
+    core.initialize(state);
+    state.capacity = 1000;
+    if (benchmarkInitialWorld === null) {
+      core.worldInit(WORLD_CONFIG.width, WORLD_CONFIG.height, WORLD_CONFIG.depth, WORLD_CONFIG.seed);
+      benchmarkInitialWorld = core.copyWorld();
+      benchmarkInitialGrainCount = core.worldCount();
+    } else {
+      // Restore authoritative voxel bytes only. The next measured dig rebuilds
+      // the renderer once, inside the measured operation, before the next RAF.
+      core.worldCells().set(benchmarkInitialWorld);
+    }
+    core.validate(state);
+    waterPhase = 0;
+    volumeSave = null;
+    volumeDirty = true;
+    world.walked = 0;
+    aimAtStarterGrain();
+    scene3d.setView(world);
+    return {
+      seed: WORLD_CONFIG.seed,
+      width: WORLD_CONFIG.width,
+      height: WORLD_CONFIG.height,
+      depth: WORLD_CONFIG.depth,
+      initialGrains: benchmarkInitialGrainCount,
+    };
+  },
+  benchmarkDig: () => {
+    if (!ready) throw new Error('Game is not ready.');
+    const timings = {};
+    let started = performance.now();
+    aimAtStarterGrain();
+    const target = scene3d.findDigTarget(core.worldCells());
+    timings.targetSelectionMs = performance.now() - started;
+    if (!target) throw new Error('Benchmark could not find a target grain.');
+    started = performance.now();
+    const amount = core.worldDig(state, target.x, target.y, target.z);
+    timings.bloodDigMs = performance.now() - started;
+    if (!amount) throw new Error('Benchmark target was not removable.');
+    started = performance.now();
+    const moved = core.worldSettle(target.x, target.z, 6, 2);
+    timings.settleMs = performance.now() - started;
+    started = performance.now();
+    const waterMoved = core.worldWaterStep(
+      Math.floor(WORLD_CONFIG.shorelineZ / WORLD_CONFIG.cellSize + WORLD_CONFIG.depth * 0.5),
+      waterPhase++,
+    );
+    timings.waterStepMs = performance.now() - started;
+    started = performance.now();
+    const count = core.worldCount();
+    timings.worldCountMs = performance.now() - started;
+    scene3d.playDig();
+    volumeDirty = true;
+    started = performance.now();
+    scene3d.rebuildGrains(core.worldCells(), count);
+    timings.fullGrainRebuildMs = performance.now() - started;
+    started = performance.now();
+    const copied = core.copyWorld();
+    timings.worldCopyMs = performance.now() - started;
+    started = performance.now();
+    volumeSave = bytesToBase64(copied);
+    volumeDirty = false;
+    timings.base64Ms = performance.now() - started;
+    const data = {
+      version: 5,
+      economy: { ...state },
+      world: { x: world.x, z: world.z, yaw: world.yaw, pitch: world.pitch, walked: world.walked },
+      volume: volumeSave,
+    };
+    started = performance.now();
+    const serialized = JSON.stringify(data);
+    timings.jsonSerializeMs = performance.now() - started;
+    started = performance.now();
+    try { localStorage.setItem('sand-remove-save', serialized); } catch { /* Match normal save's storage handling. */ }
+    timings.localStorageMs = performance.now() - started;
+    started = performance.now();
+    updateUI();
+    timings.uiUpdateMs = performance.now() - started;
+    timings.synchronousTotalMs = Object.values(timings).reduce((sum, value) => sum + value, 0);
+    return {
+      timings,
+      target,
+      amount,
+      moved,
+      waterMoved,
+      grainCount: count,
+      render: scene3d.getRenderStats(),
+      memoryUsedJSHeapSize: performance.memory?.usedJSHeapSize ?? null,
+    };
+  },
 };
+
 boot();
