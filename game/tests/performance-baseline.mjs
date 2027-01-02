@@ -99,7 +99,7 @@ try {
       const api = window.__SAND_REMOVE_TEST__;
       const waitFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
       const reset = api.resetBenchmarkWorld();
-      const resetFrameAt = await waitFrame();
+      const resetStartedAt = performance.now();
       if (warmup) {
         api.benchmarkDig();
         await waitFrame();
@@ -109,7 +109,7 @@ try {
       const sample = api.benchmarkDig();
       const visibleAt = await waitFrame();
       sample.editToVisibleMs = visibleAt - startedAt;
-      sample.frameDeltaMs = visibleAt - resetFrameAt;
+      sample.frameDeltaMs = visibleAt - resetStartedAt;
       return { warmup: false, reset, sample };
     }, { warmup });
     let timeoutHandle;
