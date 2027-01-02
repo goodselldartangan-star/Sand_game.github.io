@@ -19,6 +19,14 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      - name: Restore retained PR previews for production Pages snapshot
+        if: github.event_name != 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          ref: preview-storage
+          path: preview-store
+          sparse-checkout: previews
+          persist-credentials: false
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -115,6 +123,11 @@ jobs:
           cp index.html _site/index.html
           cp game/index.html game/styles.css _site/game/
           cp -R game/src game/wasm _site/game/
+          if [ -d preview-store/previews ]; then
+            mkdir -p _site/previews
+            cp -R preview-store/previews/. _site/previews/
+          fi
+          touch _site/.nojekyll
       - name: Upload GitHub Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
