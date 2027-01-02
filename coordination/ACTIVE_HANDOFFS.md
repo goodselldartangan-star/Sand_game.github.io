@@ -24,25 +24,25 @@ This repository must be sufficient to resume work in a completely fresh GPT sess
 4. Treat the latest owner decisions recorded on GitHub as authoritative. In particular, the water/player interaction decision for issue #11 is recorded in [the issue discussion](../issues/11#issuecomment-8296358620): sand is solid support; water is fluid, not ordinary footing or a dig target; sand displaces water; water fills reachable voids without overwriting sand; broader buoyancy/swimming/drag is deferred unless separately approved.
 5. Continue only the next action listed below and update GitHub before handing off again.
 
-**Current coordinating checkpoint (2027-01-01):** the immediate next action is to assign a PR #4 Corrective Engineer to [issue #11](../issues/11). Issue #11 is open and unassigned. Keep PR #4 draft/unmerged. The corrective scope is limited to the issue's four findings; do not begin GRAIN-PERF-001 or broaden the physics model. After implementation, request independent QA re-review and wait for owner approval. The human owner launches GPT sessions; any GPT may prepare a concise role+canonical-link startup prompt, but must not assume it can launch another session.
+**Current coordinating checkpoint (2027-01-01):** issue #11 corrective implementation is now in draft [PR #12](../pull/12), targeting PR #4's branch. PR #12 head is `7972c1002169a21563c51f727d0839492abf3123`; base is `work/deep-sand-water-physics` at `810d1f729c4260885352b3461502b91077053602`. Actions run [#53234082706](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53234082706) completed successfully: JS, Blood 0.0.26, compiled-WASM integration, and desktop/portrait Chromium WebGL smoke passed; deployment was skipped. A technical QA PASS is recorded on PR #12, limited to issue #11's four corrections. **PR #12 remains draft; PR #4 remains draft/unmerged; owner approval is still required before any merge.** Immediate next action: owner reviews PR #12 and decides whether to authorize its merge into the PR #4 branch. After any authorized merge, re-fetch PR #4's exact head/base and CI, then obtain/confirm QA on the resulting PR #4 head before the owner decides PR #4 merge/hold. In parallel, issue #10 PERF-BASELINE-001 is ready for a Renderer / Performance Specialist handoff on current `main` only. Do not begin GRAIN-PERF-001 implementation until the PR #4 gate and owner approval are complete. The human owner launches GPT sessions; prepare role+canonical-link prompts only, and do not assume another session can be launched.
 
 ## Active workstreams and order
 
-### 1. PR #4 QA — completed review, changes required
-- **QA record:** [issue #6](../issues/6#issuecomment-8295881972)
-- **PR:** [#4 Alpha 0.8 deeper excavation / slumping / water](../pull/4)
-- **Reviewed head:** `810d1f729c4260885352b3461502b91077053602`
-- **Verdict:** **NEEDS CHANGES**. QA review is complete; acceptance is not granted.
-- **Findings:** water state 2 can be highlighted as a dig target even though Blood rejects it; connected/disconnected cavity coverage is missing; water footing semantics need a decision and test; determinism/boundary/stability coverage needs strengthening.
-- **Follow-up task:** [issue #11 — PR #4 QA follow-up](../issues/11).
-- **Gate:** keep PR #4 draft/unmerged. Owner approval is required after fixes and QA re-review.
+### 1. PR #4 corrective QA — implementation and technical re-review recorded; owner gate pending
+- **Original QA record:** [issue #6](../issues/6#issuecomment-8295881972), NEEDS CHANGES at `810d1f729c4260885352b3461502b91077053602`.
+- **Corrective task:** [issue #11](../issues/11); implementation: [draft PR #12](../pull/12).
+- **PR #12 base/head:** `810d1f729c4260885352b3461502b91077053602` → `7972c1002169a21563c51f727d0839492abf3123`.
+- **CI:** [run #53234082706](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53234082706) completed successfully; JS 12/12, Blood 23/23, compiled-WASM 14/14, Chromium desktop/portrait smoke passed; Pages deploy skipped.
+- **Technical QA:** PASS recorded in PR #12 review for all four issue #11 corrections. It is not owner approval and does not authorize merging.
+- **Current gate:** PR #12 is open/draft and targets PR #4's branch; PR #4 is open/draft/unmerged. Owner must review/authorize PR #12 before merge. Re-verify PR #4 head and CI after any authorized integration, then owner decides PR #4 merge/hold.
+
 
 ### 2. Renderer / Performance — baseline on current main
 - **Issue:** [#10 PERF-BASELINE-001](../issues/10)
 - **Role:** Renderer / Performance Specialist
 - **Base:** current `main` Alpha 0.6, not PR #4.
 - **Initial source map:** dig performs Blood dig/settle/water calls, then full `rebuildGrains(worldCells, worldCount)`, then save; water movement can trigger another full rebuild; save copies and Base64-encodes the complete volume and writes localStorage.
-- **Next action:** add reproducible test-only measurement for these stages and run at least 100 fixed-seed digs. Do not change game behavior.
+- **Next action:** prepare/launch (by owner) a Renderer / Performance Specialist handoff on issue #10; add reproducible test-only measurement for these stages and run at least 100 fixed-seed digs. Do not change game behavior.
 - **Deliverable:** timings and device/browser environment, not guesses.
 
 ### 3. Simulation Architect — research and test design
@@ -61,15 +61,15 @@ This repository must be sufficient to resume work in a completely fresh GPT sess
 ### 5. PR #4 corrective work
 - **Issue:** [#11 QA follow-up](../issues/11)
 - **Roles:** Renderer Specialist for target eligibility; Simulation Architect for cavity/determinism tests; owner/Technical Lead for water-footing rule; QA Engineer for independent re-review.
-- **Status:** open; no implementation owner assigned yet.
-- **Boundary:** narrow corrective work only. Do not start GRAIN-PERF-001 or merge/deploy PR #4.
+- **Status:** implementation is in draft PR #12 and technical QA PASS is recorded; owner review/merge authorization remains pending.
+- **Boundary:** no broader physics work; do not merge PR #12 or PR #4 or deploy without owner approval.
 
 ## Implementation sequence
 
-1. Complete issue #11 corrections on PR #4 and obtain independent QA re-review.
-2. Renderer specialist captures baseline on current main (and separately records PR #4 if requested).
-3. Owner decides PR #4 merge/hold after QA re-review.
-4. Technical Lead records the approved base SHA and interface proposal for GRAIN-PERF-001.
+1. Owner reviews draft PR #12 and explicitly authorizes or declines its merge into PR #4's branch.
+2. After any authorized integration, verify PR #4's exact new head/base and CI; confirm QA against that resulting head. Owner decides PR #4 merge/hold.
+3. Renderer specialist captures baseline on current main (separate from PR #4) in parallel.
+4. Technical Lead records the owner-approved base SHA and interface proposal for GRAIN-PERF-001.
 5. Simulation specialist implements exact changed-cell reporting and deterministic tests; Renderer specialist implements selective chunk updates after interface agreement.
 6. QA independently validates conservation, determinism, changed-set completeness, chunk seams, visual equivalence, and benchmark evidence.
 7. Owner reviews and approves merge/deploy.
