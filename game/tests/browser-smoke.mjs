@@ -13,57 +13,163 @@ let browser;
 
 
 async function waitForGameBoot(page, label, runtimeErrors) {
+  const startedAt = Date.now();
+  const deadline = startedAt + 90_000;
+  const milestones = {
+    navigationObservedAtMs: 0,
+    testApiFirstSeenAtMs: null,
+    firstSnapshotAtMs: null,
+    readyAtMs: null,
+    loadingOverlayHiddenAtMs: null,
+  };
+  let lastState = '';
+  let lastLogAt = 0;
+  let latest = null;
   let waitFailure = null;
-  try {
-    await page.waitForFunction(() => {
-      const testApi = window.__SAND_REMOVE_TEST__;
-      if (!testApi) return false;
-      return testApi.getSnapshot().ready
-        || document.querySelector('#loading-detail')?.classList.contains('error');
-    }, null, { timeout: 90_000 });
-  } catch (error) {
-    waitFailure = error.message;
+
+  // Poll from Node rather than relying on requestAnimationFrame polling. A
+  // throttled/stalled render loop must not prevent the diagnostic wait itself.
+  while (Date.now() < deadline) {
+    const pollStartedAt = Date.now();
+    try {
+      latest = await page.evaluate(() => {
+        const api = window.__SAND_REMOVE_TEST__;
+        const loading = document.querySelector('#loading');
+        const detail = document.querySelector('#loading-detail');
+        const snapshot = api ? api.getSnapshot() : null;
+        return {
+          title: document.title,
+          readyState: document.readyState,
+          testApiPresent: !!api,
+          snapshotReady: snapshot?.ready ?? false,
+          grainCount: snapshot?.grainCount ?? null,
+          loadingClasses: loading?.className || '',
+          loadingHidden: !!loading?.classList.contains('hidden'),
+          loadingDetail: detail?.textContent || '',
+          loadingDetailClasses: detail?.className || '',
+          loadingError: !!detail?.classList.contains('error'),
+          canvas: (() => {
+            const canvas = document.querySelector('#game');
+            return canvas ? {
+              width: canvas.width,
+              height: canvas.height,
+              clientWidth: canvas.clientWidth,
+              clientHeight: canvas.clientHeight,
+            } : null;
+          })(),
+        };
+      });
+    } catch (error) {
+      waitFailure = error.message;
+      console.log(JSON.stringify({
+        event: 'boot-poll-error',
+        label,
+        elapsedMs: Date.now() - startedAt,
+        pollDurationMs: Date.now() - pollStartedAt,
+        error: waitFailure,
+      }));
+      break;
+    }
+
+    const elapsedMs = Date.now() - startedAt;
+    if (latest.testApiPresent && milestones.testApiFirstSeenAtMs === null) {
+      milestones.testApiFirstSeenAtMs = elapsedMs;
+    }
+    if (latest.testApiPresent && milestones.firstSnapshotAtMs === null) {
+      milestones.firstSnapshotAtMs = elapsedMs;
+    }
+    if (latest.snapshotReady && milestones.readyAtMs === null) {
+      milestones.readyAtMs = elapsedMs;
+    }
+    if (latest.loadingHidden && milestones.loadingOverlayHiddenAtMs === null) {
+      milestones.loadingOverlayHiddenAtMs = elapsedMs;
+    }
+
+    const state = [
+      latest.readyState,
+      latest.testApiPresent,
+      latest.snapshotReady,
+      latest.loadingHidden,
+      latest.loadingError,
+    ].join(':');
+    if (state !== lastState) {
+      console.log(JSON.stringify({
+        event: 'boot-state',
+        label,
+        elapsedMs,
+        pollDurationMs: Date.now() - pollStartedAt,
+        ...latest,
+      }));
+      lastState = state;
+    } else if (elapsedMs - lastLogAt >= 5_000) {
+      console.log(JSON.stringify({
+        event: 'boot-progress',
+        label,
+        elapsedMs,
+        pollDurationMs: Date.now() - pollStartedAt,
+        ...latest,
+      }));
+      lastLogAt = elapsedMs;
+    }
+
+    if (latest.loadingError) {
+      waitFailure = 'The page displayed a loading error.';
+      break;
+    }
+    if (latest.snapshotReady && latest.loadingHidden) break;
+    await delay(1_000);
   }
 
-  const diagnostics = await page.evaluate(() => {
-    const detail = document.querySelector('#loading-detail');
-    const testApi = window.__SAND_REMOVE_TEST__;
-    return {
-      title: document.title,
-      readyState: document.readyState,
-      userAgent: navigator.userAgent,
-      testApiPresent: !!testApi,
-      snapshot: testApi ? testApi.getSnapshot() : null,
-      loadingDetail: detail?.textContent || '',
-      loadingClasses: detail?.className || '',
-      loadingVisible: !!detail && getComputedStyle(detail).display !== 'none',
-      canvas: (() => {
-        const canvas = document.querySelector('#game');
-        return canvas ? {
-          width: canvas.width,
-          height: canvas.height,
-          clientWidth: canvas.clientWidth,
-          clientHeight: canvas.clientHeight,
-        } : null;
-      })(),
-      webglAvailable: (() => {
-        const canvas = document.createElement('canvas');
-        return !!(canvas.getContext('webgl2') || canvas.getContext('webgl'));
-      })(),
-      bodyText: document.body.innerText.slice(0, 1600),
-    };
-  });
+  if (!latest?.snapshotReady || !latest?.loadingHidden || waitFailure) {
+    const diagnostics = await page.evaluate(() => {
+      const detail = document.querySelector('#loading-detail');
+      const loading = document.querySelector('#loading');
+      const testApi = window.__SAND_REMOVE_TEST__;
+      return {
+        title: document.title,
+        readyState: document.readyState,
+        userAgent: navigator.userAgent,
+        testApiPresent: !!testApi,
+        snapshot: testApi ? testApi.getSnapshot() : null,
+        loadingClasses: loading?.className || '',
+        loadingDetail: detail?.textContent || '',
+        loadingDetailClasses: detail?.className || '',
+        canvas: (() => {
+          const canvas = document.querySelector('#game');
+          return canvas ? {
+            width: canvas.width,
+            height: canvas.height,
+            clientWidth: canvas.clientWidth,
+            clientHeight: canvas.clientHeight,
+          } : null;
+        })(),
+        webglAvailable: (() => {
+          const canvas = document.createElement('canvas');
+          return !!(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+        })(),
+        bodyText: document.body.innerText.slice(0, 1600),
+      };
+    }).catch(error => ({ diagnosticEvaluationError: error.message }));
 
-  if (waitFailure || !diagnostics.snapshot?.ready) {
     await mkdir('test-results', { recursive: true });
     await page.screenshot({
       path: `test-results/${label}-boot-failure.png`,
       fullPage: true,
     }).catch(() => {});
     throw new Error(
-      `${label} game boot failed. Wait failure: ${waitFailure || 'none'}. Diagnostics: ${JSON.stringify(diagnostics)}. Browser errors: ${runtimeErrors.join(' | ')}`,
+      `${label} game boot failed. Reason: ${waitFailure || 'boot deadline expired or loading overlay remained visible'}. `
+      + `Milestones: ${JSON.stringify(milestones)}. Final poll: ${JSON.stringify(latest)}. `
+      + `Diagnostics: ${JSON.stringify(diagnostics)}. Browser errors: ${runtimeErrors.join(' | ')}`,
     );
   }
+
+  console.log(JSON.stringify({
+    event: 'boot-complete',
+    label,
+    elapsedMs: Date.now() - startedAt,
+    milestones,
+    grainCount: latest.grainCount,
+  }));
 }
 async function waitForServer() {
   for (let attempt = 0; attempt < 80; attempt++) {
