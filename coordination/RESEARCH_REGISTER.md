@@ -165,3 +165,26 @@ The owner-approved next milestone is tracked in [issue #16](../issues/16). This 
 - Test conservation of sand and water, sealed-cavity behavior, ocean-connected refill, edges/corners, repeated-step determinism, termination bounds, and runtime cost.
 - A density rule alone is not enough to define what happens when there is no valid destination or when the displaced water is trapped. Those cases must be explicit before implementation.
 - Do not choose a solver, change the PR #4 candidate, or implement this milestone until the owner has played Alpha 0.8 and explicitly sequences issue #16.
+
+
+## Focused study: granular avalanche and heap stability (2027-01-02)
+
+The next candidate work is GRAIN-003 (issue #20). This pass is research/test-design only; no production algorithm or dependency has been selected.
+
+| Reference | Relevant finding | Fit / limitation | Initial disposition |
+|---|---|---|---|
+| [Probabilistic Cellular Automata for Granular Media in Video Games](https://arxiv.org/abs/2008.06341) (Devlin & Schuster, 2020) | Studies side-profile sand flow using a modified Margolus-neighborhood CA and probabilistic transitions tuned to friction; explicitly evaluates qualitative behavior and computational cost for games. | Directly targets game-style granular behavior, but its 2D lattice and probabilistic transitions do not directly map to the current 3D deterministic Blood voxel solver. | Strong study candidate; prototype only after deterministic baseline fixtures and repeatability constraints are defined. |
+| [Interactive Terrain Simulation and Force Distribution Models in Sand Piles](https://robotica.uv.es/~ignacio/papers/ACRI06/pla-castells_marta.pdf) (Pla-Castells et al., 2006) | Presents real-time CA models for dry, low-cohesion granular terrain manipulation and discusses pressure/force distribution. | Relevant to excavation/mining and interactive terrain; model assumptions and performance must be checked against our 3D discrete-grain representation. | Study surface slope/force concepts; do not transplant equations without validating assumptions. |
+| [A Domino Model for Granular Surface Flow](https://doi.org/10.1007/978-3-540-47641-2_13) (Hoffmann & Linz, 2007) | Models granular surface flow as successive small avalanches along piles and inclines. | Useful conceptual framing for progressive slumping rather than instantaneous whole-pile relaxation; full text/access and implementation details not yet reviewed. | Further reading; no adoption decision yet. |
+| [Degenerate parabolic models for sand slides](https://doi.org/10.1016/j.apm.2020.08.018) (Nuca, Lo Giudice & Preziosi, 2021) | Compares continuum surface-evolution models triggered when local slope exceeds a critical repose angle; notes low computational cost and complex boundaries. | Surface-height continuum model rather than individual voxel grains; may inform slope thresholds, not a direct replacement for our particle-cell state. | Study for slope/avalanche acceptance criteria; likely not directly reusable. |
+| [GPU Falling Sand CA](https://github.com/GelamiSalami/GPU-Falling-Sand-CA) | Describes block cellular automata using shifted 2×2 Margolus neighborhoods to avoid conflicting simultaneous cell moves and reduce directional bias. | Interesting for race-free GPU-parallel CA; current game is CPU-side Blood/WASM and has no demonstrated need for GPU simulation. | Conceptual reference only; do not add GPU simulation or dependencies. |
+| [Sandfall](https://github.com/MattyD1/Sandfall) | A compute-shader falling-sand project inspired by Noita and cellular automata. | A game implementation reference; exact license/source revision must be checked before any code reuse. | Inspect behavior only; no code reuse decision. |
+
+### Candidate test design
+- Build fixed-seed 3D fixtures: unsupported ledge, one-cell pillar, two-cell overhang, shallow heap, steep heap, trench wall, corner pile, sealed cavity, and world-boundary pile.
+- Measure sand conservation, maximum per-dig/per-tick moved-cell count, settling termination, repeated-run determinism, residual local slope, and time-to-stable-state.
+- Compare the current bounded local relaxation with one minimal alternative at a time. Candidate concepts include surface-local slope-threshold transfers or a deterministic neighborhood update; do not assume 2D Margolus/probabilistic models transfer directly to 3D.
+- Preserve water cells as hard barriers for this task; issue #16 owns sand-water displacement separately.
+- Do not add an external physics engine or GPU compute path unless measurements show the current Blood/WASM approach cannot meet the game requirement.
+
+Accessed/reviewed 2027-01-02. Exact source revisions/licenses still need verification before any code reuse. No implementation is authorized by this research note.
