@@ -1,6 +1,7 @@
 # Coordination Changelog
 
 ## Operational update — 2027-01-02
+- Added an initial sand-water prior-art comparison to the research register (Sandspiel, Sandy/sandy-2, The Powder Toy, Noita GDC, and sandengine); implementation remains blocked until the owner playtest.
 - Expanded the research-first rule into an explicit reuse-before-reinventing decision protocol covering studies, existing games/projects, physics engines, libraries, algorithms, licensing, fit, and dependency restraint.
 - Recorded the owner's decision to defer sand-water displacement to separate issue #16 after the Alpha 0.8 playtest.
 - Closed completed QA/research/investigation issues #6, #7, #8, and #11 with final evidence and handoffs.
