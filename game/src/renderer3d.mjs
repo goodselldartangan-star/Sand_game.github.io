@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { isDigTargetCell } from './dig-target.mjs';
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
@@ -474,7 +475,7 @@ export function create3DWorld(canvas, config) {
     let dampSampleLightness = null;
     let dampReferenceLightness = null;
     for (let index = 0; index < cells.length; index++) {
-      if (cells[index] === 0) continue;
+      if (!isDigTargetCell(cells[index])) continue;
       const x = index % width;
       const layer = Math.floor(index / width);
       const z = layer % depth;
