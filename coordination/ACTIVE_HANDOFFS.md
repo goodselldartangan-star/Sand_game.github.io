@@ -49,7 +49,7 @@ This repository must be sufficient to resume work in a completely fresh GPT sess
 - **Base:** `main` at `a3212f54eb991d2120cf4ef94ff18a28ab9e97eb` (Alpha 0.6; coordination-documentation-only commits since the last game-code baseline), not PR #4.
 - **Initial source map:** dig performs Blood dig/settle/water calls, then full `rebuildGrains(worldCells, worldCount)`, then save; water movement can trigger another full rebuild; save copies and Base64-encodes the complete volume and writes localStorage.
 - **Current blocker:** exact Alpha 0.6 main run [#53235993474](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53235993474) timed out on the mobile boot wait after desktop smoke passed; the old harness did not capture enough state to identify the cause.
-- **Diagnostic PR:** draft [PR #14](../pull/14), head `f2f67c1254ae23ed8fae9f8a60a9d00a4b102297`, adds test-only boot timeout diagnostics and screenshots. CI is pending at this checkpoint.
+- **Diagnostic PR:** draft [PR #14](../pull/14), head `50867fa53f9259379e58403d7feae44bfd553c44`, adds test-only boot timeout diagnostics and screenshots for both timeout and explicit loading-error states. CI run [#53238756588](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53238756588) is queued/pending at this checkpoint.
 - **Next action:** validate PR #14 CI; use diagnostics to isolate any remaining mobile boot failure; then add a reproducible test-only benchmark and run at least 100 fixed-seed digs. Do not change game behavior.
 - **Deliverable:** timings and device/browser environment, not guesses.
 
