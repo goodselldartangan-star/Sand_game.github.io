@@ -15,6 +15,17 @@ Every specialist session receives only a short role-and-link prompt. The canonic
 
 Use only one owner per file/interface at a time. State governance version and exact base/head SHA in each handoff.
 
+## Session restart / continuity checkpoint
+
+This repository must be sufficient to resume work in a completely fresh GPT session at any time. No active GPT, including the coordinating GPT, is a required source of context. Before resuming, a fresh GPT must:
+1. Read this file, `PROJECT_RULES.md`, `WORKFLOW.md`, the assigned role file, `description/PROJECT_STATUS.md`, and `description/TASK_BOARD.md`.
+2. Re-fetch the canonical task issue/PR and read its complete current discussion/comments; do not rely on copied chat history or stale summaries.
+3. Verify the current branch, PR state, exact head/base SHAs, CI, and ownership before taking action.
+4. Treat the latest owner decisions recorded on GitHub as authoritative. In particular, the water/player interaction decision for issue #11 is recorded in [the issue discussion](../issues/11#issuecomment-8296358620): sand is solid support; water is fluid, not ordinary footing or a dig target; sand displaces water; water fills reachable voids without overwriting sand; broader buoyancy/swimming/drag is deferred unless separately approved.
+5. Continue only the next action listed below and update GitHub before handing off again.
+
+**Current coordinating checkpoint (2027-01-01):** the immediate next action is to assign a PR #4 Corrective Engineer to [issue #11](../issues/11). Issue #11 is open and unassigned. Keep PR #4 draft/unmerged. The corrective scope is limited to the issue's four findings; do not begin GRAIN-PERF-001 or broaden the physics model. After implementation, request independent QA re-review and wait for owner approval. The human owner launches GPT sessions; any GPT may prepare a concise role+canonical-link startup prompt, but must not assume it can launch another session.
+
 ## Active workstreams and order
 
 ### 1. PR #4 QA — completed review, changes required
