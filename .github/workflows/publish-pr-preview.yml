@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       actions: read
-      contents: read
+      contents: write
       pull-requests: read
       pages: write
       id-token: write
@@ -42,6 +42,14 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
+
+      - name: Check out persistent preview storage
+        uses: actions/checkout@v4
+        with:
+          ref: preview-storage
+          path: preview-store
+          token: ${{ github.token }}
+          persist-credentials: false
 
       - name: Validate the successful same-repository PR run
         id: validate
@@ -128,7 +136,62 @@ jobs:
           console.log('Verified preview manifest:', manifest);
           NODE
 
-      - name: Assemble production root plus immutable preview path
+      - name: Add immutable preview and expire old previews
+        env:
+          PREVIEW_PR: ${{ steps.validate.outputs.pr_number }}
+          PREVIEW_SHA: ${{ steps.validate.outputs.head_sha }}
+          PREVIEW_RUN: ${{ steps.validate.outputs.run_id }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          PREVIEW_DIR="preview-store/previews/pr-${PREVIEW_PR}/${PREVIEW_SHA}"
+          mkdir -p "$PREVIEW_DIR"
+          cp -R _candidate/. "$PREVIEW_DIR/"
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const dir = `preview-store/previews/pr-${process.env.PREVIEW_PR}/${process.env.PREVIEW_SHA}`;
+          const now = Date.now();
+          const metadata = {
+            repository: process.env.GITHUB_REPOSITORY,
+            pullRequest: Number(process.env.PREVIEW_PR),
+            headSha: process.env.PREVIEW_SHA,
+            sourceRunId: process.env.PREVIEW_RUN,
+            publishedAt: new Date(now).toISOString(),
+            expiresAt: new Date(now + 14 * 24 * 60 * 60 * 1000).toISOString()
+          };
+          fs.writeFileSync(dir + '/.preview-metadata.json', JSON.stringify(metadata, null, 2) + '\\n');
+          const root = 'preview-store/previews';
+          if (fs.existsSync(root)) {
+            for (const pr of fs.readdirSync(root, { withFileTypes: true })) {
+              if (!pr.isDirectory() || !/^pr-[1-9][0-9]*$/.test(pr.name)) continue;
+              const prDir = root + '/' + pr.name;
+              for (const sha of fs.readdirSync(prDir, { withFileTypes: true })) {
+                if (!sha.isDirectory() || !/^[0-9a-f]{40}$/i.test(sha.name)) continue;
+                const item = prDir + '/' + sha.name;
+                const metaPath = item + '/.preview-metadata.json';
+                if (!fs.existsSync(metaPath)) continue;
+                const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
+                const expiry = Date.parse(meta.expiresAt);
+                if (!Number.isFinite(expiry) || expiry <= now) {
+                  fs.rmSync(item, { recursive: true, force: true });
+                  console.log('Expired preview removed:', item);
+                }
+              }
+              if (fs.existsSync(prDir) && fs.readdirSync(prDir).length === 0) fs.rmdirSync(prDir);
+            }
+          }
+          NODE
+          git -C preview-store config user.name "github-actions[bot]"
+          git -C preview-store config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C preview-store add previews
+          if ! git -C preview-store diff --cached --quiet; then
+            git -C preview-store commit -m "preview: publish PR #${PREVIEW_PR} at ${PREVIEW_SHA}"
+            git -C preview-store remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+            git -C preview-store push origin HEAD:preview-storage
+          fi
+
+      - name: Assemble production root and all retained previews
         env:
           PREVIEW_PR: ${{ steps.validate.outputs.pr_number }}
           PREVIEW_SHA: ${{ steps.validate.outputs.head_sha }}
@@ -138,10 +201,11 @@ jobs:
           cp index.html _site/index.html
           cp game/index.html game/styles.css _site/game/
           cp -R game/src game/wasm _site/game/
-
+          if [ -d preview-store/previews ]; then
+            mkdir -p _site/previews
+            cp -R preview-store/previews/. _site/previews/
+          fi
           PREVIEW_DIR="_site/previews/pr-${PREVIEW_PR}/${PREVIEW_SHA}"
-          mkdir -p "$PREVIEW_DIR"
-          cp -R _candidate/. "$PREVIEW_DIR/"
           cat > "$PREVIEW_DIR/index.html" <<EOF
           <!doctype html>
           <html lang="en">
@@ -156,7 +220,7 @@ jobs:
           <small>Candidate content is isolated under this immutable commit path. Production root is assembled separately from main.</small>
           </main></body></html>
           EOF
-          printf '%s\n' "Preview for PR #${PREVIEW_PR} at ${PREVIEW_SHA}" > "$PREVIEW_DIR/PREVIEW.txt"
+          printf '%s\\n' "Preview for PR #${PREVIEW_PR} at ${PREVIEW_SHA}" > "$PREVIEW_DIR/PREVIEW.txt"
           touch _site/.nojekyll
 
       - name: Upload complete Pages site snapshot
