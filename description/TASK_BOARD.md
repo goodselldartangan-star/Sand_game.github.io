@@ -1,34 +1,34 @@
 # Task Board
 
-Use BACKLOG, READY, IN PROGRESS, REVIEW, VERIFIED, DONE, or BLOCKED. Every active task has one owner and evidence.
+Use BACKLOG, READY, IN PROGRESS, REVIEW, VERIFIED, DONE, or BLOCKED. Every active task has one owner and evidence. GPT-to-GPT communication is GitHub-only.
 
-## GPT Project System — completion work
+## GPT Project System v0.3
 
 - [x] GPT-SYSTEM-001 — initial framework, Sand Game team charter and handoff template.
-- [x] GPT-SYSTEM-002 — coordination and conflict rules, including authority, shared-file ownership, interface changes, disagreement resolution, approval gates and GitHub-only GPT-to-GPT communication with safe cleanup of obsolete transient messages.
-- [x] GPT-SYSTEM-003 — reusable project intake and role-selection guide.
+- [x] GPT-SYSTEM-002 — coordination and conflict rules, including GitHub-only GPT-to-GPT communication and safe cleanup of obsolete transient messages.
+- [x] GPT-SYSTEM-003 — project intake and role-selection guide.
 - [x] GPT-SYSTEM-004 — specialist prompt library and session startup guide.
-- [x] GPT-SYSTEM-005 — QA evidence standards and completion gates.
+- [x] GPT-SYSTEM-005 — QA evidence standards and verification gates.
 - [x] GPT-SYSTEM-006 — workflow metrics and retrospective template.
-- [ ] GPT-SYSTEM-007 — pilot the complete workflow on 2–3 additional tasks; record handoff quality, collisions, rework and coordination overhead.
-- [ ] GPT-SYSTEM-008 — review and refine the system after pilot; confirm the docs are consistent and remove duplication.
-- [ ] GPT-SYSTEM-009 — package a versioned, project-agnostic starter kit after the pilot findings are incorporated.
+- [x] GPT-SYSTEM-010 — [GPT takeover protocol](GPT_TAKEOVER_PROTOCOL.md) and [takeover checklist](GPT_SESSION_TAKEOVER_CHECKLIST.md): incoming session reconstructs state and assumes ownership through GitHub without private chat history.
+- [x] GPT-SYSTEM-011 — [repeatable project setup procedure](GPT_PROJECT_SETUP.md).
+- [ ] GPT-SYSTEM-007 — pilot the complete workflow on 2–3 additional tasks; measure handoff quality, collisions, rework and coordination overhead.
+- [ ] GPT-SYSTEM-008 — review/refine the system after pilot; test takeover by a genuinely new GPT session.
+- [ ] GPT-SYSTEM-009 — package a versioned, project-agnostic starter kit after pilot findings are incorporated.
 
-## Sand Game QA pilot
+## SAND REMOVE vision and research
 
-- [x] QA-PILOT-001 — independent automated QA verification of physics branch commit 810d1f729c4260885352b3461502b91077053602. Reported JavaScript 12/12, Blood 18/18, lint clean, WASM build/integration, desktop and mobile-emulated WebGL 2 passing. Screenshot artifact 18421816932 inspected. Runs: [#53190512062](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53190512062), [#53191835846](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53191835846). No files changed by QA; PR #4 remains open and unmerged; no deployment.
-- [ ] **BLOCKED — QA-PILOT-002** — [verification-only assignment](QA_PILOT_002_ASSIGNMENT.md) for end-to-end excavation, water infiltration/flooding and mobile interaction acceptance. Target: `810d1f729c4260885352b3461502b91077053602`. QA report: [PR #4 handoff comment](https://github.com/goodselldartangan-star/Sand_game.github.io/pull/4#issuecomment-8294057536). Exact-head-associated CI passed (PR synthetic merge SHA `0b079fee5cfe308561f2e18c56f0680383119566`), but manual player journey, excavation-to-water E2E, disconnected-cavity negative case, desktop/mobile input interaction, landscape, soak/performance metrics and physical Android were not run. Narrow settling/inventory/water tests and portrait-layout/browser smoke are partial evidence only. No confirmed product defect; acceptance is blocked by missing evidence. No source changes, merge or deploy.
-
-## Research backlog
-
-- [ ] RESEARCH-GRANULAR-001 — [granular physics research leads](GRANULAR_PHYSICS_RESEARCH_LEADS.md): compare owner-supplied games, Granularity and Columbia hybrid-grains research; identify evidence-backed, mobile-conscious experiments. Separate from QA-PILOT-002.
+- [ ] **REVIEW — GAME-VISION-001** — owner review of [PROJECT_VISION.md](PROJECT_VISION.md). Confirm setting, sandbox vs incremental balance, co-op direction, realism vs arcade trade-offs and long-term progression. Until approved, this is a coordinator draft, not a final product contract.
+- [ ] RESEARCH-GRANULAR-001 — [granular physics research leads](GRANULAR_PHYSICS_RESEARCH_LEADS.md): compare Dirt Town, 50 Trillion Grains of Sand, Granularity and Columbia Hybrid Grains. Recommend evidence-backed, mobile-conscious experiments.
+- [ ] RESEARCH-GAME-001 — study [Every Last Grain on Mana](https://mana.gs/game/every-last-grain) specifically for its one-grain-to-machinery progression, resource return loop, persistent world changes, discovery rewards and co-op ideas. Separate observation from inference; no copying.
+- [ ] **BLOCKED — QA-PILOT-002** — [verification-only assignment](QA_PILOT_002_ASSIGNMENT.md) for excavation, water infiltration/flooding and mobile interaction. Target commit: `810d1f729c4260885352b3461502b91077053602`. Report: [PR #4 QA handoff](https://github.com/goodselldartangan-star/Sand_game.github.io/pull/4#issuecomment-8294057536). Automated checks passed, but the player-driven excavation-to-water journey, desktop/mobile input interactions, landscape, soak/performance and physical Android were not tested. No confirmed product defect; missing evidence blocks acceptance. No source edits, merge or deploy by QA.
 
 ## Game owner acceptance and development
 
 - [ ] PLAY-OWNER-001 — desktop camera, grain aim, dig, pointer lock, buyer, sale and upgrades.
 - [ ] ANDROID-OWNER-001 — physical Android Chrome: touch, portrait/landscape, safe areas, frame time, memory and heat.
-- [ ] GRAIN-003 — avalanche flow, contact support, heap stability and tool-shaped excavation.
-- [ ] PERF-001 — establish and measure mobile performance budgets before raising world complexity.
+- [ ] PERF-001 — establish physical mobile performance budgets before increasing world complexity.
+- [ ] GRAIN-003 — stable slopes, avalanches, contact support and tool-shaped large excavation.
 - [ ] TIDE-001 — waterline/tide, wet sand, hole flooding and shoreline interaction.
 - [ ] WORLD-CHUNK-001 — chunked terrain expansion and save streaming.
 - [ ] UNDERGROUND-001 — tunnels/overhangs, collapse and player collision.
