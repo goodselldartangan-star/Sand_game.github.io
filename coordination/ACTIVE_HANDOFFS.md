@@ -80,13 +80,11 @@ Open PR inventory requiring careful owner review: PR #2 is an older Alpha 0.5 pr
 
 ## Implementation sequence
 
-1. Resolve the sand-displaces-water rule in issue #11 (narrow correction or explicit owner-approved deferral) and complete player-journey/touch QA planning for PR #4.
-2. Owner reviews PR #13 preview-artifact workflow; after approval/merge, verify a subsequent PR #4 run publishes the actual PR #4 candidate artifact.
-3. Validate PR #14's Alpha 0.6 mobile diagnostics, then complete issue #10's 100-dig baseline on main, separate from PR #4.
-4. Technical Lead records the owner-approved base SHA and interface proposal for GRAIN-PERF-001.
-5. Simulation specialist implements exact changed-cell reporting and deterministic tests; Renderer specialist implements selective chunk updates after interface agreement.
-6. QA independently validates conservation, determinism, changed-set completeness, chunk seams, visual equivalence, and benchmark evidence.
-7. Owner reviews and approves merge/deploy.
+1. Owner playtests the local Alpha 0.8 candidate from PR #15 and gives gameplay-direction feedback; PR #4 remains draft/unmerged.
+2. Finish issue #10's measured 100-dig Alpha 0.6 baseline on `main`; keep it separate from PR #4.
+3. After playtest, owner sequences issue #16 sand-water displacement as a separate research-first physics milestone.
+4. Keep GRAIN-PERF-001 blocked until baseline evidence, owner decision on PR #4, and an approved implementation contract.
+5. Owner reviews and explicitly approves any merge/deploy; previews remain local-only.
 
 ## Handoff format
 
