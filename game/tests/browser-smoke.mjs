@@ -11,6 +11,56 @@ const server = spawn('python3', ['-m', 'http.server', '8000', '--bind', '127.0.0
 });
 let browser;
 
+
+async function waitForGameBoot(page, label, runtimeErrors) {
+  try {
+    await page.waitForFunction(() => {
+      const testApi = window.__SAND_REMOVE_TEST__;
+      if (!testApi) return false;
+      return testApi.getSnapshot().ready
+        || document.querySelector('#loading-detail')?.classList.contains('error');
+    }, null, { timeout: 90_000 });
+  } catch (error) {
+    const diagnostics = await page.evaluate(() => {
+      const detail = document.querySelector('#loading-detail');
+      const testApi = window.__SAND_REMOVE_TEST__;
+      return {
+        title: document.title,
+        readyState: document.readyState,
+        userAgent: navigator.userAgent,
+        testApiPresent: !!testApi,
+        snapshot: testApi ? testApi.getSnapshot() : null,
+        loadingDetail: detail?.textContent || '',
+        loadingClasses: detail?.className || '',
+        loadingVisible: !!detail && getComputedStyle(detail).display !== 'none',
+        canvas: (() => {
+          const canvas = document.querySelector('#game');
+          return canvas ? {
+            width: canvas.width,
+            height: canvas.height,
+            clientWidth: canvas.clientWidth,
+            clientHeight: canvas.clientHeight,
+          } : null;
+        })(),
+        webglAvailable: (() => {
+          const canvas = document.createElement('canvas');
+          return !!(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+        })(),
+        bodyText: document.body.innerText.slice(0, 1600),
+      };
+    });
+    await mkdir('test-results', { recursive: true });
+    await page.screenshot({
+      path: `test-results/${label}-boot-timeout.png`,
+      fullPage: true,
+    }).catch(() => {});
+    throw new Error(
+      `${label} game boot did not complete. Diagnostics: ${JSON.stringify(diagnostics)}. Browser errors: ${runtimeErrors.join(' | ')}`,
+      { cause: error },
+    );
+  }
+}
+
 async function waitForServer() {
   for (let attempt = 0; attempt < 80; attempt++) {
     try {
@@ -49,11 +99,7 @@ try {
   const response = await page.goto(`${baseUrl}/?test=1`, { waitUntil: 'domcontentloaded' });
   assert.equal(response?.status(), 200, 'The game page must load successfully.');
 
-  await page.waitForFunction(() => {
-    const testApi = window.__SAND_REMOVE_TEST__;
-    if (!testApi) return false;
-    return testApi.getSnapshot().ready || document.querySelector('#loading-detail')?.classList.contains('error');
-  }, null, { timeout: 90_000 });
+  await waitForGameBoot(page, 'desktop', runtimeErrors);
   await page.waitForFunction(() => {
     const stats = window.__SAND_REMOVE_TEST__?.getRenderSnapshot();
     return stats && stats.drawCalls > 0 && stats.triangles > 0;
@@ -114,7 +160,7 @@ try {
   });
   const mobileResponse = await mobilePage.goto(`${baseUrl}/?test=1`, { waitUntil: 'domcontentloaded' });
   assert.equal(mobileResponse?.status(), 200, 'The mobile game page must load successfully.');
-  await mobilePage.waitForFunction(() => window.__SAND_REMOVE_TEST__?.getSnapshot().ready, null, { timeout: 90_000 });
+  await waitForGameBoot(mobilePage, 'mobile', mobileErrors);
   const mobileRender = await mobilePage.evaluate(() => window.__SAND_REMOVE_TEST__.getRenderSnapshot());
   assert.equal(mobileRender.backend, 'WebGL');
   assert.equal(mobileRender.shorelinePresent, true);
