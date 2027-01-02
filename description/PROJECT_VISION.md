@@ -1,6 +1,6 @@
 # SAND REMOVE — Product Vision v1.0
 
-**Status:** Working vision draft for owner confirmation  
+**Status:** Owner-confirmed direction (2027-01-01); detailed features remain subject to validation  
 **Product:** Mobile-first, first-person 3D sand excavation and world-shaping game  
 **Primary platform:** Mobile browser / Android Chrome  
 **Secondary platform:** Desktop browser  
@@ -8,7 +8,7 @@
 **Rendering:** Three.js
 
 ## 1. One-sentence vision
-A satisfying, persistent 3D sandbox where players dig, reshape and explore a vast sandy world grain by grain, watch sand and water respond believably, and turn what they uncover into tools, machines and new possibilities.
+A satisfying, persistent, first-person 3D sand sandbox where players move individual grains, dig and reshape terrain, watch sand behave convincingly, and scale from hand tools to powerful sand-moving equipment across expanding environments.
 
 ## 2. Player fantasy
 "I can dig anywhere, make a huge hole or tunnel, watch the sand slump and water flow into it, uncover what lies beneath, and gradually gain the tools to reshape much larger parts of the world."
@@ -19,22 +19,26 @@ The player should feel:
 - **Scale:** small hand-digging grows into large excavation projects.
 - **Discovery:** digging reveals layers, objects, resources, spaces and surprises.
 - **Mastery:** better tools, capacity, knowledge and machines expand what is possible.
-- **Place:** the beach/desert is a coherent world with recognizable landmarks, waterline and evolving terrain.
+- **Place:** each environment is a coherent world with recognizable landmarks, terrain and evolving places. The beach/coast is the Alpha starting environment; deserts, mountains and a dynamic multi-biome world are longer-term expansion directions.
 
 ## 3. Core pillars
 
 ### P1 — Digging is the main verb
-- Individually targetable/removable gameplay grains at close range.
+- Every gameplay grain is an individually meaningful unit that can be targeted, picked up, moved and deposited in another area; close-range actions must visibly communicate the movement of that grain.
+- Players can freely reshape terrain through digging, carrying, depositing and repositioning sand: create holes, piles, ridges, channels and other formations.
+- Collected sand can be transported to designated receiving/suction/processing locations and converted into money or other progression value.
 - Large holes must be possible through repeated digging, not just a shallow surface scrape.
 - Excavation has depth, walls, floors, ledges and meaningful terrain shape.
 - Tools change reach, width, speed, precision and carrying capacity.
 - Inventory/economy should reward excavation without interrupting it constantly.
 
-### P2 — Sand behaves believably
+### P2 — Every grain is movable; sand behaves extremely believably
 - Unsupported sand settles; slopes slump and avalanches toward stable piles.
 - Material conservation: grains are not silently created or lost during settling.
 - Digging produces coherent cavities and tool-shaped excavation.
 - Wet and dry sand can eventually behave differently.
+- The target is extremely believable, expected real-sand behavior, while the implementation is aggressively optimized for smooth web performance across a wide range of devices.
+- Visuals may be stylized; stylization must not undermine the perceived physical behavior of the sand.
 - Use hybrid/approximate simulation where it gives convincing results at mobile cost. Do not promise a full discrete-element simulation unless implemented and measured.
 
 ### P3 — Water transforms the terrain
@@ -93,7 +97,7 @@ Potential progression, subject to owner approval and playtesting:
 - Underground spaces, tunnels, overhangs and controlled collapses.
 - Buried resources, fossils, artifacts, structures and environmental storytelling.
 - Contracts, challenges, construction/utility systems and automation.
-- Larger connected regions, persistent saves and potentially shared/co-op worlds.
+- Larger connected regions, persistent saves and potentially shared/co-op worlds. Co-op is a possible future feature, not an Alpha requirement.
 
 These are candidate directions, not committed features or release promises. Prioritize based on the core digging/water experience first.
 
