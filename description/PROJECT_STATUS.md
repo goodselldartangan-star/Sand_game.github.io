@@ -72,3 +72,12 @@ PR #4 ([Alpha 0.8: deeper excavation, sand slumping, and water infiltration](../
 3. Resolve main browser smoke run #133 failure and complete issue #10's measured baseline without production behavior changes.
 4. Only after PR #4's final QA/owner decision and measured baseline, seek approval for GRAIN-PERF-001 implementation.
 5. For future player-facing changes, keep test candidates unmerged, automate feasible checks, and request owner feedback only where human judgment or physical hardware is needed.
+
+
+## Pre-finalization testing workflow
+
+Owner preference is to test player-facing changes before finalization when feedback or testing could affect the result. GPTs should run feasible automated tests and prepare reproducible preview artifacts themselves. Owner feedback is reserved for subjective gameplay/design judgment, physical-device testing, access limitations, and explicit owner decisions.
+
+- Policy: `coordination/PROJECT_RULES.md` and `coordination/WORKFLOW.md`.
+- Preview artifact workflow proposal: [PR #13](../pull/13), currently draft and awaiting CI/artifact verification plus owner approval.
+- PR previews are downloadable local artifacts only; they must not deploy to or overwrite the live site.
