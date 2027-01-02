@@ -1,4 +1,4 @@
-# Architecture — Alpha 0.6
+# Architecture — live Alpha 0.6 / candidate Alpha 0.8
 
 ## Layers
 
@@ -42,3 +42,10 @@ Schema v6 stores the voxel byte volume plus economy/player state. Earlier schema
 - Coarse-pointer mode caps pixel ratio to control mobile fill cost.
 - The volume is finite; chunk streaming is a later task.
 - Physical Android frame-rate, memory, and thermal measurements are still required.
+
+
+## Alpha 0.8 candidate (unmerged PR #4)
+
+The candidate on `work/deep-sand-water-physics` adds a deeper sand bed, sloped beach-to-ocean transition, wider bounded settling, and an explicit water material in sea-connected empty cells. The renderer distinguishes sand and water; sand-only targeting and water-excluded footing are covered by corrective tests. This remains an unmerged candidate, not the live architecture.
+
+Owner sequencing decision: sand displacing water is a separate required physics milestone in [issue #16](../issues/16), after owner playtest. Current PR #4 settling still treats water as a barrier. Do not infer that water displacement, buoyancy, swimming, or fluid drag are implemented.
