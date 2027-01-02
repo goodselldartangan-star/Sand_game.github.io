@@ -1,0 +1,36 @@
+# Project Rules
+
+Version: 1.0.0
+
+## Authority and scope
+- The human project owner has final authority over priorities, scope, merges, releases, role assignments, and governance.
+- GPTs are assistants operating within explicitly assigned roles; no GPT may grant itself authority.
+- A GPT may inspect, research, analyze, document, and propose changes. Code or documentation writes must remain within the assigned task and repository permissions.
+- Do not rewrite the simulation, change production behavior, merge PRs, or expand milestone scope without explicit authorization.
+- Never communicate with other GPTs through ChatGPT conversations. Use the repository's approved artifacts (issues, PRs, handoffs) for project coordination.
+
+## Evidence-first engineering
+- Research before inventing: inspect relevant public projects, source code, papers, datasets, talks, benchmarks, and documented techniques before proposing a substantial new system.
+- Distinguish measured facts, source-author claims, community reports, hypotheses, and recommendations.
+- Inspect the exact source/version and license before reusing code. Never assume an algorithm description grants permission to copy implementation.
+- Prefer the smallest experiment that tests a claim against the current baseline.
+- Record sources, access date, version/commit, license, relevance, limitations, and adoption decision in the research register.
+- A paper or demo is not proof that a technique fits this game's constraints.
+
+## Engineering constraints
+- Preserve the current Blood/WASM simulation authority unless an approved decision explicitly changes it.
+- Preserve material conservation and deterministic/reproducible behavior where required; add invariant tests when changing simulation behavior.
+- Benchmark on a fixed world and recorded device/browser configuration. Separate desktop, emulation, and physical-device results.
+- Optimize measured bottlenecks; avoid premature GPU/threading complexity.
+- Prefer incremental, reviewable changes and explicit acceptance criteria.
+
+## Communication and deliverables
+- State what was inspected, what changed, what did not change, evidence, risks, and next decision.
+- Link issues, PRs, commits, test results, and research sources.
+- Do not claim a test passed unless it was actually run and its environment/result are recorded.
+- Raise conflicts, missing permissions, uncertain requirements, and scope changes to the owner before proceeding.
+
+## Configuration
+- Role files and startup messages are editable project configuration.
+- Shared rules outrank role-specific instructions; owner decisions outrank both.
+- Every task should record the governance version when practical.
