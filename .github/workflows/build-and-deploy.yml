@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: sand-remove-pages-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   test-and-build:
@@ -19,10 +19,21 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      - name: Restore retained PR previews for production Pages snapshot
+        if: github.event_name != 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          ref: preview-storage
+          path: preview-store
+          sparse-checkout: previews
+          persist-credentials: false
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate all GitHub Actions workflow YAML files
+        run: |
+          ruby -e 'require "yaml"; Dir.glob(".github/workflows/*.{yml,yaml}").sort.each { |path| YAML.parse_file(path); puts "Valid YAML: #{path}" }'
       - name: Set up pinned Blood compiler
         uses: anomalyco/blood/.github/actions/setup-blood@v0.0.26
         with:
@@ -70,6 +81,44 @@ jobs:
           name: 3d-browser-smoke-screenshots
           path: game/test-results/
           if-no-files-found: ignore
+      - name: Prepare PR preview site
+        if: github.event_name == 'pull_request'
+        run: |
+          mkdir -p _preview/game
+          cp index.html _preview/index.html
+          cp game/index.html game/styles.css _preview/game/
+          cp -R game/src game/wasm _preview/game/
+          cat > _preview/README.txt <<'EOF'
+          SAND REMOVE pull-request preview
+          
+          This is a local, unmerged test candidate. It is not the live website.
+          
+          1. Extract this artifact.
+          2. Open a terminal in the extracted artifact folder (the folder containing index.html).
+          3. Run: python3 -m http.server 8000
+             On Windows, you can use: py -m http.server 8000
+          4. Open: http://localhost:8000/game/
+          5. Stop the server with Ctrl+C.
+          
+          Test the candidate and report the PR number / commit SHA shown in the artifact name or workflow run.
+          EOF
+      - name: Write PR preview provenance manifest
+        if: github.event_name == 'pull_request'
+        env:
+          PREVIEW_REPOSITORY: ${{ github.repository }}
+          PREVIEW_PR: ${{ github.event.pull_request.number }}
+          PREVIEW_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PREVIEW_RUN_ID: ${{ github.run_id }}
+        run: |
+          jq -n --arg repository "$PREVIEW_REPOSITORY" --argjson pullRequest "$PREVIEW_PR" --arg headSha "$PREVIEW_HEAD_SHA" --arg runId "$PREVIEW_RUN_ID" '{repository:$repository,pullRequest:$pullRequest,headSha:$headSha,runId:$runId}' > _preview/preview-manifest.json
+      - name: Upload PR preview artifact
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sand-remove-preview-pr-${{ github.event.pull_request.number }}
+          path: _preview/
+          if-no-files-found: error
+          retention-days: 14
       - name: Prepare GitHub Pages site
         if: github.event_name != 'pull_request'
         run: |
@@ -77,6 +126,11 @@ jobs:
           cp index.html _site/index.html
           cp game/index.html game/styles.css _site/game/
           cp -R game/src game/wasm _site/game/
+          if [ -d preview-store/previews ]; then
+            mkdir -p _site/previews
+            cp -R preview-store/previews/. _site/previews/
+          fi
+          touch _site/.nojekyll
       - name: Upload GitHub Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
