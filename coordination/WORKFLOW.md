@@ -47,3 +47,14 @@ For each substantial technical decision: frame the question; search public work;
 ## Communication boundary
 
 Use GitHub issues, PRs, and repository documents. Do not attempt GPT-to-GPT communication through ChatGPT conversations. The human owner launches temporary GPT sessions and relays no task context beyond the canonical GitHub link and short role pointer.
+
+## Pre-finalization game testing and feedback
+
+For a player-facing change that may need user feedback or acceptance, treat the implementation as a test candidate until the evidence/feedback gate is satisfied:
+
+1. The implementing GPT writes the change on a reviewable branch and opens/updates a PR; do not merge merely to expose the change.
+2. Run all feasible automated checks itself: unit and integration tests, deterministic/conservation checks for simulation changes, browser-driven gameplay/control journeys where available, desktop and mobile viewport checks, and relevant performance/regression checks.
+3. Attach a reproducible preview/test artifact when the repository's CI supports one. Record exact candidate SHA, setup/preview instructions, environment, evidence, limitations, and concrete test steps in the PR.
+4. Separate PASS for automated checks from NOT RUN/BLOCKED for real-device or human-only acceptance. Software WebGL/mobile emulation is not physical hardware evidence.
+5. Request owner feedback only for subjective gameplay feel, visual/design judgment, physical-device testing, access the GPT does not have, or explicit owner decisions. GPTs should not ask the owner to perform checks they can automate themselves.
+6. Keep the candidate unmerged until required feedback is recorded and the owner authorizes the merge. A preview is not a release; no deployment or release without the applicable owner approval.
