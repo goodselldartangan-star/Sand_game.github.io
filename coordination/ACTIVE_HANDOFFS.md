@@ -40,7 +40,7 @@ This repository must be sufficient to resume work in a completely fresh GPT sess
 ### 2. Renderer / Performance — baseline on current main
 - **Issue:** [#10 PERF-BASELINE-001](../issues/10)
 - **Role:** Renderer / Performance Specialist
-- **Base:** current `main` Alpha 0.6, not PR #4.
+- **Base:** `main` at `41fc7d0c8e850efae88ba27cfdc8758ddf6c373375` (Alpha 0.6; coordination-documentation-only commits since the last game-code baseline), not PR #4.
 - **Initial source map:** dig performs Blood dig/settle/water calls, then full `rebuildGrains(worldCells, worldCount)`, then save; water movement can trigger another full rebuild; save copies and Base64-encodes the complete volume and writes localStorage.
 - **Next action:** prepare/launch (by owner) a Renderer / Performance Specialist handoff on issue #10; add reproducible test-only measurement for these stages and run at least 100 fixed-seed digs. Do not change game behavior.
 - **Deliverable:** timings and device/browser environment, not guesses.
