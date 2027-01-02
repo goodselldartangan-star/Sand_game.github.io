@@ -104,3 +104,20 @@ Every completed workstream must report:
 ## Assignment reality
 
 Temporary GPT sessions are launched by the owner. Startup messages are short pointers to the canonical GitHub task; all substantive instructions, context, progress, findings, and deliverables remain in GitHub.
+
+
+## Owner-requested work queue — 2027-01-02
+
+The owner explicitly requested four workstreams:
+1. Preview infrastructure: [issue #17 PREVIEW-HOST-001](../issues/17). Build safe browser-playable PR previews; preserve the live production root.
+2. Specialist workflow study: [issue #18 GPT-WORKFLOW-001](../issues/18). A temporary Workflow Specialist GPT studies project-specific delegation and handoff practices. The human owner launches the specialist session; do not claim GPT-to-GPT execution.
+3. Playable owner test: [issue #19 PLAYABLE-WEB-001](../issues/19). Depends on #17; publish Alpha 0.8 PR #4 as a website preview, not a download.
+4. Continue game: [issue #20 GRAIN-003](../issues/20). Research/test-design first; improve avalanche flow, contact support, and heap stability in a separate candidate branch. Keep PR #4 untouched; do not implement sand-displaces-water (issue #16) until separately sequenced.
+
+### Current live state rechecked 2027-01-02
+- PR #4: draft/open, head 42c5870e2789c35acd9790cfd735d54caff92f6e; Alpha 0.8 owner candidate; not merged.
+- PR #13: draft/open, head aa0bea82384f2cf49bb498f223dc3a2431d1c13c; artifact-only general preview, not a website.
+- PR #14: draft/open, head 00da52951b0cfd125440bbbcf8e2c6c134a88281; corrected 100-dig benchmark is in CI run [#53246199385](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53246199385). JS, Blood, WASM, and browser smoke passed; 100-dig benchmark still running at checkpoint. Do not treat as complete until report artifact is inspected.
+- PR #15: draft/open, head dc8578092a4a03851eeeaf16eb45fbd2a1856794; downloadable Alpha 0.8 preview artifact previously passed, but does not meet website-preview preference.
+- Existing Pages workflow deploys only on push to main. Keep production root isolated; PR workflows must not receive Pages write credentials for untrusted code.
+- Do not merge PR #4, #13, #14, or #15; no production deploy is authorized by the new task requests.
