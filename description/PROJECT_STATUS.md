@@ -81,3 +81,14 @@ Owner preference is to test player-facing changes before finalization when feedb
 - Policy: `coordination/PROJECT_RULES.md` and `coordination/WORKFLOW.md`.
 - General preview workflow: [draft PR #13](../pull/13), CI passed but its artifact is the Alpha 0.6 snapshot; owner approval remains required. One-off Alpha 0.8 candidate preview: [draft PR #15](../pull/15), CI [#53241486039](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53241486039) passed and artifact [18442861976](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53241486039/artifacts/18442861976) was inspected. It is local-only; Pages/deploy skipped.
 - PR previews are downloadable local artifacts only; they must not deploy to or overwrite the live site.
+
+
+## Owner-requested work queue (2027-01-02)
+
+The owner asked the Technical Lead to continue four workstreams:
+- [Issue #17 — PREVIEW-HOST-001](../issues/17): isolated website previews for PRs, separate from production Pages.
+- [Issue #18 — GPT-WORKFLOW-001](../issues/18): a Workflow Specialist GPT studies SAND REMOVE's multi-GPT delegation and GitHub handoffs. Human owner launches temporary specialist sessions.
+- [Issue #19 — PLAYABLE-WEB-001](../issues/19): browser-playable Alpha 0.8 owner test, dependent on #17.
+- [Issue #20 — GRAIN-003](../issues/20): research-first granular avalanche/contact-support/heap-stability improvements in a separate candidate branch.
+
+Live state at handoff: PR #4 draft Alpha 0.8 head 42c5870e2789c35acd9790cfd735d54caff92f6e; PR #13 draft artifact-only preview workflow; PR #14 draft test-only baseline head 00da52951b0cfd125440bbbcf8e2c6c134a88281, CI run [#53246199385](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53246199385) running its deterministic 100-dig benchmark after JS/Blood/WASM/browser checks passed; PR #15 draft ZIP preview. No merge/deploy authorized.
