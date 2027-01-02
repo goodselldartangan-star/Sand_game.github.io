@@ -1,6 +1,6 @@
 # Task Board
 
-Use OPEN, IN PROGRESS, BLOCKED, or DONE. Record owner and evidence when changing status. GPT workstreams follow governance v1.0.0 in `coordination/`.
+Use OPEN, IN PROGRESS, BLOCKED, or DONE. Record owner and evidence when changing status. GPT workstreams follow governance v1.1.0 in `coordination/`.
 
 ## Complete — Alpha 0.2–0.5 foundation
 
@@ -28,11 +28,12 @@ Use OPEN, IN PROGRESS, BLOCKED, or DONE. Record owner and evidence when changing
 
 ## P0 — current handoffs
 
-- [ ] QA-PILOT-001 — [issue #6](../issues/6): independently verify PR #4 at head `810d1f729c4260885352b3461502b91077053602`; latest full CI run #53190512062 is green. No merge/deploy until QA verdict and owner approval.
+- [x] QA-PILOT-001 — [issue #6](../issues/6): independent review completed at PR #4 head `810d1f729c4260885352b3461502b91077053602`; verdict **NEEDS CHANGES**. See [QA findings](../issues/6#issuecomment-8295881972) and corrective [issue #11](../issues/11). PR #4 remains draft/unmerged.
 - [OPEN] RESEARCH-001 — [issue #8](../issues/8): simulation/renderer research, source/license inspection, technique comparison, validation plan.
 - [ ] PERF-BASELINE-001 — [issue #10](../issues/10): benchmark current main without changing simulation behavior.
-- [BLOCKED] GRAIN-PERF-001 — [issue #9](../issues/9): implementation base awaits QA verdict on PR #4 and owner approval; design/interface preparation may proceed.
-- [ ] GPT-GOV-001 — [coordination files](../coordination/): owner-editable roles/startups/workflow; pilot the handoff process and refine from evidence.
+- [OPEN] PR4-QA-FIX-001 — [issue #11](../issues/11): correct water targeting and add cavity/determinism/footing coverage; needs implementation and independent re-review.
+- [BLOCKED] GRAIN-PERF-001 — [issue #9](../issues/9): implementation base awaits PR #4 fixes, QA re-review, and owner approval; design/interface preparation may proceed.
+- [x] GPT-GOV-001 — [coordination files](../coordination/): GitHub-canonical handoff rule and minimal role+link startup prompt adopted in governance v1.1.0.
 
 ## P1 — core simulation/gameplay improvements
 
