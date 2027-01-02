@@ -1,31 +1,30 @@
 # Active GPT Handoffs
 
-Governance version: **1.0.0**  
+Governance version: **1.1.0**  
 Owner: project owner (final authority)  
 Coordination channel: GitHub issues and pull requests. Do not attempt GPT-to-GPT communication through ChatGPT conversations.
 
 ## Startup contract
 
-Every specialist session must read:
+Every specialist session receives only a short role-and-link prompt. The canonical linked GitHub issue/PR contains the full assignment. Before acting, read:
 1. [Project rules](PROJECT_RULES.md)
 2. [Workflow](WORKFLOW.md)
-3. Its assigned [role definition](roles/)
-4. Its matching [startup message](startup/)
+3. The assigned [role definition](roles/)
+4. The canonical task issue/PR and all repository guidance it links
 5. Current [project status](../description/PROJECT_STATUS.md) and [task board](../description/TASK_BOARD.md)
-6. The exact linked issue/PR, current branch/head SHA, and latest test evidence.
 
-Use only one owner per file/interface at a time. State the governance version and exact base/head SHA in each handoff.
+Use only one owner per file/interface at a time. State governance version and exact base/head SHA in each handoff.
 
 ## Active workstreams and order
 
-### 1. QA — current physics PR gate
-- **Issue:** [#6 QA-PILOT-001](../issues/6)
+### 1. PR #4 QA — completed review, changes required
+- **QA record:** [issue #6](../issues/6#issuecomment-8295881972)
 - **PR:** [#4 Alpha 0.8 deeper excavation / slumping / water](../pull/4)
-- **Role:** QA Engineer
-- **Current PR head:** `810d1f729c4260885352b3461502b91077053602`
-- **Latest CI evidence:** [run #53190512062](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53190512062), successful. Blood, WASM integration, desktop and portrait WebGL smoke tests passed; deploy skipped for draft.
-- **Next action:** independently inspect the exact diff, tests and screenshot artifact; issue a pass/needs-changes verdict. Do not merge or deploy. Owner approval is required.
-- **Why first:** establishes a trustworthy base before overlapping simulation work begins.
+- **Reviewed head:** `810d1f729c4260885352b3461502b91077053602`
+- **Verdict:** **NEEDS CHANGES**. QA review is complete; acceptance is not granted.
+- **Findings:** water state 2 can be highlighted as a dig target even though Blood rejects it; connected/disconnected cavity coverage is missing; water footing semantics need a decision and test; determinism/boundary/stability coverage needs strengthening.
+- **Follow-up task:** [issue #11 — PR #4 QA follow-up](../issues/11).
+- **Gate:** keep PR #4 draft/unmerged. Owner approval is required after fixes and QA re-review.
 
 ### 2. Renderer / Performance — baseline on current main
 - **Issue:** [#10 PERF-BASELINE-001](../issues/10)
@@ -44,18 +43,25 @@ Use only one owner per file/interface at a time. State the governance version an
 ### 4. Technical Lead / Integration — GRAIN-PERF-001 preparation
 - **Issue:** [#9 GRAIN-PERF-001](../issues/9)
 - **Role:** Technical Lead (coordinate with Simulation and Renderer specialists)
-- **Dependency:** wait for PR #4 QA verdict and owner approval before choosing the implementation base.
+- **Dependency:** implementation remains blocked pending PR #4 fixes, QA re-review, and owner approval. Design/interface preparation may proceed without changing production behavior.
 - **Next action:** define exact Blood-to-JS change-set contract, ABI/versioning and overflow semantics; coordinate single file owners.
 - **Boundary:** preserve existing physics rules during the performance milestone.
 
+### 5. PR #4 corrective work
+- **Issue:** [#11 QA follow-up](../issues/11)
+- **Roles:** Renderer Specialist for target eligibility; Simulation Architect for cavity/determinism tests; owner/Technical Lead for water-footing rule; QA Engineer for independent re-review.
+- **Status:** open; no implementation owner assigned yet.
+- **Boundary:** narrow corrective work only. Do not start GRAIN-PERF-001 or merge/deploy PR #4.
+
 ## Implementation sequence
 
-1. QA verifies PR #4 and owner decides merge/hold.
+1. Complete issue #11 corrections on PR #4 and obtain independent QA re-review.
 2. Renderer specialist captures baseline on current main (and separately records PR #4 if requested).
-3. Technical Lead records the approved base SHA and interface proposal for GRAIN-PERF-001.
-4. Simulation specialist implements exact changed-cell reporting and deterministic tests; Renderer specialist implements selective chunk updates after interface agreement.
-5. QA independently validates conservation, determinism, changed-set completeness, chunk seams, visual equivalence, and benchmark evidence.
-6. Owner reviews and approves merge/deploy.
+3. Owner decides PR #4 merge/hold after QA re-review.
+4. Technical Lead records the approved base SHA and interface proposal for GRAIN-PERF-001.
+5. Simulation specialist implements exact changed-cell reporting and deterministic tests; Renderer specialist implements selective chunk updates after interface agreement.
+6. QA independently validates conservation, determinism, changed-set completeness, chunk seams, visual equivalence, and benchmark evidence.
+7. Owner reviews and approves merge/deploy.
 
 ## Handoff format
 
@@ -72,4 +78,4 @@ Every completed workstream must report:
 
 ## Assignment reality
 
-These are ready-to-use handoffs for separate GPT sessions or human contributors. No other GPT session has been launched or contacted by this document. The owner must open each session, provide the repository/issue link, and choose who holds each role.
+Temporary GPT sessions are launched by the owner. Startup messages are short pointers to the canonical GitHub task; all substantive instructions, context, progress, findings, and deliverables remain in GitHub.
