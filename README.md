@@ -16,6 +16,7 @@ The opening experience is a beach: ocean and shoreline ahead, an individually ta
 
 - `game/` — playable browser game, authoritative Blood gameplay/simulation source, tests, and generated WebAssembly output.
 - `description/` — project direction, decisions, studies, task board, work log, and next-GPT handoff.
+- `coordination/` — editable GPT project rules, workflow, role definitions, startup messages, changelog, and research register.
 - `.github/workflows/` — automated Blood checks, WASM build, desktop/mobile WebGL smoke tests, and Pages deployment.
 
 ## Language and engine boundary
@@ -27,3 +28,7 @@ The current volume is 128 × 40 × 240 cells at 0.045 m per cell. Each occupied 
 ## Next priority
 
 Owner acceptance on a real computer and Android phone, then profile FPS/memory/heat and improve granular avalanches. Water waves are animated, but tide-level changes and wet-sand interaction are not implemented yet. See `description/NEXT_GPT_HANDOFF.md`.
+
+## GPT coordination and research
+
+Start with [coordination/README.md](coordination/README.md). The project owner can edit role definitions and startup messages there. The [research register](coordination/RESEARCH_REGISTER.md) tracks public code, papers, gameplay references, licenses, physics questions, and proposed validation experiments.
