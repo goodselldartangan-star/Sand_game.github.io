@@ -91,42 +91,60 @@ try {
   assert.ok(boot?.ready && boot?.loadingHidden,
     `Game did not become ready for benchmark: ${JSON.stringify(boot)}`);
 
-  const result = await page.evaluate(async () => {
-    const api = window.__SAND_REMOVE_TEST__;
-    const waitFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
-    const warmupCount = 10;
-
-    // Warm the same deterministic operation repeatedly, resetting to the same
-    // fixed-seed world before each dig so the target remains comparable.
-    for (let i = 0; i < warmupCount; i++) {
-      api.resetBenchmarkWorld();
-      await waitFrame();
-      api.benchmarkDig();
-      await waitFrame();
-    }
-
-    const samples = [];
-    let world = null;
-    for (let i = 0; i < 100; i++) {
-      world = api.resetBenchmarkWorld();
+  await mkdir('test-results', { recursive: true });
+  const samples = [];
+  let world = null;
+  const evaluateSample = async (warmup, index) => {
+    const evaluation = page.evaluate(async ({ warmup }) => {
+      const api = window.__SAND_REMOVE_TEST__;
+      const waitFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
+      const reset = api.resetBenchmarkWorld();
       const resetFrameAt = await waitFrame();
+      if (warmup) {
+        api.benchmarkDig();
+        await waitFrame();
+        return { warmup: true, reset };
+      }
       const startedAt = performance.now();
       const sample = api.benchmarkDig();
       const visibleAt = await waitFrame();
       sample.editToVisibleMs = visibleAt - startedAt;
       sample.frameDeltaMs = visibleAt - resetFrameAt;
-      sample.index = i + 1;
-      samples.push(sample);
-    }
+      return { warmup: false, reset, sample };
+    }, { warmup });
+    return Promise.race([
+      evaluation,
+      delay(60_000).then(() => { throw new Error(`Benchmark sample ${index} exceeded 60 seconds.`); }),
+    ]);
+  };
 
+  // Warm-up samples use the same fixed-seed world as the measured samples.
+  for (let i = 0; i < 10; i++) {
+    await evaluateSample(true, `warmup-${i + 1}`);
+    if ((i + 1) % 5 === 0) console.log(`Completed ${i + 1}/10 warm-up digs.`);
+  }
+
+  for (let i = 0; i < 100; i++) {
+    const result = await evaluateSample(false, i + 1);
+    world = result.reset;
+    samples.push({ ...result.sample, index: i + 1 });
+    if ((i + 1) % 10 === 0) {
+      console.log(`Completed ${i + 1}/100 measured digs.`);
+      await writeFile('test-results/performance-baseline-progress.json', JSON.stringify({
+        status: 'in_progress',
+        measuredDigs: samples.length,
+        world,
+        samples,
+      }, null, 2));
+    }
+  }
+
+  const result = await page.evaluate(() => {
+    const api = window.__SAND_REMOVE_TEST__;
     const render = api.getRenderSnapshot();
     const gl = document.createElement('canvas').getContext('webgl2');
     const debug = gl?.getExtension('WEBGL_debug_renderer_info');
     return {
-      world,
-      warmupCount,
-      samples,
-      frameTimesMs: samples.map(sample => sample.frameDeltaMs),
       environment: {
         userAgent: navigator.userAgent,
         platform: navigator.platform,
@@ -141,6 +159,10 @@ try {
       finalRender: render,
     };
   });
+  result.world = world;
+  result.warmupCount = 10;
+  result.samples = samples;
+  result.frameTimesMs = samples.map(sample => sample.frameDeltaMs);
 
   assert.equal(result.samples.length, 100, 'Exactly 100 measured digs must complete.');
   assert.ok(result.samples.every(sample => sample.amount > 0), 'Every measured dig must remove at least one grain.');
