@@ -70,6 +70,35 @@ jobs:
           name: 3d-browser-smoke-screenshots
           path: game/test-results/
           if-no-files-found: ignore
+      - name: Prepare local PR preview site
+        if: github.event_name == 'pull_request'
+        run: |
+          mkdir -p _preview/game
+          cp index.html _preview/index.html
+          cp game/index.html game/styles.css _preview/game/
+          cp -R game/src game/wasm _preview/game/
+          cat > _preview/README.txt <<'EOF'
+          SAND REMOVE pull-request preview
+
+          This is an unmerged local test candidate. It is not the live website.
+
+          1. Extract this artifact.
+          2. Open a terminal in the extracted folder (the folder containing index.html).
+          3. Run: python3 -m http.server 8000
+             On Windows: py -m http.server 8000
+          4. Open: http://localhost:8000/game/
+          5. Stop the server with Ctrl+C.
+
+          Test the candidate and report the PR number and commit SHA from the workflow run.
+          EOF
+      - name: Upload local PR preview artifact
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sand-remove-preview-pr-${{ github.event.pull_request.number }}
+          path: _preview/
+          if-no-files-found: error
+          retention-days: 14
       - name: Prepare GitHub Pages site
         if: github.event_name != 'pull_request'
         run: |
