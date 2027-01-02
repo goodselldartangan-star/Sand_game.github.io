@@ -121,3 +121,11 @@ The owner explicitly requested four workstreams:
 - PR #15: draft/open, head dc8578092a4a03851eeeaf16eb45fbd2a1856794; downloadable Alpha 0.8 preview artifact previously passed, but does not meet website-preview preference.
 - Existing Pages workflow deploys only on push to main. Keep production root isolated; PR workflows must not receive Pages write credentials for untrusted code.
 - Do not merge PR #4, #13, #14, or #15; no production deploy is authorized by the new task requests.
+
+
+### Latest coordination checkpoint — 2027-01-02
+- Four owner-requested tasks are recorded as issues #17–#20 and in the task board.
+- Preview architecture is being implemented in draft PR #13, branch `coordination/pr-preview-artifacts`, head `1967a703971f8bc308e22d736455688f215e9de2`. CI [#53247027579](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53247027579) is running. No preview was published. Owner approval is required to merge the infrastructure PR before the manual Pages publisher can be invoked.
+- Workflow Specialist GPT copy/paste handoff is posted on issue #18. Human owner must launch the temporary GPT; the coordinating GPT cannot launch a separate custom GPT from this chat.
+- Alpha 0.6 performance baseline completed on PR #14 head `00da52951b0cfd125440bbbcf8e2c6c134a88281`, run [#53246199385](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53246199385). Full measurements and CI/physical-device caveats are on issue #10. Keep issue open for physical device and representative long-session evidence.
+- GRAIN-003 prior-art first pass was added to `coordination/RESEARCH_REGISTER.md` and issue #20. Next is deterministic 3D fixtures and baseline characterization; no production simulation change has been made.
