@@ -112,10 +112,17 @@ try {
       sample.frameDeltaMs = visibleAt - resetFrameAt;
       return { warmup: false, reset, sample };
     }, { warmup });
-    return Promise.race([
-      evaluation,
-      delay(60_000).then(() => { throw new Error(`Benchmark sample ${index} exceeded 60 seconds.`); }),
-    ]);
+    let timeoutHandle;
+    try {
+      return await Promise.race([
+        evaluation,
+        new Promise((_, reject) => {
+          timeoutHandle = setTimeout(() => reject(new Error(`Benchmark sample ${index} exceeded 60 seconds.`)), 60_000);
+        }),
+      ]);
+    } finally {
+      clearTimeout(timeoutHandle);
+    }
   };
 
   // Warm-up samples use the same fixed-seed world as the measured samples.
