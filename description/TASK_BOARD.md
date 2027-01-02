@@ -43,7 +43,7 @@ Use OPEN, IN PROGRESS, BLOCKED, or DONE. Record owner and evidence when changing
 ## P1 — core simulation/gameplay improvements
 
 - [ ] GRAIN-003 — improve avalanche flow, contact support, heap stability, and tool-shaped excavation; profile before raising grain count.
-- [READY / NOT STARTED] PHYSICS-WATER-001 — [issue #16](../issues/16): implement deterministic sand-displaces-water behavior after Alpha 0.8 owner playtest; research existing games/studies/algorithms first; no dependency or broad solver rewrite by default.
+- [RESEARCH FIRST PASS DONE / IMPLEMENTATION BLOCKED] PHYSICS-WATER-001 — [issue #16](../issues/16): implement deterministic sand-displaces-water behavior after Alpha 0.8 owner playtest; research existing games/studies/algorithms first; no dependency or broad solver rewrite by default.
 - [ ] PERF-001 — profile frame time, draw calls, voxel updates, save/load, memory, and thermal behaviour on lower-end phones. Initial profiling is tracked by PERF-BASELINE-001.
 - [ ] TIDE-001 — changing waterline/tide level, wet sand, hole flooding, and shoreline interaction.
 - [ ] WORLD-CHUNK-001 — chunked terrain expansion and save streaming beyond current finite volume.
