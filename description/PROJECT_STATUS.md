@@ -47,7 +47,7 @@ PR #4 ([Alpha 0.8: deeper excavation, sand slumping, and water infiltration](../
 
 - [ ] [Issue #8 — research sprint](../issues/8): physics, optimization, public projects, datasets, and validation experiments.
 - [ ] [Issue #10 — PERF-BASELINE-001](../issues/10): measure current `main` without changing behavior.
-- [x] [Issue #11 — PR #4 QA follow-up](../issues/11): corrective implementation and technical QA PASS recorded in [draft PR #12](../pull/12); owner review/merge authorization remains pending.
+- [QA PASS / OWNER REVIEW] [Issue #11 — PR #4 QA follow-up](../issues/11): corrective implementation and technical QA PASS recorded in [draft PR #12](../pull/12); issue remains open pending owner review/merge authorization.
 - [ ] [Issue #9 — GRAIN-PERF-001](../issues/9): local change-set pipeline; implementation remains blocked pending PR #4 corrections, QA re-review, and owner approval.
 - [ ] Owner desktop and physical Android acceptance remain outstanding.
 
