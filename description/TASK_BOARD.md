@@ -30,8 +30,8 @@ Use OPEN, IN PROGRESS, BLOCKED, or DONE. Record owner and evidence when changing
 
 - [x] QA-PILOT-001 — [issue #6](../issues/6): independent review completed at PR #4 head `810d1f729c4260885352b3461502b91077053602`; verdict **NEEDS CHANGES**. See [QA findings](../issues/6#issuecomment-8295881972) and corrective [issue #11](../issues/11). PR #4 remains draft/unmerged.
 - [x] RESEARCH-001 — [issue #8](../issues/8): Simulation Architect research register and validation plan delivered and verified on `main`.
-- [BLOCKED / INCOMPLETE] PERF-BASELINE-001 — [issue #10](../issues/10): source/CI inspection delivered, but no measured 100-dig baseline; main browser smoke run #133 failed. Technical Lead to resolve the smoke failure and complete feasible benchmark capture before any implementation.
-- [MERGED / RE-QA PENDING] PR4-QA-FIX-001 — [issue #11](../issues/11): [PR #12](../pull/12) merged by owner authorization at `42c5870e2789c35acd9790cfd735d54caff92f6e`; verify full CI and obtain QA on updated PR #4 head before requesting PR #4 merge decision.
+- [BLOCKED / INCOMPLETE] PERF-BASELINE-001 — [issue #10](../issues/10): no measured 100-dig baseline yet; main run #53235993474 timed out waiting for mobile game boot at `browser-smoke.mjs:117`. Technical Lead to diagnose harness/boot failure and complete test-only benchmark capture.
+- [MERGED / RE-QA PENDING] PR4-QA-FIX-001 — [issue #11](../issues/11): [PR #12](../pull/12) merged by owner authorization at `42c5870e2789c35acd9790cfd735d54caff92f6e`; updated PR #4 CI [run #53236871688](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53236871688) is green. Remaining player-journey/device acceptance is not covered by the smoke.
 - [BLOCKED / DESIGN PREP] GRAIN-PERF-001 — [issue #9](../issues/9): preliminary exact-cell ChangeSet/ABI/overflow proposal documented; implementation waits for PR #4 final QA/owner merge decision, measured performance baseline, and owner-approved implementation contract.
 - [x] GPT-GOV-001 — [coordination files](../coordination/): GitHub-canonical handoff rule and minimal role+link startup prompt adopted in governance v1.1.0.
 
