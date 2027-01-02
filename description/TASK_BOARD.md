@@ -29,9 +29,9 @@ Use OPEN, IN PROGRESS, BLOCKED, or DONE. Record owner and evidence when changing
 ## P0 — current handoffs
 
 - [ ] QA-PILOT-001 — [issue #6](../issues/6): independently verify PR #4 at head `810d1f729c4260885352b3461502b91077053602`; latest full CI run #53190512062 is green. No merge/deploy until QA verdict and owner approval.
-- [ ] RESEARCH-001 — [issue #8](../issues/8): simulation/renderer research, source/license inspection, technique comparison, validation plan.
+- [OPEN] RESEARCH-001 — [issue #8](../issues/8): simulation/renderer research, source/license inspection, technique comparison, validation plan.
 - [ ] PERF-BASELINE-001 — [issue #10](../issues/10): benchmark current main without changing simulation behavior.
-- [ ] GRAIN-PERF-001 — [issue #9](../issues/9): local edit/change-set pipeline; implementation base awaits QA verdict on PR #4 and owner approval.
+- [BLOCKED] GRAIN-PERF-001 — [issue #9](../issues/9): implementation base awaits QA verdict on PR #4 and owner approval; design/interface preparation may proceed.
 - [ ] GPT-GOV-001 — [coordination files](../coordination/): owner-editable roles/startups/workflow; pilot the handoff process and refine from evidence.
 
 ## P1 — core simulation/gameplay improvements
