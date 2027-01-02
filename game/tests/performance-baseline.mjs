@@ -131,6 +131,19 @@ try {
     if ((i + 1) % 5 === 0) console.log(`Completed ${i + 1}/10 warm-up digs.`);
   }
 
+  // Sample actual requestAnimationFrame intervals independently from the
+  // edit-to-next-visible-frame latency measured for each operation below.
+  await page.evaluate(() => {
+    const sampler = { last: null, deltas: [], rafId: 0 };
+    const tick = timestamp => {
+      if (sampler.last !== null) sampler.deltas.push(timestamp - sampler.last);
+      sampler.last = timestamp;
+      sampler.rafId = requestAnimationFrame(tick);
+    };
+    window.__SAND_REMOVE_FRAME_SAMPLER__ = sampler;
+    sampler.rafId = requestAnimationFrame(tick);
+  });
+
   for (let i = 0; i < 100; i++) {
     const result = await evaluateSample(false, i + 1);
     world = result.reset;
@@ -145,6 +158,14 @@ try {
       }, null, 2));
     }
   }
+
+  const frameTimesMs = await page.evaluate(() => {
+    const sampler = window.__SAND_REMOVE_FRAME_SAMPLER__;
+    if (!sampler) return [];
+    cancelAnimationFrame(sampler.rafId);
+    delete window.__SAND_REMOVE_FRAME_SAMPLER__;
+    return sampler.deltas;
+  });
 
   const result = await page.evaluate(() => {
     const api = window.__SAND_REMOVE_TEST__;
@@ -169,7 +190,7 @@ try {
   result.world = world;
   result.warmupCount = 10;
   result.samples = samples;
-  result.frameTimesMs = samples.map(sample => sample.frameDeltaMs);
+  result.frameTimesMs = frameTimesMs;
 
   assert.equal(result.samples.length, 100, 'Exactly 100 measured digs must complete.');
   assert.ok(result.samples.every(sample => sample.amount > 0), 'Every measured dig must remove at least one grain.');
