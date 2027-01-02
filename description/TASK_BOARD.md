@@ -32,7 +32,7 @@ Use OPEN, IN PROGRESS, BLOCKED, or DONE. Record owner and evidence when changing
 - [OPEN] RESEARCH-001 — [issue #8](../issues/8): simulation/renderer research, source/license inspection, technique comparison, validation plan.
 - [OPEN / READY FOR HANDOFF] PERF-BASELINE-001 — [issue #10](../issues/10): Renderer / Performance Specialist to benchmark current `main` only, without changing simulation behavior. Owner launches the temporary GPT using the canonical issue link.
 - [QA PASS / OWNER REVIEW] PR4-QA-FIX-001 — [issue #11](../issues/11): corrections are in [draft PR #12](../pull/12); technical QA PASS recorded on head `7972c1002169a21563c51f727d0839492abf3123`, CI run [#53234082706](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53234082706) green. Owner approval is still required before merging PR #12; PR #4 remains draft/unmerged.
-- [BLOCKED] GRAIN-PERF-001 — [issue #9](../issues/9): implementation base awaits PR #4 fixes, QA re-review, and owner approval; design/interface preparation may proceed.
+- [BLOCKED / DESIGN PREP] GRAIN-PERF-001 — [issue #9](../issues/9): preliminary exact-cell ChangeSet/ABI/overflow proposal documented; implementation waits for owner approval of the PR #4 corrective path, final QA on the resulting PR #4 head, benchmark evidence, and an approved implementation contract.
 - [x] GPT-GOV-001 — [coordination files](../coordination/): GitHub-canonical handoff rule and minimal role+link startup prompt adopted in governance v1.1.0.
 
 ## P1 — core simulation/gameplay improvements
