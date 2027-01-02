@@ -50,3 +50,16 @@
 - QA result: **BLOCKED / NEEDS MORE EVIDENCE**. No live excavation-to-water journey, disconnected-cavity negative test, player-driven sale, desktop/mobile input interaction, landscape check, FPS/frame-time/memory/soak observation, or physical Android test was performed. Settling, inventory and water behavior have narrow automated/code evidence only; portrait is layout-only evidence.
 - No confirmed product defect was asserted. The blocker is missing acceptance evidence, not a reported failure.
 - Updated `TASK_BOARD.md` to record QA-PILOT-002 as BLOCKED and link the durable report. PR #4 and PR #5 remain unmerged; no game source, PR state or deployment was changed.
+
+
+## GPT Project System v0.3 and SAND REMOVE vision draft — 2027-01-01
+
+- Added `GPT_TAKEOVER_PROTOCOL.md`: a new GPT can assume an active task from repository evidence alone, reconcile progress, check ownership, post a GitHub takeover acknowledgement and continue from the last verified checkpoint.
+- Added `GPT_SESSION_TAKEOVER_CHECKLIST.md` with a reusable acknowledgement and startup prompt.
+- Added `GPT_PROJECT_SETUP.md` to standardize setup of the project brain, vision, architecture, team, tasks, handoffs and workflow validation.
+- Added `PROJECT_VISION.md` as a working product vision: mobile-first first-person excavation sandbox, tactile digging, believable sand, water/terrain interaction, exploration/discovery, progression and performance guardrails. Explicitly separates current Alpha 0.6 capabilities from future ideas and owner decisions.
+- Studied the owner-provided [Every Last Grain Mana listing](https://mana.gs/game/every-last-grain): it describes 1–4 player co-op, desktop browser keyboard/mouse, starting with one-grain pickup, resource return/processing/sale, tool/carrier progression toward machines, and buried discoveries. Captured transferable design patterns in the vision without proposing to copy its content or implementation. The direct play URL requires JavaScript; the public listing provided the accessible description.
+- Updated `description/README.md`, `TASK_BOARD.md` and `NEXT_GPT_HANDOFF.md` to make vision and takeover docs part of the standard read order.
+- Added owner-review task GAME-VISION-001, workflow takeover pilot GPT-SYSTEM-008, and separate research task RESEARCH-GAME-001.
+- Documentation-only changes on `work/gpt-project-layout-system`. No game source changed, no PR merged, no deployment initiated.
+- PR #5 remains open and draft; latest head is to be rechecked before any review/merge. The vision is explicitly a draft pending owner confirmation; no unresolved design choices have been silently treated as approved.
