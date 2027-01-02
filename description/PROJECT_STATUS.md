@@ -99,3 +99,12 @@ The owner asked the Technical Lead to continue four workstreams:
 - [Issue #20 — GRAIN-003](../issues/20): research-first granular avalanche/contact-support/heap-stability improvements in a separate candidate branch.
 
 Live state at handoff: PR #4 draft Alpha 0.8 head 42c5870e2789c35acd9790cfd735d54caff92f6e; PR #13 draft artifact-only preview workflow; PR #14 draft test-only baseline head 00da52951b0cfd125440bbbcf8e2c6c134a88281, CI run [#53246199385](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53246199385) running its deterministic 100-dig benchmark after JS/Blood/WASM/browser checks passed; PR #15 draft ZIP preview. No merge/deploy authorized.
+
+
+## Technical Lead checkpoint — 2027-01-02 04:52 UTC
+
+- Added the restartable Technical Lead startup message: [coordination/STARTUP_MESSAGE_TECHNICAL_LEAD.md](../coordination/STARTUP_MESSAGE_TECHNICAL_LEAD.md).
+- PR #13 is no longer draft: it is **Ready for review**, open, unmerged, and mergeable at exact head `14ce431006fa9bdb411126c4a1eae13307a1f383`. Exact-head CI [#53248084848](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53248084848) passed. The run validates PR build and artifact preparation only; no Pages publisher has run and no website preview exists yet. Owner approval is required before merge/first publication.
+- Issue #18 Workflow Specialist and issue #20 Granular Simulation Specialist handoffs are prepared and posted. Both are waiting for the human owner to launch separate temporary GPT sessions; this coordinator cannot instantiate those GPTs. Their first tasks are research/analysis and fixture design only.
+- Issue #19 remains blocked on owner-approved merge and end-to-end verification of PR #13.
+- No gameplay code was changed, no gameplay PR merged, and no preview or production deployment was published in this checkpoint.
