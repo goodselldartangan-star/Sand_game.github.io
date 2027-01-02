@@ -55,7 +55,8 @@ This repository must be sufficient to resume work in a completely fresh GPT sess
 - **Issue:** [#9 GRAIN-PERF-001](../issues/9)
 - **Role:** Technical Lead (coordinate with Simulation and Renderer specialists)
 - **Dependency:** implementation remains blocked pending PR #4 fixes, QA re-review, and owner approval. Design/interface preparation may proceed without changing production behavior.
-- **Next action:** define exact Blood-to-JS change-set contract, ABI/versioning and overflow semantics; coordinate single file owners.
+- **Design checkpoint:** preliminary exact-cell ChangeSet/ABI/overflow proposal is recorded in [issue #9](../issues/9); no production implementation is authorized yet.
+- **Next action:** validate the proposal against issue #10 benchmark evidence and the owner-approved post-PR-4 base; then obtain owner approval for the implementation contract and coordinate one owner per file/interface.
 - **Boundary:** preserve existing physics rules during the performance milestone.
 
 ### 5. PR #4 corrective work
