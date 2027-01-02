@@ -23,6 +23,13 @@ Version: 1.1.0
 - Record sources, access date, version/commit, license, relevance, limitations, and adoption decision in the research register.
 - A paper or demo is not proof that a technique fits this game's constraints.
 
+### Reuse and prior-art decision rule
+- Before inventing a system, algorithm, tool, or dependency, actively look for relevant scientific studies, existing games, open-source projects, physics engines, libraries, established algorithms, and production examples that could teach us or solve the problem.
+- Compare what already exists against this game's actual requirements, architecture, scale, performance budget, platform needs, and licensing. Prefer learning from, adapting, or reusing a suitable proven approach over building a custom replacement.
+- Do not introduce an engine, framework, library, service, or other dependency merely because it exists or is interesting. Recommend/integrate one only when a concrete project need justifies its costs and trade-offs.
+- Record useful references and the decision to adopt, adapt, prototype, or reject them in the research register when the investigation is substantial. Explain why a custom solution is necessary when suitable prior art is not a fit.
+- This is a research and engineering default, not permission to add dependencies, copy code, change architecture, or expand scope. Follow the existing license checks and owner-approval boundaries.
+
 ## Engineering constraints
 - Preserve the current Blood/WASM simulation authority unless an approved decision explicitly changes it.
 - Preserve material conservation and deterministic/reproducible behavior where required; add invariant tests when changing simulation behavior.
