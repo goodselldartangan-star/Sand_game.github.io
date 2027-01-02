@@ -40,6 +40,14 @@ Use OPEN, IN PROGRESS, BLOCKED, or DONE. Record owner and evidence when changing
 - [CI PASS / OWNER PLAYTEST] ALPHA08-PREVIEW-001 — [draft PR #15](../pull/15): CI [#53241486039](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53241486039) passed; artifact [18442861976](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53241486039/artifacts/18442861976) was downloaded and inspected. It contains the PR #4 Alpha 0.8 candidate plus built WASM and local-run instructions. Pages upload/deploy skipped. Owner playtest pending.
 - [CI PASS / OWNER REVIEW] GENERAL-PREVIEW-WORKFLOW — [draft PR #13](../pull/13): CI run #53237402899 passed and its artifact 18441046396 was inspected, but it represents Alpha 0.6. Keep separate from the one-off PR #15 Alpha 0.8 preview; owner approval is still required before merging PR #13.
 
+
+## P0 — owner-requested next work (2027-01-02)
+
+- [IN PROGRESS] PREVIEW-HOST-001 — [issue #17](../issues/17): isolated browser-playable GitHub Pages previews with immutable PR/commit paths, exact SHA provenance, race-safe publishing/cleanup, and no production-root mutation.
+- [READY FOR SPECIALIST GPT] GPT-WORKFLOW-001 — [issue #18](../issues/18): specialist study of multi-GPT delegation, role map, handoffs, GitHub-native workflow, security, and proven practices. Human owner launches the specialist GPT; Technical Lead reviews recommendations.
+- [BLOCKED ON #17] PLAYABLE-WEB-001 — [issue #19](../issues/19): publish a browser-playable Alpha 0.8 PR #4 preview and request owner gameplay feedback. Existing PR #15 ZIP does not satisfy the browser-only preference.
+- [IN PROGRESS — RESEARCH/TEST DESIGN] GRAIN-003 — [issue #20](../issues/20): improve avalanche flow, contact support, and heap stability in a separate candidate branch/PR after prior-art research and deterministic fixtures. Must not alter PR #4 in place or bundle issue #16.
+
 ## P1 — core simulation/gameplay improvements
 
 - [ ] GRAIN-003 — improve avalanche flow, contact support, heap stability, and tool-shaped excavation; profile before raising grain count.
