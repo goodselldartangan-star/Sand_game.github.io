@@ -74,3 +74,13 @@
 - Physics target is extremely believable real-sand behavior, optimized for smooth web performance across devices; visuals may be stylized.
 - Updated `PROJECT_VISION.md` and `DECISIONS.md`; marked GAME-VISION-001 DONE in `TASK_BOARD.md`.
 - Documentation-only updates on `work/gpt-project-layout-system`; no game source changes, merge or deployment.
+
+
+## GPT system kickoff — owner-approved vision and QA continuation — 2027-01-01
+
+- Confirmed the owner’s product direction: coastal Alpha/demo start; possible desert, mountain and dynamic multi-biome expansion; grain-by-grain terrain shaping and relocation; sand receiving/suction stations and paid transport; shovels, wagons, vehicles, vacuums and other equipment; potential future co-op; extremely believable sand behavior with web-wide performance optimization and stylized visuals.
+- Verified that `PROJECT_VISION.md` and `DECISIONS.md` already contain these owner-approved decisions and that GAME-VISION-001 is marked DONE.
+- Refreshed `NEXT_GPT_HANDOFF.md` with the approved vision, current implementation limits, exact PR #4 revision, takeover instructions and recommended work sequence.
+- Started the first live GPT-system task by posting QA-PILOT-003 takeover instructions to PR #4: https://github.com/goodselldartangan-star/Sand_game.github.io/pull/4#issuecomment-8294532190
+- QA-PILOT-003 is verification-only against exact head `810d1f729c4260885352b3461502b91077053602`; no production source edits, merge or deployment authorized.
+- Updated the task board to show QA-PILOT-003 READY. PR #5 remains open/draft; documentation changes remain on `work/gpt-project-layout-system`.
