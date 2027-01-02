@@ -41,13 +41,13 @@ PR #4 ([Alpha 0.8: deeper excavation, sand slumping, and water infiltration](../
 - Corrective work [PR #12](../pull/12) was merged into `work/deep-sand-water-physics` by explicit owner authorization at `42c5870e2789c35acd9790cfd735d54caff92f6e`.
 - Pre-merge CI [run #53234082706](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53234082706) passed: JS 12/12, Blood 23/23, compiled-WASM integration 14/14, and Chromium desktop/portrait WebGL smoke. Deployment was skipped.
 - PR #4 now points at the merge commit. Post-merge PR CI [run #53236871688](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53236871688) completed successfully: JS 14/14 on post-WASM rerun, Blood 23/23, compiled-WASM integration 14/14, Chromium WebGL smoke passed. Screenshot artifact [18441290338](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53236871688/artifacts/18441290338). Deployment skipped.
-- The earlier QA PASS covered PR #12's four corrective items at its head; the updated PR #4 head now has green automated CI, but this is not yet a full independent player-journey acceptance verdict on `42c5870e2789c35acd9790cfd735d54caff92f6e`. PR #4 remains draft/unmerged pending re-QA and a separate owner merge decision.
+- The four original corrective findings have matching code/test coverage on the updated head. Follow-up review found an additional unresolved owner-rule gap: settling only moves sand into air and does not displace water, contrary to issue #11's stated interaction rule. The smoke is not a player-driven dig → water → buyer/sell journey and does not test actual touch gestures. See [PR #4 QA note](../pull/4#issuecomment-8297256490). PR #4 remains draft/unmerged pending resolution and separate owner acceptance.
 
 ## Active workstreams
 
 - [x] [Issue #8 — research sprint](../issues/8): Simulation Architect delivered research register and validation plan.
-- [BLOCKED] [Issue #10 — PERF-BASELINE-001](../issues/10): source/CI inspection complete, but measurements remain outstanding; main browser smoke run #133 failed.
-- [MERGED / RE-QA PENDING] [Issue #11 — PR #4 QA follow-up](../issues/11): PR #12 merged by owner authorization; verify updated PR #4 head and full CI before owner decides PR #4 merge.
+- [BLOCKED] [Issue #10 — PERF-BASELINE-001](../issues/10): measurements remain outstanding; main Alpha 0.6 browser smoke run #53235993474 timed out during mobile boot after desktop passed. Draft [PR #14](../pull/14) adds diagnostic state capture and screenshots; validate it before running the 100-dig benchmark.
+- [IN PROGRESS / FOLLOW-UP REQUIRED] [Issue #11 — PR #4 QA follow-up](../issues/11): PR #12 merged by owner authorization; exact-head CI is green. Sand-displaces-water remains unresolved and full player-journey/touch acceptance is outstanding.
 - [ ] [Issue #9 — GRAIN-PERF-001](../issues/9): preliminary exact-cell ChangeSet/ABI/overflow proposal documented; implementation remains blocked pending owner approval/integration of PR #12, final QA confirmation on the resulting PR #4 head, benchmark evidence, and an approved implementation contract.
 - [ ] Owner desktop and physical Android acceptance remain outstanding.
 
@@ -67,9 +67,9 @@ PR #4 ([Alpha 0.8: deeper excavation, sand slumping, and water infiltration](../
 
 ## Next priority
 
-1. Verify post-merge CI run #53236871688 on PR #4 head `42c5870e2789c35acd9790cfd735d54caff92f6e` and inspect the corrective diff.
-2. Obtain/perform QA verification on this exact PR #4 head; keep PR #4 draft until the evidence gate is satisfied and the owner separately authorizes its merge.
-3. Resolve main browser smoke run #133 failure and complete issue #10's measured baseline without production behavior changes.
+1. Resolve the explicit sand-displaces-water rule and add regression coverage or obtain owner-approved deferral; continue PR #4 player-journey/touch QA. Keep PR #4 draft/unmerged.
+2. Owner reviews PR #13. If approved/merged, verify that the next PR #4 CI run creates an artifact for the exact Alpha 0.8 head.
+3. Validate PR #14's diagnostic harness, then resolve the Alpha 0.6 mobile smoke timeout and complete the 100-dig baseline without production behavior changes.
 4. Only after PR #4's final QA/owner decision and measured baseline, seek approval for GRAIN-PERF-001 implementation.
 5. For future player-facing changes, keep test candidates unmerged, automate feasible checks, and request owner feedback only where human judgment or physical hardware is needed.
 
@@ -79,5 +79,5 @@ PR #4 ([Alpha 0.8: deeper excavation, sand slumping, and water infiltration](../
 Owner preference is to test player-facing changes before finalization when feedback or testing could affect the result. GPTs should run feasible automated tests and prepare reproducible preview artifacts themselves. Owner feedback is reserved for subjective gameplay/design judgment, physical-device testing, access limitations, and explicit owner decisions.
 
 - Policy: `coordination/PROJECT_RULES.md` and `coordination/WORKFLOW.md`.
-- Preview artifact workflow proposal: [PR #13](../pull/13), currently draft and awaiting CI/artifact verification plus owner approval.
+- Preview artifact workflow: [PR #13](../pull/13), draft; CI passed and artifact [18441046396](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53237402899/artifacts/18441046396) was downloaded/inspected. It represents PR #13's Alpha 0.6 snapshot, not PR #4. Owner approval is still required before merge.
 - PR previews are downloadable local artifacts only; they must not deploy to or overwrite the live site.
