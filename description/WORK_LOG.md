@@ -63,3 +63,14 @@
 - Added owner-review task GAME-VISION-001, workflow takeover pilot GPT-SYSTEM-008, and separate research task RESEARCH-GAME-001.
 - Documentation-only changes on `work/gpt-project-layout-system`. No game source changed, no PR merged, no deployment initiated.
 - PR #5 remains open and draft; latest head is to be rechecked before any review/merge. The vision is explicitly a draft pending owner confirmation; no unresolved design choices have been silently treated as approved.
+
+
+## Owner-confirmed SAND REMOVE vision — 2027-01-01
+
+- Owner confirmed Alpha/demo begins in a beach/coastal world, with longer-term expansion into deserts, mountains and potentially a dynamic multi-biome world.
+- Core gameplay is grain-by-grain sand movement and terrain shaping: move individual grains, dig holes, build piles and reshape terrain.
+- Sand transport/collection systems (including suction) should move material to receiving areas for money; progression can include shovels, wagons, vehicles, vacuums and other devices.
+- Co-op is a potential future feature, not an Alpha requirement.
+- Physics target is extremely believable real-sand behavior, optimized for smooth web performance across devices; visuals may be stylized.
+- Updated `PROJECT_VISION.md` and `DECISIONS.md`; marked GAME-VISION-001 DONE in `TASK_BOARD.md`.
+- Documentation-only updates on `work/gpt-project-layout-system`; no game source changes, merge or deployment.
