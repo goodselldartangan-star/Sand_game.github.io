@@ -1,0 +1,169 @@
+name: Publish isolated SAND REMOVE PR preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful build-and-test workflow run ID for the PR
+        required: true
+        type: string
+      pr_number:
+        description: Open pull request number
+        required: true
+        type: string
+      head_sha:
+        description: Exact 40-character PR head commit SHA
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# Share the production Pages deployment lock. A preview publishes a complete
+# site snapshot, so it must serialize with production deployment.
+concurrency:
+  group: sand-remove-pages-refs/heads/main
+  cancel-in-progress: false
+
+jobs:
+  publish-preview:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+    steps:
+      - name: Check out current production site source
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Validate the successful same-repository PR run
+        id: validate
+        uses: actions/github-script@v7
+        env:
+          INPUT_RUN_ID: ${{ inputs.run_id }}
+          INPUT_PR_NUMBER: ${{ inputs.pr_number }}
+          INPUT_HEAD_SHA: ${{ inputs.head_sha }}
+        with:
+          script: |
+            const runId = Number(process.env.INPUT_RUN_ID);
+            const prNumber = Number(process.env.INPUT_PR_NUMBER);
+            const headSha = process.env.INPUT_HEAD_SHA;
+            if (!Number.isSafeInteger(runId) || runId <= 0) throw new Error('Invalid run_id');
+            if (!Number.isSafeInteger(prNumber) || prNumber <= 0) throw new Error('Invalid pr_number');
+            if (!/^[0-9a-f]{40}$/i.test(headSha)) throw new Error('head_sha must be a full 40-character SHA');
+
+            const { data: run } = await github.rest.actions.getWorkflowRun({
+              owner: context.repo.owner, repo: context.repo.repo, run_id: runId
+            });
+            if (run.event !== 'pull_request' || run.conclusion !== 'success') {
+              throw new Error('Source run must be a successful pull_request workflow run');
+            }
+            if (run.head_repository?.full_name !== context.repo.owner + '/' + context.repo.repo) {
+              throw new Error('Fork PR previews are not allowed');
+            }
+            if (run.head_sha !== headSha) throw new Error('Workflow run head SHA does not match requested SHA');
+
+            const { data: pr } = await github.rest.pulls.get({
+              owner: context.repo.owner, repo: context.repo.repo, pull_number: prNumber
+            });
+            if (pr.state !== 'open' || pr.base.ref !== 'main') throw new Error('PR must be open and target main');
+            if (pr.head.repo?.full_name !== context.repo.owner + '/' + context.repo.repo) {
+              throw new Error('Fork PR previews are not allowed');
+            }
+            if (pr.head.sha !== headSha) throw new Error('Requested SHA is not the current PR head');
+            if (pr.user.login !== context.repo.owner) {
+              throw new Error('Preview publishing is restricted to owner-authored PRs');
+            }
+
+            const artifactName = 'sand-remove-preview-pr-' + prNumber;
+            const { data: artifacts } = await github.rest.actions.listWorkflowRunArtifacts({
+              owner: context.repo.owner, repo: context.repo.repo, run_id: runId
+            });
+            const artifact = artifacts.artifacts.find(a => a.name === artifactName && !a.expired);
+            if (!artifact) throw new Error('Expected preview artifact not found in successful run');
+            core.setOutput('artifact_name', artifactName);
+            core.setOutput('pr_number', String(prNumber));
+            core.setOutput('head_sha', headSha);
+            core.setOutput('run_id', String(runId));
+            core.info('Validated owner-authored PR #' + prNumber + ' at ' + headSha + ' from run ' + runId);
+
+      - name: Download the exact run's PR preview artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ steps.validate.outputs.artifact_name }}
+          path: _candidate
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.validate.outputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Verify artifact provenance and expected game files
+        env:
+          EXPECTED_REPOSITORY: ${{ github.repository }}
+          EXPECTED_PR: ${{ steps.validate.outputs.pr_number }}
+          EXPECTED_HEAD_SHA: ${{ steps.validate.outputs.head_sha }}
+          EXPECTED_RUN_ID: ${{ steps.validate.outputs.run_id }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const manifest = JSON.parse(fs.readFileSync('_candidate/preview-manifest.json', 'utf8'));
+          const expected = {
+            repository: process.env.EXPECTED_REPOSITORY,
+            pullRequest: Number(process.env.EXPECTED_PR),
+            headSha: process.env.EXPECTED_HEAD_SHA,
+            runId: process.env.EXPECTED_RUN_ID,
+          };
+          for (const [key, value] of Object.entries(expected)) {
+            if (manifest[key] !== value) throw new Error('Preview manifest mismatch for ' + key);
+          }
+          for (const file of ['index.html', 'game/index.html', 'game/styles.css', 'game/wasm/sand_core.wasm']) {
+            if (!fs.existsSync('_candidate/' + file)) throw new Error('Preview is missing ' + file);
+          }
+          console.log('Verified preview manifest:', manifest);
+          NODE
+
+      - name: Assemble production root plus immutable preview path
+        env:
+          PREVIEW_PR: ${{ steps.validate.outputs.pr_number }}
+          PREVIEW_SHA: ${{ steps.validate.outputs.head_sha }}
+          PREVIEW_RUN: ${{ steps.validate.outputs.run_id }}
+        run: |
+          mkdir -p _site/game
+          cp index.html _site/index.html
+          cp game/index.html game/styles.css _site/game/
+          cp -R game/src game/wasm _site/game/
+
+          PREVIEW_DIR="_site/previews/pr-${PREVIEW_PR}/${PREVIEW_SHA}"
+          mkdir -p "$PREVIEW_DIR"
+          cp -R _candidate/. "$PREVIEW_DIR/"
+          cat > "$PREVIEW_DIR/index.html" <<EOF
+          <!doctype html>
+          <html lang="en">
+          <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SAND REMOVE PR #${PREVIEW_PR} preview</title>
+          <style>body{font:16px system-ui;background:#102b34;color:#f4f0df;margin:0;padding:2rem}main{max-width:760px;margin:auto}code{overflow-wrap:anywhere}a{color:#9ee6d3}small{color:#c6d6d3}</style></head>
+          <body><main><h1>SAND REMOVE — unmerged playtest</h1>
+          <p>This is a test preview, not the live game or a release.</p>
+          <p>Pull request: <a href="https://github.com/${GITHUB_REPOSITORY}/pull/${PREVIEW_PR}">#${PREVIEW_PR}</a></p>
+          <p>Tested PR head: <code>${PREVIEW_SHA}</code></p>
+          <p>Actions run: <a href="https://github.com/${GITHUB_REPOSITORY}/actions/runs/${PREVIEW_RUN}">#${PREVIEW_RUN}</a></p>
+          <p><a href="./game/">Launch playable candidate</a></p>
+          <small>Candidate content is isolated under this immutable commit path. Production root is assembled separately from main.</small>
+          </main></body></html>
+          EOF
+          printf '%s\n' "Preview for PR #${PREVIEW_PR} at ${PREVIEW_SHA}" > "$PREVIEW_DIR/PREVIEW.txt"
+          touch _site/.nojekyll
+
+      - name: Upload complete Pages site snapshot
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy preview snapshot
+        id: deployment
+        uses: actions/deploy-pages@v4
