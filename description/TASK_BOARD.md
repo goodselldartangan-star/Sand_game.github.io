@@ -43,10 +43,10 @@ Use OPEN, IN PROGRESS, BLOCKED, or DONE. Record owner and evidence when changing
 
 ## P0 — owner-requested next work (2027-01-02)
 
-- [IN PROGRESS] PREVIEW-HOST-001 — [issue #17](../issues/17): isolated browser-playable GitHub Pages previews with immutable PR/commit paths, exact SHA provenance, race-safe publishing/cleanup, and no production-root mutation.
-- [READY FOR SPECIALIST GPT] GPT-WORKFLOW-001 — [issue #18](../issues/18): specialist study of multi-GPT delegation, role map, handoffs, GitHub-native workflow, security, and proven practices. Human owner launches the specialist GPT; Technical Lead reviews recommendations.
-- [BLOCKED ON #17] PLAYABLE-WEB-001 — [issue #19](../issues/19): publish a browser-playable Alpha 0.8 PR #4 preview and request owner gameplay feedback. Existing PR #15 ZIP does not satisfy the browser-only preference.
-- [IN PROGRESS — RESEARCH/TEST DESIGN] GRAIN-003 — [issue #20](../issues/20): improve avalanche flow, contact support, and heap stability in a separate candidate branch/PR after prior-art research and deterministic fixtures. Must not alter PR #4 in place or bundle issue #16.
+- [IN PROGRESS — INFRASTRUCTURE PR READY FOR OWNER REVIEW] PREVIEW-HOST-001 — [issue #17](../issues/17): [draft PR #13](../pull/13), head `5bfb1a551e88815867c169a074339d0d78056043`, adds immutable PR/SHA preview paths, dedicated `preview-storage` branch, 14-day expiry/pruning, production-root preservation, and a shared Pages concurrency lock. Prior exact-head build [#53247051976](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53247051976) passed; updated exact-head run [#53247841842](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53247841842) pending. No website preview published; merge and first publication await owner approval.
+- [READY FOR SPECIALIST GPT] GPT-WORKFLOW-001 — [issue #18](../issues/18): copy/paste startup prompt posted; specialist study covers multi-GPT delegation, role map, handoffs, GitHub-native workflow, security, and proven practices. Human owner launches the specialist GPT; Technical Lead reviews recommendations.
+- [BLOCKED ON #17 OWNER-APPROVED MERGE] PLAYABLE-WEB-001 — [issue #19](../issues/19): publish browser-playable Alpha 0.8 PR #4 preview at its exact tested SHA and request owner gameplay feedback. Existing PR #15 ZIP does not satisfy the browser-only preference.
+- [IN PROGRESS — SPECIALIST HANDOFF READY] GRAIN-003 — [issue #20](../issues/20): prior-art first pass and current Blood/test baseline recorded; Granular Simulation Specialist GPT startup prompt posted. Next: deterministic fixture definitions and baseline characterization; no algorithm implementation until reviewed. Must not alter PR #4 in place or bundle issue #16.
 
 ## P1 — core simulation/gameplay improvements
 
