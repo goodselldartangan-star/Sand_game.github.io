@@ -38,13 +38,16 @@ PR #4 ([Alpha 0.8: deeper excavation, sand slumping, and water infiltration](../
 - Latest exact-head-associated CI: [run #53190512062](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53190512062) succeeded for the PR merge ref; the workflow checked out synthetic merge SHA `0b079fee5cfe308561f2e18c56f0680383119566`, not a standalone head-only checkout.
 - Independent QA review is complete: **NEEDS CHANGES**. See [issue #6 QA report](../issues/6#issuecomment-8295881972).
 - Main finding: water voxels can be highlighted as dig targets although Blood rejects them. Additional gaps concern connected/disconnected cavity tests, water footing semantics, and determinism/boundary/stability coverage.
-- Corrective work is tracked in [issue #11](../issues/11). Keep PR #4 draft/unmerged until corrections are made, QA re-review passes, and the owner approves.
+- Corrective work is implemented in [draft PR #12](../pull/12), targeting PR #4's branch. PR #12 head `7972c1002169a21563c51f727d0839492abf3123` is based on PR #4 head `810d1f729c4260885352b3461502b91077053602`.
+- [Actions run #53234082706](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53234082706) completed successfully: JS 12/12, Blood 23/23, compiled-WASM integration 14/14, and Chromium desktop/portrait WebGL smoke passed. Pages deployment was skipped.
+- A technical QA PASS for all four issue #11 corrections is recorded in PR #12's review. This does not authorize a merge. PR #12 and PR #4 remain open/draft/unmerged pending explicit owner approval.
+- After any owner-authorized PR #12 integration, re-check PR #4's exact head/base and CI before the owner decides whether PR #4 can merge.
 
 ## Active workstreams
 
 - [ ] [Issue #8 — research sprint](../issues/8): physics, optimization, public projects, datasets, and validation experiments.
 - [ ] [Issue #10 — PERF-BASELINE-001](../issues/10): measure current `main` without changing behavior.
-- [ ] [Issue #11 — PR #4 QA follow-up](../issues/11): correct water targeting and close the test/semantics gaps.
+- [x] [Issue #11 — PR #4 QA follow-up](../issues/11): corrective implementation and technical QA PASS recorded in [draft PR #12](../pull/12); owner review/merge authorization remains pending.
 - [ ] [Issue #9 — GRAIN-PERF-001](../issues/9): local change-set pipeline; implementation remains blocked pending PR #4 corrections, QA re-review, and owner approval.
 - [ ] Owner desktop and physical Android acceptance remain outstanding.
 
@@ -64,8 +67,8 @@ PR #4 ([Alpha 0.8: deeper excavation, sand slumping, and water infiltration](../
 
 ## Next priority
 
-1. Complete the narrow PR #4 corrections in issue #11.
-2. Obtain independent QA re-review on the corrected PR head.
-3. Capture the reproducible performance baseline on current main in parallel.
-4. After PR #4 QA re-review and owner approval, implement GRAIN-PERF-001 with unchanged physics rules.
+1. Owner reviews draft PR #12 and decides whether to authorize its merge into PR #4's branch; keep both PRs draft/unmerged until then.
+2. After any authorized integration, verify PR #4's exact head/base and CI; confirm QA against that resulting head.
+3. Capture the reproducible performance baseline on current main in parallel via issue #10.
+4. Only after the PR #4 gate and owner approval, begin GRAIN-PERF-001 with unchanged physics rules.
 5. Use the research sprint to inform the later avalanche/realism milestone.
