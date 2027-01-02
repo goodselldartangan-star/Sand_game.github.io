@@ -28,25 +28,35 @@ Use OPEN, IN PROGRESS, BLOCKED, or DONE. Record owner and evidence when changing
 
 ## P0 — current handoffs
 
-- [x] QA-PILOT-001 — [issue #6](../issues/6): independent review completed at PR #4 head `810d1f729c4260885352b3461502b91077053602`; verdict **NEEDS CHANGES**. See [QA findings](../issues/6#issuecomment-8295881972) and corrective [issue #11](../issues/11). PR #4 remains draft/unmerged.
-- [x] RESEARCH-001 — [issue #8](../issues/8): Simulation Architect research register and validation plan delivered and verified on `main`.
-- [BLOCKED / INCOMPLETE] PERF-BASELINE-001 — [issue #10](../issues/10): no measured 100-dig baseline yet. Main run #53235993474 timed out on the mobile boot wait after desktop passed. Draft [PR #14](../pull/14), head `50867fa53f9259379e58403d7feae44bfd553c44`, adds test-only timeout and explicit-error diagnostics/screenshots; CI run #53238756588 failed only at mobile browser smoke; post-timeout diagnostics show the game snapshot ready with WebGL 2, 72,357 grains, 45 draw calls, 1,459,798 triangles, no browser errors, but loading overlay text still says starting. Inconclusive readiness/scheduling/main-thread issue. Screenshot artifact 18441448593 uploaded. Refine timestamped readiness/overlay diagnostics, rerun, then benchmark.
-- [IN PROGRESS / FOLLOW-UP REQUIRED] PR4-QA-FIX-001 — [issue #11](../issues/11): [PR #12](../pull/12) merged by owner authorization at `42c5870e2789c35acd9790cfd735d54caff92f6e`; exact-head PR #4 CI [run #53236871688](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53236871688) is green. Four original findings have code/tests, but sand-settling still treats water as an immovable barrier despite the owner requirement that sand displace water. Player-journey/touch acceptance also remains.
-- [BLOCKED / DESIGN PREP] GRAIN-PERF-001 — [issue #9](../issues/9): preliminary exact-cell ChangeSet/ABI/overflow proposal documented; implementation waits for PR #4 final QA/owner merge decision, measured performance baseline, and owner-approved implementation contract.
+- [x] QA-PILOT-001 — [issue #6](../issues/6) CLOSED: the original NEEDS CHANGES findings at `810d1f7` were corrected in PR #12, merged by owner authorization, and re-reviewed on PR #4 head `42c5870e2789c35acd9790cfd735d54caff92f6e`; exact-head CI [#53236871688](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53236871688) passed. Four corrective items are complete; later sand-water displacement is separately tracked in issue #16.
+- [x] RESEARCH-001 — [issue #8](../issues/8) CLOSED: Simulation Architect research register and validation plan delivered on `main`; no engine/dependency adopted. [Issue #7](../issues/7) technical takeover investigation is also complete and closed.
+- [IN PROGRESS] PERF-BASELINE-001 — [issue #10](../issues/10): timestamped Node-side boot polling passed Alpha 0.6 desktop/portrait smoke in [run #53240702174](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53240702174). Draft [PR #14](../pull/14), head `c12f2c2aa4b1290d1e37826d2e4ec44cfee481a2`, adds a test-only deterministic benchmark (10 warm-ups + 100 fixed-seed digs) and component/frame/save timings. CI [#53241790744](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53241790744) passed JS/Blood/WASM/browser smoke; benchmark step is running. No timing result claimed yet.
+- [x] PR4-QA-FIX-001 — [issue #11](../issues/11) CLOSED: four original corrective findings are implemented and exact-head CI is green. Owner agreed to defer sand-water displacement to [issue #16](../issues/16), a separate required physics milestone. PR #4 remains draft for owner playtest and separate merge approval.
+- [BLOCKED / DESIGN PREP] GRAIN-PERF-001 — [issue #9](../issues/9): preliminary exact-cell ChangeSet/ABI/overflow proposal documented; implementation waits for the measured Alpha 0.6 baseline, owner playtest/decision on PR #4, and owner-approved implementation contract.
 - [x] GPT-GOV-001 — [coordination files](../coordination/): GitHub-canonical handoff rule and minimal role+link startup prompt adopted in governance v1.1.0.
 
 ## P0 — testing workflow
 
-- [CI PASS / OWNER REVIEW] PREVIEW-ARTIFACT-001 — [PR #13](../pull/13): CI run #53237402899 passed and artifact 18441046396 was downloaded/inspected (static site, JS, CSS, WASM, README). This artifact is PR #13's Alpha 0.6 snapshot, not PR #4. Draft pending owner approval; deploy skipped.
+- [CI PASS / OWNER PLAYTEST] ALPHA08-PREVIEW-001 — [draft PR #15](../pull/15): CI [#53241486039](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53241486039) passed; artifact [18442861976](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53241486039/artifacts/18442861976) was downloaded and inspected. It contains the PR #4 Alpha 0.8 candidate plus built WASM and local-run instructions. Pages upload/deploy skipped. Owner playtest pending.
+- [CI PASS / OWNER REVIEW] GENERAL-PREVIEW-WORKFLOW — [draft PR #13](../pull/13): CI run #53237402899 passed and its artifact 18441046396 was inspected, but it represents Alpha 0.6. Keep separate from the one-off PR #15 Alpha 0.8 preview; owner approval is still required before merging PR #13.
 
 ## P1 — core simulation/gameplay improvements
 
 - [ ] GRAIN-003 — improve avalanche flow, contact support, heap stability, and tool-shaped excavation; profile before raising grain count.
+- [READY / NOT STARTED] PHYSICS-WATER-001 — [issue #16](../issues/16): implement deterministic sand-displaces-water behavior after Alpha 0.8 owner playtest; research existing games/studies/algorithms first; no dependency or broad solver rewrite by default.
 - [ ] PERF-001 — profile frame time, draw calls, voxel updates, save/load, memory, and thermal behaviour on lower-end phones. Initial profiling is tracked by PERF-BASELINE-001.
 - [ ] TIDE-001 — changing waterline/tide level, wet sand, hole flooding, and shoreline interaction.
 - [ ] WORLD-CHUNK-001 — chunked terrain expansion and save streaming beyond current finite volume.
 - [ ] UNDERGROUND-001 — tunnels/overhangs with sensible collapse and player collision.
 - [ ] GAME-002 — first contract/challenge with Blood-owned reward logic.
+
+## Repository review queue
+
+- [OWNER TRIAGE] [PR #2](../pull/2) is an older Alpha 0.5 proposal targeting `main`; it is still open and not mergeable. Do not merge blindly; decide whether it is superseded by the current mainline.
+- [OWNER REVIEW] [PR #5](../pull/5) is the GPT project-layout documentation proposal targeting the PR #4 branch; it remains draft and is separate from the live coordination docs now on `main`.
+- [OWNER REVIEW] [PR #13](../pull/13) is the general preview-artifact workflow; [PR #15](../pull/15) is the temporary Alpha 0.8 artifact path.
+- [IN PROGRESS] [PR #14](../pull/14) contains test-only Alpha 0.6 boot diagnostics and the 100-dig benchmark harness.
+- [OWNER PLAYTEST] [PR #4](../pull/4) is the Alpha 0.8 game candidate; keep draft/unmerged until feedback and explicit owner decision.
 
 ## P2 — expansion
 
