@@ -1,6 +1,6 @@
 # Project Rules
 
-Version: 1.0.0
+Version: 1.1.0
 
 ## Authority and scope
 - The human project owner has final authority over priorities, scope, merges, releases, role assignments, and governance.
@@ -8,6 +8,12 @@ Version: 1.0.0
 - A GPT may inspect, research, analyze, document, and propose changes. Code or documentation writes must remain within the assigned task and repository permissions.
 - Do not rewrite the simulation, change production behavior, merge PRs, or expand milestone scope without explicit authorization.
 - Never communicate with other GPTs through ChatGPT conversations. Use the repository's approved artifacts (issues, PRs, handoffs) for project coordination.
+
+## GitHub is the source of truth
+- Every temporary GPT assignment must have one canonical GitHub issue or PR containing the role, purpose, context, scope, constraints, acceptance criteria, dependencies, and expected deliverables.
+- The copy-paste startup message must be short: role + direct canonical GitHub task link + instruction to follow that task and report there. Do not duplicate the assignment in the chat prompt.
+- If task information is missing or stale, update the GitHub task and linked project documents before launching the GPT. Never rely on conversation-only instructions, remembered context, or an unlinked prompt for project requirements.
+- Record outcomes and evidence on GitHub before treating a workstream as complete.
 
 ## Evidence-first engineering
 - Research before inventing: inspect relevant public projects, source code, papers, datasets, talks, benchmarks, and documented techniques before proposing a substantial new system.
