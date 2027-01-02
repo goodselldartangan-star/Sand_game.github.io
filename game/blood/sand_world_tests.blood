@@ -39,6 +39,22 @@ test "shovel removes two adjacent voxels while respecting remaining bag space" {
     assert state.removed == 2
 }
 
+
+test "shovel never removes or collects adjacent water cells" {
+    let state = GameState.new()
+    state.capacity = 5
+    state.tool_level = 1
+    let cells = Vec.filled<u8>(8 * 8 * 8, 0)
+    let target: u64 = (2 * 8 + 2) * 8 + 2
+    cells[target] = 1
+    cells[target + 1] = 2
+    assert dig_world_grain(mut state, mut cells, 8, 8, 8, 2, 2, 2) == 1
+    assert cells[target] == 0
+    assert cells[target + 1] == 2
+    assert state.grains == 1
+    assert count_world_grains(cells) == 0
+}
+
 test "water moves a thin shoreline band while conserving sand grains" {
     let cells = Vec.filled<u8>(8 * 8 * 8, 0)
     for x in 0..8 {
@@ -51,6 +67,33 @@ test "water moves a thin shoreline band while conserving sand grains" {
     let moved = water_step(mut cells, 8, 8, 8, 3, 0)
     assert moved > 0
     assert count_world_grains(cells) == before
+    assert cells[(6 * 8 + 2) * 8] == 2
+}
+
+test "water infiltration alternates scan phase without consuming sand" {
+    let first = Vec.filled<u8>(8 * 8 * 8, 0)
+    let second = Vec.filled<u8>(8 * 8 * 8, 0)
+    for x in 0..8 {
+        for z in 3..6 {
+            first[(3 * 8 + z) * 8 + x] = 1
+            first[(4 * 8 + z) * 8 + x] = 1
+            second[(3 * 8 + z) * 8 + x] = 1
+            second[(4 * 8 + z) * 8 + x] = 1
+        }
+    }
+    let sand_before = count_world_grains(first)
+    assert water_step(mut first, 8, 8, 8, 6, 0) > 0
+    assert water_step(mut second, 8, 8, 8, 6, 1) > 0
+    assert count_world_grains(first) == sand_before
+    assert count_world_grains(second) == sand_before
+    let first_water: u32 = 0
+    let second_water: u32 = 0
+    for i in 0..first.len() {
+        if first[i] == 2 { first_water += 1 }
+        if second[i] == 2 { second_water += 1 }
+    }
+    assert first_water > 0
+    assert second_water > 0
 }
 
 test "local grain settling moves floating grains without changing their count" {
@@ -62,4 +105,145 @@ test "local grain settling moves floating grains without changing their count" {
     assert count_world_grains(cells) == 1
     let settled_index: u64 = (1 * 6 + 3) * 6 + 3
     assert cells[settled_index] == 1
+}
+
+
+test "settling conserves sand and treats water as an immovable barrier" {
+    let cells = Vec.filled<u8>(6 * 8 * 6, 0)
+    let water_at: u64 = (2 * 6 + 3) * 6 + 3
+    let grain_at: u64 = (4 * 6 + 3) * 6 + 3
+    cells[water_at] = 2
+    cells[grain_at] = 1
+    let before = count_world_grains(cells)
+    settle_world_grains(mut cells, 6, 8, 6, 3, 3, 2, 8)
+    assert cells[water_at] == 2
+    assert count_world_grains(cells) == before
+}
+
+test "water step safely rejects a truncated voxel volume" {
+    let cells = Vec.filled<u8>(12, 0)
+    assert water_step(mut cells, 8, 8, 8, 3, 0) == 0
+}
+
+
+test "settling alternates diagonal preference toward positive X" {
+    let cells = Vec.filled<u8>(6 * 6 * 6, 0)
+    cells[(0 * 6 + 2) * 6 + 2] = 1
+    cells[(1 * 6 + 2) * 6 + 2] = 1
+    assert settle_world_grains(mut cells, 6, 6, 6, 2, 2, 1, 1) == 1
+    assert cells[(0 * 6 + 2) * 6 + 3] == 1
+}
+
+test "settling alternates diagonal preference toward negative X" {
+    let cells = Vec.filled<u8>(6 * 6 * 6, 0)
+    cells[(0 * 6 + 2) * 6 + 3] = 1
+    cells[(1 * 6 + 2) * 6 + 3] = 1
+    assert settle_world_grains(mut cells, 6, 6, 6, 3, 2, 1, 1) == 1
+    assert cells[(0 * 6 + 2) * 6 + 2] == 1
+}
+
+
+test "sea-connected cavity fills while a disconnected cavity stays dry" {
+    let width: u32 = 8
+    let height: u32 = 8
+    let depth: u32 = 8
+    let cells = Vec.filled<u8>(width.to_u64() * height.to_u64() * depth.to_u64(), 1)
+    // One narrow empty corridor reaches the sea at shore_z; a separate void
+    // remains completely enclosed by sand.
+    for z in 2..6 {
+        cells[volume_index(width, depth, 3, 2, z.to_u32())] = 0
+    }
+    cells[volume_index(width, depth, 5, 2, 2)] = 0
+    let sand_before = count_world_grains(cells)
+    let moved: u32 = 1
+    let rounds: u32 = 0
+    while moved > 0 && rounds < 12 {
+        moved = water_step(mut cells, width, height, depth, 6, rounds)
+        rounds += 1
+    }
+    assert rounds < 12
+    for z in 2..6 {
+        assert cells[volume_index(width, depth, 3, 2, z.to_u32())] == 2
+    }
+    assert cells[volume_index(width, depth, 5, 2, 2)] == 0
+    assert count_world_grains(cells) == sand_before
+    // Every cell not deliberately carved out must remain sand or become
+    // water only within the connected corridor.
+    for y in 0..height {
+        for z in 0..depth {
+            for x in 0..width {
+                let at = volume_index(width, depth, x, y, z)
+                let corridor = x == 3 && y == 2 && z >= 2 && z < 6
+                let isolated = x == 5 && y == 2 && z == 2
+                if !corridor && !isolated {
+                    assert cells[at] == 1
+                }
+            }
+        }
+    }
+}
+
+test "water never contributes to player surface height or footing" {
+    let cells = Vec.filled<u8>(8 * 8 * 8, 0)
+    cells[volume_index(8, 8, 2, 1, 2)] = 1
+    cells[volume_index(8, 8, 2, 2, 2)] = 2
+    cells[volume_index(8, 8, 2, 5, 2)] = 2
+    cells[volume_index(8, 8, 5, 3, 5)] = 2
+    assert world_surface_height(cells, 8, 8, 8, 2, 2) == 2
+    assert world_surface_height(cells, 8, 8, 8, 5, 5) == 0
+}
+
+test "identical water inputs produce identical complete voxel volumes" {
+    let first = Vec.filled<u8>(8 * 8 * 8, 1)
+    let second = Vec.filled<u8>(8 * 8 * 8, 1)
+    for z in 2..6 {
+        first[volume_index(8, 8, 3, 2, z.to_u32())] = 0
+        second[volume_index(8, 8, 3, 2, z.to_u32())] = 0
+    }
+    for phase in 0..8 {
+        water_step(mut first, 8, 8, 8, 6, phase.to_u32())
+        water_step(mut second, 8, 8, 8, 6, phase.to_u32())
+    }
+    for i in 0..first.len() {
+        assert first[i] == second[i]
+    }
+}
+
+test "identical edge and corner settling inputs produce identical complete volumes" {
+    let first = Vec.filled<u8>(7 * 7 * 7, 0)
+    let second = Vec.filled<u8>(7 * 7 * 7, 0)
+    first[volume_index(7, 7, 0, 6, 0)] = 1
+    first[volume_index(7, 7, 6, 6, 6)] = 1
+    first[volume_index(7, 7, 0, 6, 6)] = 1
+    first[volume_index(7, 7, 6, 6, 0)] = 1
+    second[volume_index(7, 7, 0, 6, 0)] = 1
+    second[volume_index(7, 7, 6, 6, 6)] = 1
+    second[volume_index(7, 7, 0, 6, 6)] = 1
+    second[volume_index(7, 7, 6, 6, 0)] = 1
+    let before = count_world_grains(first)
+    settle_world_grains(mut first, 7, 7, 7, 0, 0, 6, 8)
+    settle_world_grains(mut second, 7, 7, 7, 0, 0, 6, 8)
+    assert count_world_grains(first) == before
+    assert count_world_grains(second) == before
+    for i in 0..first.len() {
+        assert first[i] == second[i]
+    }
+}
+
+test "repeated edge relaxation conserves sand and terminates" {
+    let cells = Vec.filled<u8>(7 * 7 * 7, 0)
+    cells[volume_index(7, 7, 0, 6, 0)] = 1
+    cells[volume_index(7, 7, 6, 6, 6)] = 1
+    cells[volume_index(7, 7, 0, 6, 6)] = 1
+    cells[volume_index(7, 7, 6, 6, 0)] = 1
+    let before = count_world_grains(cells)
+    let moved: u32 = 1
+    let rounds: u32 = 0
+    while moved > 0 && rounds < 24 {
+        moved = settle_world_grains(mut cells, 7, 7, 7, 0, 0, 6, 2)
+        rounds += 1
+    }
+    assert rounds < 24
+    assert moved == 0
+    assert count_world_grains(cells) == before
 }

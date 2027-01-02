@@ -192,7 +192,7 @@ function dig() {
     notice('No removable grain at that point.');
     return;
   }
-  core.worldSettle(target.x, target.z, 6, 2);
+  core.worldSettle(target.x, target.z, 12, 8);
   const shoreCell = Math.floor(WORLD_CONFIG.shorelineZ / WORLD_CONFIG.cellSize + WORLD_CONFIG.depth * 0.5);
   core.worldWaterStep(shoreCell, waterPhase++);
   scene3d.playDig();

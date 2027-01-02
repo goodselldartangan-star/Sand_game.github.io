@@ -54,6 +54,8 @@ try {
     if (!testApi) return false;
     return testApi.getSnapshot().ready || document.querySelector('#loading-detail')?.classList.contains('error');
   }, null, { timeout: 90_000 });
+  const bootCheck = await page.evaluate(() => ({ snapshot: window.__SAND_REMOVE_TEST__?.getSnapshot(), loadingError: document.querySelector('#loading-detail')?.textContent }));
+  assert.equal(bootCheck.snapshot?.ready, true, 'The game must boot before WebGL assertions: ' + bootCheck.loadingError);
   await page.waitForFunction(() => {
     const stats = window.__SAND_REMOVE_TEST__?.getRenderSnapshot();
     return stats && stats.drawCalls > 0 && stats.triangles > 0;
@@ -63,6 +65,7 @@ try {
   assert.equal(initial.ready, true, 'Blood WASM and the Three.js scene must finish booting.');
   assert.ok(initial.grainCount > 1_000, `Expected a populated Blood grain volume, got ${initial.grainCount}.`);
 
+  await page.waitForFunction(() => window.__SAND_REMOVE_TEST__.getRenderSnapshot().waterCellInstances > 0, null, { timeout: 15_000 });
   const render = await page.evaluate(() => window.__SAND_REMOVE_TEST__.getRenderSnapshot());
   assert.equal(render.backend, 'WebGL', 'The visible game must use the WebGL renderer.');
   assert.match(render.version, /WebGL/i, 'A real WebGL context must be active.');
@@ -74,6 +77,7 @@ try {
   assert.ok(render.grainInstances > 1_000, 'The Three.js scene must contain thousands of individual grain instances.');
   assert.ok(render.drawCalls > 0 && render.triangles > 0, 'Three.js must submit actual 3D geometry to WebGL.');
   assert.equal(render.shorelinePresent, true, 'A visible beach/ocean scene must include the shoreline and animated water surface.');
+  assert.ok(render.waterCellInstances > 0, 'Water from the sea must occupy visible empty voxel cells at the shoreline.');
   assert.ok(render.wetSandGrainInstances > 0, 'Individual grains near the waterline must receive a damp-sand tint.');
   assert.ok(render.wetSandSampleLightness < render.wetSandReferenceLightness,
     'Damp shoreline grains must be darker than their dry-sand shading baseline.');
@@ -100,8 +104,9 @@ try {
   const afterRender = await page.evaluate(() => window.__SAND_REMOVE_TEST__.getRenderSnapshot());
   assert.equal(afterRender.grainInstances, afterDig.grainCount, 'The Three.js instances must match Blood occupancy after removal.');
   await page.screenshot({ path: 'test-results/three-dimensional-sand-after-dig.png' });
+  await page.close(); // Release the desktop WebGL context before creating the mobile viewport.
 
-    const mobilePage = await browser.newPage({
+  const mobilePage = await browser.newPage({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
     isMobile: true,
@@ -114,7 +119,13 @@ try {
   });
   const mobileResponse = await mobilePage.goto(`${baseUrl}/?test=1`, { waitUntil: 'domcontentloaded' });
   assert.equal(mobileResponse?.status(), 200, 'The mobile game page must load successfully.');
-  await mobilePage.waitForFunction(() => window.__SAND_REMOVE_TEST__?.getSnapshot().ready, null, { timeout: 90_000 });
+  await mobilePage.waitForFunction(() => {
+    const testApi = window.__SAND_REMOVE_TEST__;
+    if (!testApi) return false;
+    return testApi.getSnapshot().ready || document.querySelector('#loading-detail')?.classList.contains('error');
+  }, null, { timeout: 90_000 });
+  const mobileBoot = await mobilePage.evaluate(() => ({ snapshot: window.__SAND_REMOVE_TEST__?.getSnapshot(), loadingError: document.querySelector('#loading-detail')?.textContent }));
+  assert.equal(mobileBoot.snapshot?.ready, true, 'The mobile game must boot before touch assertions: ' + mobileBoot.loadingError + ' | ' + mobileErrors.join(' | '));
   const mobileRender = await mobilePage.evaluate(() => window.__SAND_REMOVE_TEST__.getRenderSnapshot());
   assert.equal(mobileRender.backend, 'WebGL');
   assert.equal(mobileRender.shorelinePresent, true);

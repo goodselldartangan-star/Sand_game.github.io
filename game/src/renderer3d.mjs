@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { isDigTargetCell } from './dig-target.mjs';
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
@@ -351,7 +352,8 @@ export function create3DWorld(canvas, config) {
   });
   const water = new THREE.Mesh(waterGeometry, waterMaterial);
   water.rotation.x = -Math.PI / 2;
-  water.position.set(0, -0.105, config.shorelineZ + 35);
+  const waterLevelY = 7 * cellSize;
+  water.position.set(0, waterLevelY, config.shorelineZ + 35);
   scene.add(water);
   const waterBase = waterGeometry.attributes.position.array.slice();
 
@@ -367,7 +369,7 @@ export function create3DWorld(canvas, config) {
       })
     );
     foam.rotation.x = -Math.PI / 2;
-    foam.position.set(0, 0.008, z);
+    foam.position.set(0, waterLevelY + 0.006, z);
     scene.add(foam);
     return foam;
   }
@@ -375,6 +377,14 @@ export function create3DWorld(canvas, config) {
   const outerFoam = makeFoamStrip(config.shorelineZ + 0.72, 0.22, 0.16);
 
   const grainGeometry = new THREE.IcosahedronGeometry(cellSize * 0.22, 0);
+  const waterGeometryCells = new THREE.BoxGeometry(cellSize * 0.98, cellSize * 0.98, cellSize * 0.98);
+  const waterMaterialCells = new THREE.MeshStandardMaterial({ color: 0x398fa0, roughness: 0.22, metalness: 0.02, transparent: true, opacity: 0.78 });
+  let waterCapacity = 1;
+  let waterCells = new THREE.InstancedMesh(waterGeometryCells, waterMaterialCells, waterCapacity);
+  waterCells.count = 0;
+  waterCells.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  waterCells.frustumCulled = false;
+  scene.add(waterCells);
   const grainMaterial = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     roughness: 0.96,
@@ -451,6 +461,17 @@ export function create3DWorld(canvas, config) {
 
     let instance = 0;
     let dampGrainCount = 0;
+    const waterInstanceCount = cells.reduce((sum, cell) => sum + (cell === 2 ? 1 : 0), 0);
+    if (waterInstanceCount > waterCapacity) {
+      scene.remove(waterCells);
+      waterCells.dispose?.();
+      waterCapacity = waterInstanceCount;
+      waterCells = new THREE.InstancedMesh(waterGeometryCells, waterMaterialCells, waterCapacity);
+      waterCells.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      waterCells.frustumCulled = false;
+      scene.add(waterCells);
+    }
+    let waterInstance = 0;
     let dampSampleLightness = null;
     let dampReferenceLightness = null;
     for (let index = 0; index < cells.length; index++) {
@@ -460,6 +481,15 @@ export function create3DWorld(canvas, config) {
       const z = layer % depth;
       const y = Math.floor(layer / depth);
       const pos = worldPosition(x, y, z);
+      if (cells[index] === 2) {
+        dummy.position.set(pos.x, pos.y, pos.z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        waterCells.setMatrixAt(waterInstance++, dummy.matrix);
+        continue;
+      }
+      if (cells[index] !== 1) continue;
       const hash = grainHash(x, y, z);
       const size = 0.76 + ((hash >>> 8) & 63) / 190;
       const jitterX = ((((hash >>> 3) & 255) / 255) - 0.5) * cellSize * 0.46;
@@ -477,8 +507,8 @@ export function create3DWorld(canvas, config) {
 
       const hue = 0.083 + ((hash >>> 4) & 63) / 2200;
       const dryLightness = 0.44 + ((hash >>> 20) & 31) / 190;
-      const wetness = y <= 2
-        ? Math.max(0, Math.min(1, 1 - Math.abs(pos.z - config.shorelineZ) / 1.2))
+      const wetness = y >= 4 && y <= 8
+        ? Math.max(0, Math.min(1, 1 - Math.abs(pos.z - config.shorelineZ) / 1.6))
         : 0;
       const lightness = Math.max(0.25, dryLightness - wetness * 0.12);
       color.setHSL(hue - wetness * 0.004, 0.62 - wetness * 0.16, lightness);
@@ -491,6 +521,9 @@ export function create3DWorld(canvas, config) {
       instance++;
     }
     grains.count = instance;
+    waterCells.count = waterInstanceCount;
+    waterCells.instanceMatrix.needsUpdate = true;
+    waterCells.computeBoundingSphere();
     grains.instanceMatrix.needsUpdate = true;
     if (grains.instanceColor) grains.instanceColor.needsUpdate = true;
     grains.computeBoundingSphere();
@@ -517,7 +550,7 @@ export function create3DWorld(canvas, config) {
       const z = Math.floor(sample.z / cellSize + depth * 0.5);
       if (x < 0 || x >= width || y < 0 || y >= height || z < 0 || z >= depth) continue;
       const index = (y * depth + z) * width + x;
-      if (cells[index] === 0) continue;
+      if (!isDigTargetCell(cells[index])) continue;
 
       const hash = grainHash(x, y, z);
       const size = 0.76 + ((hash >>> 8) & 63) / 190;
@@ -588,6 +621,7 @@ export function create3DWorld(canvas, config) {
       backend: 'WebGL',
       version: gl.getParameter(gl.VERSION),
       grainInstances: grains.count,
+      waterCellInstances: waterCells.count,
       wetSandGrainInstances,
       wetSandSampleLightness,
       wetSandReferenceLightness,
@@ -613,6 +647,9 @@ export function create3DWorld(canvas, config) {
     groundTexture.dispose();
     waterGeometry.dispose();
     waterMaterial.dispose();
+    waterGeometryCells.dispose();
+    waterMaterialCells.dispose();
+    waterCells.dispose();
     wetSand.geometry.dispose();
     wetSand.material.dispose();
     shoreFoam.geometry.dispose();
