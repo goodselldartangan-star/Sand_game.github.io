@@ -40,8 +40,8 @@ PR #4 ([Alpha 0.8: deeper excavation, sand slumping, and water infiltration](../
 - Main finding: water voxels can be highlighted as dig targets although Blood rejects them. Additional gaps concern connected/disconnected cavity tests, water footing semantics, and determinism/boundary/stability coverage.
 - Corrective work [PR #12](../pull/12) was merged into `work/deep-sand-water-physics` by explicit owner authorization at `42c5870e2789c35acd9790cfd735d54caff92f6e`.
 - Pre-merge CI [run #53234082706](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53234082706) passed: JS 12/12, Blood 23/23, compiled-WASM integration 14/14, and Chromium desktop/portrait WebGL smoke. Deployment was skipped.
-- PR #4 now points at the merge commit. Post-merge PR CI [run #53236871688](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53236871688) is in progress; verify all jobs before acceptance.
-- The earlier QA PASS covered PR #12's four corrective items at its head; it is not yet a full independent acceptance verdict on updated PR #4 head `42c5870e2789c35acd9790cfd735d54caff92f6e`. PR #4 remains draft/unmerged pending re-QA and a separate owner merge decision.
+- PR #4 now points at the merge commit. Post-merge PR CI [run #53236871688](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53236871688) completed successfully: JS 14/14 on post-WASM rerun, Blood 23/23, compiled-WASM integration 14/14, Chromium WebGL smoke passed. Screenshot artifact [18441290338](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53236871688/artifacts/18441290338). Deployment skipped.
+- The earlier QA PASS covered PR #12's four corrective items at its head; the updated PR #4 head now has green automated CI, but this is not yet a full independent player-journey acceptance verdict on `42c5870e2789c35acd9790cfd735d54caff92f6e`. PR #4 remains draft/unmerged pending re-QA and a separate owner merge decision.
 
 ## Active workstreams
 
