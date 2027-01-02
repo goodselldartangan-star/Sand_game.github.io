@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { isDigTargetCell } from './dig-target.mjs';
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
@@ -549,7 +550,7 @@ export function create3DWorld(canvas, config) {
       const z = Math.floor(sample.z / cellSize + depth * 0.5);
       if (x < 0 || x >= width || y < 0 || y >= height || z < 0 || z >= depth) continue;
       const index = (y * depth + z) * width + x;
-      if (cells[index] === 0) continue;
+      if (!isDigTargetCell(cells[index])) continue;
 
       const hash = grainHash(x, y, z);
       const size = 0.76 + ((hash >>> 8) & 63) / 190;

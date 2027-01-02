@@ -391,7 +391,8 @@ pub fn world_surface_height(cells: [u8], width: u32, height: u32, depth: u32, x:
     let y = height
     while y > 0 {
         y -= 1
-        if cells[volume_index(width, depth, x, y, z)] != 0 { return y + 1 }
+        // Only solid sand supports player footing; water is a fluid cell.
+        if cells[volume_index(width, depth, x, y, z)] == 1 { return y + 1 }
     }
     0
 }

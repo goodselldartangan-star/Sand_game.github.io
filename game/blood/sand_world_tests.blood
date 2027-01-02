@@ -141,3 +141,109 @@ test "settling alternates diagonal preference toward negative X" {
     assert settle_world_grains(mut cells, 6, 6, 6, 3, 2, 1, 1) == 1
     assert cells[(0 * 6 + 2) * 6 + 2] == 1
 }
+
+
+test "sea-connected cavity fills while a disconnected cavity stays dry" {
+    let width: u32 = 8
+    let height: u32 = 8
+    let depth: u32 = 8
+    let cells = Vec.filled<u8>(width.to_u64() * height.to_u64() * depth.to_u64(), 1)
+    // One narrow empty corridor reaches the sea at shore_z; a separate void
+    // remains completely enclosed by sand.
+    for z in 2..6 {
+        cells[volume_index(width, depth, 3, 2, z.to_u32())] = 0
+    }
+    cells[volume_index(width, depth, 5, 2, 2)] = 0
+    let sand_before = count_world_grains(cells)
+    let moved: u32 = 1
+    let rounds: u32 = 0
+    while moved > 0 && rounds < 12 {
+        moved = water_step(mut cells, width, height, depth, 6, rounds)
+        rounds += 1
+    }
+    assert rounds < 12
+    for z in 2..6 {
+        assert cells[volume_index(width, depth, 3, 2, z.to_u32())] == 2
+    }
+    assert cells[volume_index(width, depth, 5, 2, 2)] == 0
+    assert count_world_grains(cells) == sand_before
+    // Every cell not deliberately carved out must remain sand or become
+    // water only within the connected corridor.
+    for y in 0..height {
+        for z in 0..depth {
+            for x in 0..width {
+                let at = volume_index(width, depth, x, y, z)
+                let corridor = x == 3 && y == 2 && z >= 2 && z < 6
+                let isolated = x == 5 && y == 2 && z == 2
+                if !corridor && !isolated {
+                    assert cells[at] == 1
+                }
+            }
+        }
+    }
+}
+
+test "water never contributes to player surface height or footing" {
+    let cells = Vec.filled<u8>(8 * 8 * 8, 0)
+    cells[volume_index(8, 8, 2, 1, 2)] = 1
+    cells[volume_index(8, 8, 2, 2, 2)] = 2
+    cells[volume_index(8, 8, 2, 5, 2)] = 2
+    cells[volume_index(8, 8, 5, 3, 5)] = 2
+    assert world_surface_height(cells, 8, 8, 8, 2, 2) == 2
+    assert world_surface_height(cells, 8, 8, 8, 5, 5) == 0
+}
+
+test "identical water inputs produce identical complete voxel volumes" {
+    let first = Vec.filled<u8>(8 * 8 * 8, 1)
+    let second = Vec.filled<u8>(8 * 8 * 8, 1)
+    for z in 2..6 {
+        first[volume_index(8, 8, 3, 2, z.to_u32())] = 0
+        second[volume_index(8, 8, 3, 2, z.to_u32())] = 0
+    }
+    for phase in 0..8 {
+        water_step(mut first, 8, 8, 8, 6, phase.to_u32())
+        water_step(mut second, 8, 8, 8, 6, phase.to_u32())
+    }
+    for i in 0..first.len() {
+        assert first[i] == second[i]
+    }
+}
+
+test "identical edge and corner settling inputs produce identical complete volumes" {
+    let first = Vec.filled<u8>(7 * 7 * 7, 0)
+    let second = Vec.filled<u8>(7 * 7 * 7, 0)
+    first[volume_index(7, 7, 0, 6, 0)] = 1
+    first[volume_index(7, 7, 6, 6, 6)] = 1
+    first[volume_index(7, 7, 0, 6, 6)] = 1
+    first[volume_index(7, 7, 6, 6, 0)] = 1
+    second[volume_index(7, 7, 0, 6, 0)] = 1
+    second[volume_index(7, 7, 6, 6, 6)] = 1
+    second[volume_index(7, 7, 0, 6, 6)] = 1
+    second[volume_index(7, 7, 6, 6, 0)] = 1
+    let before = count_world_grains(first)
+    settle_world_grains(mut first, 7, 7, 7, 0, 0, 6, 8)
+    settle_world_grains(mut second, 7, 7, 7, 0, 0, 6, 8)
+    assert count_world_grains(first) == before
+    assert count_world_grains(second) == before
+    for i in 0..first.len() {
+        assert first[i] == second[i]
+    }
+}
+
+test "repeated edge relaxation conserves sand and terminates" {
+    let cells = Vec.filled<u8>(7 * 7 * 7, 0)
+    cells[volume_index(7, 7, 0, 6, 0)] = 1
+    cells[volume_index(7, 7, 6, 6, 6)] = 1
+    cells[volume_index(7, 7, 0, 6, 6)] = 1
+    cells[volume_index(7, 7, 6, 6, 0)] = 1
+    let before = count_world_grains(cells)
+    let moved: u32 = 1
+    let rounds: u32 = 0
+    while moved > 0 && rounds < 24 {
+        moved = settle_world_grains(mut cells, 7, 7, 7, 0, 0, 6, 2)
+        rounds += 1
+    }
+    assert rounds < 24
+    assert moved == 0
+    assert count_world_grains(cells) == before
+}
