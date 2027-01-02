@@ -21,3 +21,13 @@
 - Profile lower-end Android performance before expanding grain counts.
 - Work on stable local avalanches and tool-shaped excavation.
 - Then implement tide/wet-sand interaction and chunked beach expansion.
+
+
+## 2027-01-02 — Alpha 0.8 playtest candidate and repository audit
+
+- Owner agreed to defer sand-displaces-water behavior to the separate next physics milestone [issue #16](../issues/16).
+- PR #4 remains draft/unmerged at `42c5870e2789c35acd9790cfd735d54caff92f6e`; its four corrective QA items passed exact-head CI [#53236871688](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53236871688).
+- Created [PR #15](../pull/15) as a preview-only workflow on top of PR #4. CI [#53241486039](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53241486039) passed, artifact [18442861976](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53241486039/artifacts/18442861976) was inspected, and Pages/deploy were skipped. Owner playtest pending.
+- Closed completed issues #6, #7, #8, and #11; open issues are #9, #10, and #16.
+- Added the reuse-before-reinventing rule and a repository-wide PR/issue/branch inventory in [REPOSITORY_AUDIT_2027-01-02.md](../coordination/REPOSITORY_AUDIT_2027-01-02.md).
+- Alpha 0.6 performance baseline remains in progress under PR #14; latest run [#53243226044](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53243226044) was running at this log update. No benchmark figures are claimed.
