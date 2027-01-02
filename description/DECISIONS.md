@@ -11,7 +11,7 @@
 - Opening scene should show ocean/shoreline, sand bank, first-person hands, and a small buyer kiosk visible off the central grain target.
 - Desktop and mobile controls remain first-class; mobile help must not overlap inventory/cash.
 
-## Open
+## Owner-approved product direction — 2027-01-01\n\n- Alpha and demos start in a beach/coastal world; longer-term expansion may include deserts, mountains and a dynamic multi-biome world.\n- Core identity is a grain-by-grain sand-moving and terrain-shaping sandbox. Players should be able to move individual grains, dig holes, create piles and reshape terrain.\n- Sand can be transported to receiving/collection areas (including suction-based systems) and converted into money/progression.\n- Progression may include shovels, wagons, vehicles, vacuums and other sand-moving devices.\n- Co-op is a potential future feature, not an Alpha requirement.\n- Target physics is extremely believable real-sand behavior, optimized for smooth web performance across a broad range of devices. Visuals may be stylized.\n- Performance optimization may use adaptive/hybrid approximations, provided player-visible behavior remains convincingly realistic.\n- Canonical detail: [PROJECT_VISION.md](PROJECT_VISION.md).\n\n## Open
 
 - What grain count, grid pitch, settling neighbourhood, and quality settings are safe on the owner's Android hardware?
 - Improve granular avalanches, pile support, and excavation shapes without high mobile cost.
