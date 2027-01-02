@@ -5,7 +5,7 @@
 **Gameplay/simulation:** Blood 0.0.26 via WebAssembly.  
 **3D renderer:** Three.js 0.188.0.  
 **Live website:** https://goodselldartangan-star.github.io/Sand_game.github.io/  
-**GPT governance:** coordination v1.0.0 — owner-editable rules, roles, startup messages, workflow, and research register.
+**GPT governance:** coordination v1.1.0 — GitHub-canonical task assignments and short role+link startup messages.
 
 ## Implemented
 
@@ -31,20 +31,21 @@ Run [#52796286426](https://github.com/goodselldartangan-star/Sand_game.github.io
 - Desktop and portrait Chromium/WebGL smoke tests passed, including shoreline/water, hands, buyer framing, mobile HUD layout, crosshair selection, and exact grain removal.
 - GitHub Pages deployment succeeded.
 
-## Current PR #4 gate
+## PR #4 QA gate
 
-PR #4 (`work/deep-sand-water-physics`) remains draft and unmerged. Its current head is `810d1f729c4260885352b3461502b91077053602`. The latest workflow run for that exact head, [#53190512062](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53190512062), completed successfully:
-- JS tests, Blood check/lint/tests, WASM build/integration, Chromium setup, and desktop/portrait WebGL smoke tests passed.
-- Browser screenshot artifact `3d-browser-smoke-screenshots` was uploaded.
-- Deployment was skipped as expected for a draft PR.
+PR #4 ([Alpha 0.8: deeper excavation, sand slumping, and water infiltration](../pull/4)) remains open, draft, and unmerged at head `810d1f729c4260885352b3461502b91077053602`.
 
-Independent QA remains open in [issue #6](../issues/6). Do not merge/deploy until QA records its verdict and the owner approves.
+- Latest exact-head-associated CI: [run #53190512062](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53190512062) succeeded for the PR merge ref; the workflow checked out synthetic merge SHA `0b079fee5cfe308561f2e18c56f0680383119566`, not a standalone head-only checkout.
+- Independent QA review is complete: **NEEDS CHANGES**. See [issue #6 QA report](../issues/6#issuecomment-8295881972).
+- Main finding: water voxels can be highlighted as dig targets although Blood rejects them. Additional gaps concern connected/disconnected cavity tests, water footing semantics, and determinism/boundary/stability coverage.
+- Corrective work is tracked in [issue #11](../issues/11). Keep PR #4 draft/unmerged until corrections are made, QA re-review passes, and the owner approves.
 
 ## Active workstreams
 
 - [ ] [Issue #8 — research sprint](../issues/8): physics, optimization, public projects, datasets, and validation experiments.
 - [ ] [Issue #10 — PERF-BASELINE-001](../issues/10): measure current `main` without changing behavior.
-- [ ] [Issue #9 — GRAIN-PERF-001](../issues/9): local change-set pipeline; implementation base awaits PR #4 QA and owner approval.
+- [ ] [Issue #11 — PR #4 QA follow-up](../issues/11): correct water targeting and close the test/semantics gaps.
+- [ ] [Issue #9 — GRAIN-PERF-001](../issues/9): local change-set pipeline; implementation remains blocked pending PR #4 corrections, QA re-review, and owner approval.
 - [ ] Owner desktop and physical Android acceptance remain outstanding.
 
 ## Not yet verified
@@ -63,7 +64,8 @@ Independent QA remains open in [issue #6](../issues/6). Do not merge/deploy unti
 
 ## Next priority
 
-1. Complete independent QA for PR #4 using the green run at its exact head.
-2. Capture the reproducible performance baseline on current main.
-3. After QA and owner approval, implement GRAIN-PERF-001 with unchanged physics rules.
-4. Use the research sprint to inform the later avalanche/realism milestone.
+1. Complete the narrow PR #4 corrections in issue #11.
+2. Obtain independent QA re-review on the corrected PR head.
+3. Capture the reproducible performance baseline on current main in parallel.
+4. After PR #4 QA re-review and owner approval, implement GRAIN-PERF-001 with unchanged physics rules.
+5. Use the research sprint to inform the later avalanche/realism milestone.
