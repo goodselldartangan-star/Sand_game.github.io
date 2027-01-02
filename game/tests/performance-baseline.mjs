@@ -95,33 +95,29 @@ try {
     const api = window.__SAND_REMOVE_TEST__;
     const waitFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
     const warmupCount = 10;
-    api.resetBenchmarkWorld();
+
+    // Warm the same deterministic operation repeatedly, resetting to the same
+    // fixed-seed world before each dig so the target remains comparable.
     for (let i = 0; i < warmupCount; i++) {
+      api.resetBenchmarkWorld();
+      await waitFrame();
       api.benchmarkDig();
       await waitFrame();
     }
 
-    const world = api.resetBenchmarkWorld();
     const samples = [];
-    const frameTimesMs = [];
-    let active = true;
-    let previousFrame = null;
-    const captureFrame = timestamp => {
-      if (previousFrame !== null) frameTimesMs.push(timestamp - previousFrame);
-      previousFrame = timestamp;
-      if (active) requestAnimationFrame(captureFrame);
-    };
-    requestAnimationFrame(captureFrame);
-
+    let world = null;
     for (let i = 0; i < 100; i++) {
+      world = api.resetBenchmarkWorld();
+      const resetFrameAt = await waitFrame();
       const startedAt = performance.now();
       const sample = api.benchmarkDig();
       const visibleAt = await waitFrame();
       sample.editToVisibleMs = visibleAt - startedAt;
+      sample.frameDeltaMs = visibleAt - resetFrameAt;
       sample.index = i + 1;
       samples.push(sample);
     }
-    active = false;
 
     const render = api.getRenderSnapshot();
     const gl = document.createElement('canvas').getContext('webgl2');
@@ -130,7 +126,7 @@ try {
       world,
       warmupCount,
       samples,
-      frameTimesMs,
+      frameTimesMs: samples.map(sample => sample.frameDeltaMs),
       environment: {
         userAgent: navigator.userAgent,
         platform: navigator.platform,
@@ -182,7 +178,7 @@ try {
     memoryEndBytes: result.samples.at(-1)?.memoryUsedJSHeapSize ?? null,
     limitations: [
       'Chromium headless with SwiftShader/software WebGL on GitHub Actions; not a physical desktop or Android measurement.',
-      'The 100 digs are deterministic and sequential at the starter excavation; the benchmark is a repeatable baseline, not a broad gameplay workload distribution.',
+      'Each measured dig starts from the same fixed-seed world to keep the target/workload comparable; this is a repeatable single-grain edit baseline, not a broad gameplay workload distribution.',
       'performance.memory is reported only when Chromium exposes it.',
       'Instrumentation uses per-operation performance.now() calls and one RAF timestamp sampler; its overhead is small but not separately calibrated in this first pass.',
     ],
