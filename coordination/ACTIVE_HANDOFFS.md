@@ -142,3 +142,13 @@ Governance v1.1.0 re-read: `coordination/PROJECT_RULES.md`, `coordination/WORKFL
 - **#20 GRAIN-003:** baseline inspection recorded in issue #20. Alpha 0.8 branch `work/deep-sand-water-physics` at `42c5870e2789c35acd9790cfd735d54caff92f6e`; Blood core blob `779a7ba74b940347ba1b79bf4ce098b9b4c1e088`, tests blob `5d20b4e0b72312d8ac04e632a3281e81de281ae4`. Existing tests cover vertical fall, conservation, water barrier, diagonal parity, edge/corner determinism and termination. Granular Simulation Specialist prompt posted; first assignment is fixture design/characterization only. Do not alter PR #4 or combine issue #16.
 - **#10 baseline:** CI baseline is complete on PR #14 head `00da52951b0cfd125440bbbcf8e2c6c134a88281`, run [#53246199385](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53246199385). Results and limitations are on issue #10. Keep open for physical-device/representative long-session evidence.
 - No gameplay PR merged, no gameplay behavior changed, and no production deployment authorized in this checkpoint.
+
+
+### Technical Lead restart checkpoint — 2027-01-02 04:52 UTC
+
+- Canonical fresh-chat prompt: [STARTUP_MESSAGE_TECHNICAL_LEAD.md](STARTUP_MESSAGE_TECHNICAL_LEAD.md). It points to all governing files and requires live GitHub verification before action.
+- PR #13 is marked Ready for review (not merged), exact head `14ce431006fa9bdb411126c4a1eae13307a1f383`, mergeable. Exact-head CI [#53248084848](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53248084848) passed YAML validation, JS, Blood, WASM, Chromium/WebGL, preview artifact/provenance. Pages deployment was correctly skipped. First website publication remains untested and owner approval gated.
+- Issue #18 Workflow Specialist and #20 Granular Simulation Specialist startup prompts are posted. Human owner must launch these separate GPTs; do not claim they are running. Workflow GPT research only; simulation GPT first produces fixtures/test design and prior-art evidence, no implementation.
+- Issue #19 remains blocked on approved merge and end-to-end verification of PR #13. PR #4 remains the Alpha 0.8 candidate and unmerged.
+- Technical Lead startup message committed in `coordination/STARTUP_MESSAGE_TECHNICAL_LEAD.md` (commit `6a0d6e5da48c95ecebb95ae1348a1be174f6c137`).
+- No gameplay source changes, no gameplay merges, and no preview/production deployment in this checkpoint.
