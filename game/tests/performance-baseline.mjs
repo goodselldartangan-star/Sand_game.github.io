@@ -142,20 +142,24 @@ try {
     sampler.rafId = requestAnimationFrame(tick);
   });
 
-  for (let i = 0; i < 100; i++) {
-    const result = await evaluateSample(false, i + 1);
-    world = result.reset;
-    samples.push({ ...result.sample, index: i + 1 });
-    if ((i + 1) % 10 === 0) {
-      console.log(`Completed ${i + 1}/100 measured digs.`);
-      await writeFile('test-results/performance-baseline-progress.json', JSON.stringify({
-        status: 'in_progress',
-        measuredDigs: samples.length,
-        world,
-        samples,
-      }, null, 2));
+  const measured = await page.evaluate(async () => {
+    const api = window.__SAND_REMOVE_TEST__;
+    const samples = [];
+    let world = null;
+    const waitFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
+    for (let i = 0; i < 100; i++) {
+      world = api.resetBenchmarkWorld();
+      const startedAt = performance.now();
+      const sample = api.benchmarkDig();
+      const visibleAt = await waitFrame();
+      sample.editToVisibleMs = visibleAt - startedAt;
+      samples.push({ ...sample, index: i + 1 });
     }
-  }
+    return { samples, world };
+  });
+  samples.push(...measured.samples);
+  world = measured.world;
+  console.log("Completed 100/100 measured digs in one browser-side batch.");
 
   const frameTimesMs = await page.evaluate(() => {
     const sampler = window.__SAND_REMOVE_FRAME_SAMPLER__;
@@ -228,7 +232,7 @@ try {
       'Chromium headless with SwiftShader/software WebGL on GitHub Actions; not a physical desktop or Android measurement.',
       'Each measured dig starts from the same fixed-seed world to keep the target/workload comparable; this is a repeatable single-grain edit baseline, not a broad gameplay workload distribution.',
       'performance.memory is reported only when Chromium exposes it.',
-      'Instrumentation uses per-operation performance.now() calls and one RAF timestamp sampler; its overhead is small but not separately calibrated in this first pass.',
+      'All measured operations run in one browser-side batch to avoid host-to-browser round-trip gaps contaminating RAF intervals.',
     ],
     samples: result.samples,
     frameTimesMs: result.frameTimesMs,
