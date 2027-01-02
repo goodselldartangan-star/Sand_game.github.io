@@ -15,6 +15,8 @@ Every specialist session receives only a short role-and-link prompt. The canonic
 
 Use only one owner per file/interface at a time. State governance version and exact base/head SHA in each handoff.
 
+Latest point-in-time repository inventory: [REPOSITORY_AUDIT_2027-01-02.md](REPOSITORY_AUDIT_2027-01-02.md). Re-fetch live GitHub state before taking action.
+
 ## Session restart / continuity checkpoint
 
 This repository must be sufficient to resume work in a completely fresh GPT session at any time. No active GPT, including the coordinating GPT, is a required source of context. Before resuming, a fresh GPT must:
