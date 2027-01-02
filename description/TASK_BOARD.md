@@ -35,6 +35,10 @@ Use OPEN, IN PROGRESS, BLOCKED, or DONE. Record owner and evidence when changing
 - [BLOCKED / DESIGN PREP] GRAIN-PERF-001 — [issue #9](../issues/9): preliminary exact-cell ChangeSet/ABI/overflow proposal documented; implementation waits for PR #4 final QA/owner merge decision, measured performance baseline, and owner-approved implementation contract.
 - [x] GPT-GOV-001 — [coordination files](../coordination/): GitHub-canonical handoff rule and minimal role+link startup prompt adopted in governance v1.1.0.
 
+## P0 — testing workflow
+
+- [IN REVIEW] PREVIEW-ARTIFACT-001 — [PR #13](../pull/13): add downloadable local preview artifacts to successful PR CI runs; no production deployment. Draft pending CI verification and owner approval.
+
 ## P1 — core simulation/gameplay improvements
 
 - [ ] GRAIN-003 — improve avalanche flow, contact support, heap stability, and tool-shaped excavation; profile before raising grain count.
