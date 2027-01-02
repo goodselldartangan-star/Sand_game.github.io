@@ -75,7 +75,7 @@ Open PR inventory requiring careful owner review: PR #2 is an older Alpha 0.5 pr
 - **Boundary:** preserve existing physics rules during the performance milestone.
 
 ### 5. Sand-water displacement — next focused physics milestone
-- **Issue:** [#16 PHYSICS-WATER-001](../issues/16) — OPEN / READY, not started.
+- **Issue:** [#16 PHYSICS-WATER-001](../issues/16) — OPEN / RESEARCH FIRST PASS DONE; implementation blocked until owner playtest and explicit sequencing.
 - **Owner decision:** keep sand-water displacement out of the Alpha 0.8 candidate; implement as a separate required milestone after owner playtest.
 - **Research-first:** inspect studies, existing games/projects, algorithms and licenses before designing a custom rule; do not add an engine/dependency without a concrete need.
 - **Boundary:** no implementation until the owner playtest and explicit sequencing.
