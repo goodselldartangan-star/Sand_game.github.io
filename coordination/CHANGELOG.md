@@ -1,3 +1,10 @@
+## 1.1.0 — 2027-01-02 follow-up
+- Expanded the research-first rule into an explicit reuse-before-reinventing decision protocol covering studies, existing games/projects, physics engines, libraries, algorithms, licensing, fit, and dependency restraint.
+- Recorded the owner's decision to defer sand-water displacement to separate issue #16 after the Alpha 0.8 playtest.
+- Closed completed QA/research/investigation issues #6, #7, #8, and #11 with final evidence and handoffs.
+- Added draft PR #15 to provide a safe local Alpha 0.8 playtest artifact without merging or deploying.
+- Updated the active handoff, task board, and project status to reflect current PRs, CI, owner gates, and workstream dependencies.
+
 # Coordination Changelog
 
 ## 1.1.0 — 2027-01-02
