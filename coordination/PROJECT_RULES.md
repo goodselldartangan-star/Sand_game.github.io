@@ -40,3 +40,11 @@ Version: 1.1.0
 - Role files and startup messages are editable project configuration.
 - Shared rules outrank role-specific instructions; owner decisions outrank both.
 - Every task should record the governance version when practical.
+
+## Pre-finalization testing and owner feedback
+- For player-visible gameplay, controls, UI, balance, or feel changes where testing/feedback could change the result, prefer a reviewable, unmerged candidate (normally a PR) over treating the change as final.
+- The implementing GPT should perform all feasible self-checks before asking the owner: relevant unit/integration tests, deterministic fixtures, browser automation, desktop/mobile viewport checks, regression checks, and performance measurements where applicable.
+- When feasible, provide a playable preview or reproducible test artifact with exact revision, environment, test steps, known limitations, and a concise feedback request. Do not merge or deploy a candidate merely to make it testable; use a safe preview mechanism supported by the repository.
+- Distinguish automated evidence, software emulation, and physical-device/user acceptance. Do not claim an automated smoke test proves subjective feel, real-device behavior, or a complete player journey.
+- Ask the owner for feedback only when it materially requires human judgment (fun/feel/readability/preferences), physical hardware unavailable to GPT, account/device access, or an owner-only approval. Do not hand off work the GPT can reasonably execute itself.
+- Keep the candidate unmerged until required feedback/acceptance is recorded. Owner retains final authority over scope, merges, and releases.
