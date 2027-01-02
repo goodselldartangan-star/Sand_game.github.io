@@ -1,6 +1,6 @@
 # Project Status — live Alpha 0.6 / candidate Alpha 0.8
 
-**Live milestone:** Alpha 0.6 on `main` / GitHub Pages. **Current unmerged candidate:** Alpha 0.8 in draft PR #4; downloadable local playtest artifact is ready via PR #15.  
+**Live milestone:** Alpha 0.6 on `main` / GitHub Pages. **Current unmerged candidate:** Alpha 0.8 in draft PR #4; browser-playable website preview is the required next owner test and is blocked only on approval to merge preview infrastructure PR #13.  
 **Repository:** `goodselldartangan-star/Sand_game.github.io`, default branch `main`.  
 **Gameplay/simulation:** Blood 0.0.26 via WebAssembly.  
 **3D renderer:** Three.js 0.188.0.  
@@ -42,10 +42,17 @@ PR #4 ([Alpha 0.8: deeper excavation, sand slumping, and water infiltration](../
 - Full player-driven dig → water → buyer/sell journey, real touch gestures, landscape interaction, physical-device performance, and subjective gameplay feel are not established by CI. The owner playtest is the next acceptance step.
 - [Draft PR #15](../pull/15) adds only the PR-local artifact workflow on top of PR #4. Its merge-ref CI [#53241486039](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53241486039) passed. Artifact [18442861976](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53241486039/artifacts/18442861976) was downloaded and inspected; it contains the game, source modules, and freshly built `sand_core.wasm`. Pages/deploy steps were skipped. The downloadable ZIP is available in the current ChatGPT conversation; GitHub artifact retention is 14 days.
 
+## Current owner-requested work queue (2027-01-02)
+
+- [IN PROGRESS — OWNER REVIEW] [Issue #17 — PREVIEW-HOST-001](../issues/17): draft PR #13 head `5bfb1a551e88815867c169a074339d0d78056043` implements immutable PR/SHA previews, persistent `preview-storage`, 14-day expiry, root preservation, and serialized Pages publishing. Prior CI run #53247051976 passed; updated exact-head run #53247841842 is pending. No preview published; owner approval is required before merge and first publication.
+- [READY FOR SPECIALIST GPT] [Issue #18 — GPT-WORKFLOW-001](../issues/18): copy/paste handoff prompt posted. Human owner launches Workflow Specialist; no separate GPT can be spawned from the Technical Lead chat.
+- [BLOCKED ON #17 APPROVAL] [Issue #19 — PLAYABLE-WEB-001](../issues/19): browser-playable Alpha 0.8 preview from PR #4 at exact tested SHA; no ZIP workaround.
+- [SPECIALIST HANDOFF READY] [Issue #20 — GRAIN-003](../issues/20): prior art and Blood baseline inspected; Granular Simulation Specialist prompt posted. Deterministic fixture/test design is next. PR #4 remains untouched; sand-water displacement remains separate issue #16.
+
 ## Active workstreams
 
 - [x] [Issue #7 — technical takeover](../issues/7) and [issue #8 — research sprint](../issues/8) are closed: architecture handoff, prior-art register, and validation plan delivered.
-- [IN PROGRESS] [Issue #10 — PERF-BASELINE-001](../issues/10): timestamped Node-side boot polling passed desktop and portrait smoke in [run #53240702174](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53240702174). Draft [PR #14](../pull/14), head `ba13d993922a14a7f78472f59b17dca20adcbb3c`, adds a test-only 10-warm-up + 100-dig fixed-seed benchmark and measures component timings, save costs, RAF frame deltas, and edit-to-visible latency. CI [#53241790744](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53241790744) passed JS/Blood/WASM/browser smoke but the benchmark fixture exhausted its fixed camera target during sequential warm-up. The second run #53242416849 passed browser smoke but its long benchmark was cancelled when the harness was improved, not due to test failure. The current harness caches the fixed-seed volume/count, restores voxel bytes only between samples, and performs one measured renderer rebuild per dig; it emits progress every 10 samples. Rerun [#53243980837](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53243980837) is in progress. No measurements claimed until a passing JSON artifact is inspected.
+- [CI BASELINE COMPLETE / DEVICE EVIDENCE PENDING] [Issue #10 — PERF-BASELINE-001](../issues/10): PR #14 head `00da52951b0cfd125440bbbcf8e2c6c134a88281` completed 10 warm-ups + 100 fixed-seed digs in [run #53246199385](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53246199385). JS, Blood, WASM integration, desktop/portrait Chromium WebGL smoke, and benchmark passed. Headless Chromium/SwiftShader synchronous edit+save p50/p95 was 172.5/231.6 ms; full grain rebuild 44.5/85.3 ms; Base64 encoding 88.4/135.1 ms. RAF/edit-to-visible timings remain software-rendered CI observations, not physical-device FPS. Full report and limitations are on issue #10; keep it open for physical-device and representative long-session evidence.
 - [x] [Issue #11 — PR #4 QA follow-up](../issues/11) closed: four corrective items complete. Owner-approved sequencing defers sand-water displacement to [issue #16](../issues/16), which remains open for the next physics milestone.
 - [ ] [Issue #9 — GRAIN-PERF-001](../issues/9): preliminary exact-cell ChangeSet/ABI/overflow proposal documented; implementation remains blocked pending issue #10 benchmark evidence, owner playtest/decision on PR #4, and an approved implementation contract.
 - [RESEARCH FIRST PASS DONE / IMPLEMENTATION BLOCKED] [Issue #16 — PHYSICS-WATER-001](../issues/16): owner-approved separate milestone for sand displacing water; start only after the Alpha 0.8 playtest and explicit sequencing.
@@ -67,7 +74,7 @@ PR #4 ([Alpha 0.8: deeper excavation, sand slumping, and water infiltration](../
 
 ## Next priority
 
-1. Owner playtests the downloadable Alpha 0.8 candidate from [PR #15](../pull/15), then gives subjective direction on terrain depth/slope, grain feel, digging, water infiltration, and overall direction.
+1. Obtain owner approval to merge preview infrastructure PR #13; then publish and verify a browser-playable Alpha 0.8 candidate from PR #4 and request subjective gameplay direction.
 2. Finish [issue #10](../issues/10)'s measured 100-dig Alpha 0.6 baseline; do not mix PR #4 candidate timings into the mainline baseline.
 3. After playtest, sequence [issue #16](../issues/16) sand-water displacement as its own research-first physics milestone.
 4. Keep GRAIN-PERF-001 blocked until baseline evidence, PR #4 owner decision, and an approved implementation contract.
