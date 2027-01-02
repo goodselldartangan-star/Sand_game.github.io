@@ -26,3 +26,9 @@ Keep the manifest ffi.symbols allowlist, JavaScript adapter, and compiled-WASM t
 ## Build
 
 Run blood check, blood lint, blood test, then compile with blood build sand_core.main --target wasm32-unknown-unknown --emit cdylib -o ../wasm/sand_core.wasm.
+
+## Water material — Alpha 0.8 candidate
+
+The PR #4 candidate uses material states for air (0), sand (1), and water (2). Water infiltration fills sea-connected empty cells without overwriting sand; sand counts and sand inventory remain separate from water. The renderer targets sand only and does not treat water as solid player footing.
+
+Current candidate limitation: the bounded settling rule still treats water as an unavailable destination. Owner-approved sand-displaces-water behavior is deferred to [issue #16](../../issues/16) as a separate required milestone after the Alpha 0.8 playtest. Do not describe displacement or full fluid dynamics as implemented.
