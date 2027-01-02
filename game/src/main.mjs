@@ -30,6 +30,7 @@ let vh = innerHeight;
 let volumeSave = null;
 let volumeDirty = true;
 let benchmarkInitialWorld = null;
+let benchmarkInitialGrainCount = null;
 
 function resize() {
   const viewport = window.visualViewport;
@@ -561,7 +562,10 @@ if (new URLSearchParams(location.search).has('test')) window.__SAND_REMOVE_TEST_
     if (benchmarkInitialWorld === null) {
       core.worldInit(WORLD_CONFIG.width, WORLD_CONFIG.height, WORLD_CONFIG.depth, WORLD_CONFIG.seed);
       benchmarkInitialWorld = core.copyWorld();
+      benchmarkInitialGrainCount = core.worldCount();
     } else {
+      // Restore authoritative voxel bytes only. The next measured dig rebuilds
+      // the renderer once, inside the measured operation, before the next RAF.
       core.worldCells().set(benchmarkInitialWorld);
     }
     core.validate(state);
@@ -571,15 +575,12 @@ if (new URLSearchParams(location.search).has('test')) window.__SAND_REMOVE_TEST_
     world.walked = 0;
     aimAtStarterGrain();
     scene3d.setView(world);
-    const initialGrains = core.worldCount();
-    scene3d.rebuildGrains(core.worldCells(), initialGrains);
-    updateUI();
     return {
       seed: WORLD_CONFIG.seed,
       width: WORLD_CONFIG.width,
       height: WORLD_CONFIG.height,
       depth: WORLD_CONFIG.depth,
-      initialGrains,
+      initialGrains: benchmarkInitialGrainCount,
     };
   },
   benchmarkDig: () => {
