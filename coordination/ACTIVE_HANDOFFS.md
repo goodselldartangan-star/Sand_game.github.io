@@ -24,23 +24,29 @@ This repository must be sufficient to resume work in a completely fresh GPT sess
 4. Treat the latest owner decisions recorded on GitHub as authoritative. In particular, the water/player interaction decision for issue #11 is recorded in [the issue discussion](../issues/11#issuecomment-8296358620): sand is solid support; water is fluid, not ordinary footing or a dig target; sand displaces water; water fills reachable voids without overwriting sand; broader buoyancy/swimming/drag is deferred unless separately approved.
 5. Continue only the next action listed below and update GitHub before handing off again.
 
-**Current coordinating checkpoint (2027-01-02):** owner authorized merging [PR #12](../pull/12) into PR #4's branch. PR #12 was marked ready for review and successfully merged at `42c5870e2789c35acd9790cfd735d54caff92f6e`; [PR #4](../pull/4) now has this exact head on `work/deep-sand-water-physics`, remains draft/unmerged, and still targets `main` at `eb4266abaf6eb91c55997dfbca74daf17100b8c0`. Post-merge Actions run [#53236871688](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53236871688) completed successfully: JS tests passed (post-WASM 14/14), Blood 23/23, compiled-WASM integration 14/14, Chromium WebGL smoke passed; screenshot artifact [18441290338](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53236871688/artifacts/18441290338). Deployment was skipped. Re-review of the four original QA corrections on exact head `42c5870e2789c35acd9790cfd735d54caff92f6e` found matching code and regression coverage, and exact-head CI is green. One owner-stated physics rule remains unresolved: sand settling currently moves only into air and treats water as an immovable barrier, despite issue #11 requiring sand to displace water. This is recorded on [PR #4](../pull/4#issuecomment-8297256490) and [issue #11](../issues/11#issuecomment-8297257052). The browser smoke still does not exercise a player-driven dig → water → buyer/sell journey or real touch gestures. Keep PR #4 draft/unmerged pending explicit resolution and owner acceptance. Simulation Architect research is delivered in [issue #8](../issues/8) and [RESEARCH_REGISTER.md](RESEARCH_REGISTER.md). Renderer/Performance Specialist completed source/CI inspection but did not complete a measured baseline: [issue #10](../issues/10) remains blocked because main run #133's browser smoke failed and no 100-dig timings were captured. Continue on the exact Alpha 0.6 game-code baseline without changing production behavior. GRAIN-PERF-001 remains blocked pending the PR #4 gate, measured baseline, and owner-approved implementation contract. Follow the pre-finalization testing policy: GPTs perform feasible automated testing and prepare preview artifacts; ask the owner only for subjective feedback, physical-device checks, or owner-only decisions.
+**Current coordinating checkpoint (2027-01-02):** PR #12 was explicitly owner-authorized and merged into PR #4's branch at `42c5870e2789c35acd9790cfd735d54caff92f6e`. PR #4 remains draft/unmerged and is the Alpha 0.8 playtest candidate. Exact-head CI [#53236871688](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53236871688) passed JS, Blood, compiled-WASM integration, and Chromium WebGL smoke; deploy skipped. The four original QA corrections are complete; issues #6 and #11 are closed. The owner agreed to defer sand-displaces-water behavior to separate [issue #16](../issues/16), which remains required and must be researched before implementation. Draft [PR #15](../pull/15) adds only a local preview artifact step on top of PR #4; CI [#53241486039](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53241486039) passed, artifact [18442861976](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53241486039/artifacts/18442861976) was downloaded/inspected, and deployment was skipped. The owner can play the ZIP from this conversation. Full player journey, actual touch gestures, physical-device behavior, and subjective feel remain owner acceptance items.
+
+Alpha 0.6 performance baseline: draft [PR #14](../pull/14) is at head `c12f2c2aa4b1290d1e37826d2e4ec44cfee481a2`. Its timestamped Node-side polling passed desktop and portrait browser smoke in [run #53240702174](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53240702174). The current PR #14 run [#53241790744](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53241790744) passed JS, Blood, WASM build/integration, and browser smoke; the deterministic 100-dig benchmark was running at last check. No benchmark results are claimed until its JSON artifact is inspected. Keep baseline measurements on Alpha 0.6 main, separate from PR #4.
+
+Simulation Architect research [issue #8](../issues/8) and architecture investigation [issue #7](../issues/7) are complete/closed. GRAIN-PERF-001 [issue #9](../issues/9) remains blocked pending benchmark evidence, owner playtest/decision on PR #4, and an approved implementation contract. The general preview workflow [PR #13](../pull/13) remains draft for owner review; its artifact is Alpha 0.6, not PR #4.
+
+Open PR inventory requiring careful owner review: PR #2 is an older Alpha 0.5 proposal and not mergeable; PR #4 is the current Alpha 0.8 candidate; PR #5 is a draft GPT project-layout documentation proposal targeting the old PR #4 head; PR #13 is the general preview workflow; PR #14 is test-only diagnostics/benchmark; PR #15 is the temporary Alpha 0.8 preview workflow. Do not merge or close these solely to tidy the board.
 
 ## Pre-finalization preview workflow
 - Owner requested that player-facing changes be testable before finalization, with GPTs doing all feasible automated testing themselves and requesting owner feedback only for subjective/device/owner-only checks.
 - This policy is now recorded in `PROJECT_RULES.md` and `WORKFLOW.md`.
-- Draft [PR #13](../pull/13) adds downloadable local-run preview artifacts to successful PR CI runs. CI run [#53237402899](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53237402899) passed; artifact [18441046396](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53237402899/artifacts/18441046396) was downloaded and inspected (README, root/game HTML, CSS, JS modules, and WASM present). It is a PR #13 / Alpha 0.6 snapshot, not PR #4's candidate. Once owner-approved and merged, a later PR #4 CI run can publish the PR #4 candidate. PR #13 remains draft pending owner approval; deploy was skipped.
+- Draft [PR #13](../pull/13) is the general reusable PR preview workflow; CI [#53237402899](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53237402899) passed and artifact [18441046396](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53237402899/artifacts/18441046396) was inspected, but it is Alpha 0.6. Draft [PR #15](../pull/15) provides the current Alpha 0.8 candidate artifact; CI [#53241486039](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53241486039) passed and artifact [18442861976](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53241486039/artifacts/18442861976) was downloaded and inspected. Both are local-only; deploy skipped.
 
 
 ## Active workstreams and order
 
-### 1. PR #4 corrective QA — implementation and technical re-review recorded; owner gate pending
+### 1. PR #4 corrective QA — four original findings complete; owner playtest pending
 - **Original QA record:** [issue #6](../issues/6#issuecomment-8295881972), NEEDS CHANGES at `810d1f729c4260885352b3461502b91077053602`.
 - **Corrective task:** [issue #11](../issues/11); implementation: [draft PR #12](../pull/12).
 - **PR #12 base/head:** `810d1f729c4260885352b3461502b91077053602` → `7972c1002169a21563c51f727d0839492abf3123`.
 - **CI:** [run #53234082706](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53234082706) completed successfully; JS 12/12, Blood 23/23, compiled-WASM 14/14, Chromium desktop/portrait smoke passed; Pages deploy skipped.
 - **Technical QA:** PASS recorded in PR #12 review for all four issue #11 corrections. It is not owner approval and does not authorize merging.
-- **Current gate:** PR #12 is merged by explicit owner authorization. PR #4 is open/draft/unmerged at `42c5870e2789c35acd9790cfd735d54caff92f6e`; CI [#53236871688](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53236871688) passed. Four original QA corrections are covered, but the explicit sand-displaces-water rule remains unresolved and full player-journey/touch acceptance is absent. PR #4 cannot be recommended for merge until these are resolved and the owner separately approves.
+- **Current gate:** PR #12 is merged by explicit owner authorization. PR #4 is open/draft/unmerged at `42c5870e2789c35acd9790cfd735d54caff92f6e`; exact-head CI [#53236871688](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53236871688) passed. The four original corrections are complete. Owner approved deferring sand-water displacement to separate issue #16. Current next acceptance is owner playtest of the downloadable Alpha 0.8 candidate; merge still requires a separate explicit owner decision.
 
 
 ### 2. Renderer / Performance — baseline on current main
@@ -54,10 +60,9 @@ This repository must be sufficient to resume work in a completely fresh GPT sess
 - **Deliverable:** timings and device/browser environment, not guesses.
 
 ### 3. Simulation Architect — research and test design
-- **Issue:** [#8 research sprint](../issues/8)
+- **Issue:** [#8 research sprint](../issues/8) — CLOSED / complete.
 - **Role:** Simulation Architect
-- **Next action:** compare current CA, improved local CA, DEM, MPM, and hybrid approaches; inspect source versions/licenses; propose falsifiable tests and recommend what is feasible at our scale.
-- **Boundary:** no production solver edits and no changes to PR #4.
+- **Deliverable:** research register includes CA, DEM, MPM/hybrid references, source/license notes, fit/limitations, and validation scenarios. No production solver edits or dependencies adopted.
 
 ### 4. Technical Lead / Integration — GRAIN-PERF-001 preparation
 - **Issue:** [#9 GRAIN-PERF-001](../issues/9)
@@ -67,11 +72,11 @@ This repository must be sufficient to resume work in a completely fresh GPT sess
 - **Next action:** validate the proposal against issue #10 benchmark evidence and the owner-approved post-PR-4 base; then obtain owner approval for the implementation contract and coordinate one owner per file/interface.
 - **Boundary:** preserve existing physics rules during the performance milestone.
 
-### 5. PR #4 corrective work
-- **Issue:** [#11 QA follow-up](../issues/11)
-- **Roles:** Renderer Specialist for target eligibility; Simulation Architect for cavity/determinism tests; owner/Technical Lead for water-footing rule; QA Engineer for independent re-review.
-- **Status:** PR #12 was owner-authorized and merged into PR #4. The four original QA fixes are present and exact-head CI is green. Follow-up QA found the owner-stated sand-displaces-water rule is still not implemented/tested; see [PR #4 QA note](../pull/4#issuecomment-8297256490).
-- **Boundary:** no broader physics work; do not merge PR #12 or PR #4 or deploy without owner approval.
+### 5. Sand-water displacement — next focused physics milestone
+- **Issue:** [#16 PHYSICS-WATER-001](../issues/16) — OPEN / READY, not started.
+- **Owner decision:** keep sand-water displacement out of the Alpha 0.8 candidate; implement as a separate required milestone after owner playtest.
+- **Research-first:** inspect studies, existing games/projects, algorithms and licenses before designing a custom rule; do not add an engine/dependency without a concrete need.
+- **Boundary:** no implementation until the owner playtest and explicit sequencing.
 
 ## Implementation sequence
 
