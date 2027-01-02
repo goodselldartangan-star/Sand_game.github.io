@@ -40,9 +40,9 @@
 - Issue #10: https://github.com/goodselldartangan-star/Sand_game.github.io/issues/10
 - PR #14: https://github.com/goodselldartangan-star/Sand_game.github.io/pull/14
 - Branch: `qa/alpha06-mobile-smoke-diagnostics`
-- Current head: `3e02c42484582a5facf74f4232eb01587b88621b`
+- Current head: `ba13d993922a14a7f78472f59b17dca20adcbb3c`
 - Timestamped Node-side polling passed desktop and portrait browser smoke in [run #53240702174](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53240702174).
-- Current CI run [#53243226044](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53243226044) is in progress. The test-only harness runs 10 warm-ups and 100 fixed-seed digs, records component timings, save costs, frame deltas, and edit-to-visible latency, and emits progress every 10 samples.
+- Current CI run [#53243980837](https://github.com/goodselldartangan-star/Sand_game.github.io/actions/runs/53243980837) is in progress. The test-only harness runs 10 warm-ups and 100 fixed-seed digs, records component timings, save costs, frame deltas, and edit-to-visible latency, and emits progress every 10 samples.
 - Previous attempts: #53241790744 exposed a target-exhaustion issue in sequential warm-up; #53242416849 was cancelled while the benchmark was still running when the more observable harness was pushed. Neither is a production game failure.
 - Keep this baseline on Alpha 0.6 main, separate from PR #4 Alpha 0.8. CI emulation is not physical-device performance evidence.
 
