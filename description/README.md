@@ -8,7 +8,7 @@ This folder contains product vision, design decisions, architecture notes, histo
 3. [Project status](PROJECT_STATUS.md) — live Alpha 0.6 and unmerged Alpha 0.8 candidate status.
 4. [Task board](TASK_BOARD.md) — current issues and owner gates.
 5. [Repository audit](../coordination/REPOSITORY_AUDIT_2027-01-02.md) — open/closed PRs, issues, branches, and pending triage.
-6. [Decisions](DECISIONS.md), [architecture](ARCHITECTURE.md), and [project vision](PROJECT_VISION.md) — product/technical boundaries.
+6. [Decisions](DECISIONS.md), [architecture](ARCHITECTURE.md), and — product/technical boundaries.
 7. `studies/` — research and historical technical investigations.
 
 ## Source-of-truth rule
