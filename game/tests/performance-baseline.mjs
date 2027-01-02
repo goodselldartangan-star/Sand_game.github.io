@@ -86,9 +86,6 @@ try {
       };
     });
     if (boot.ready && boot.loadingHidden) break;
-    if (boot.loadingDetail && document.querySelector) {
-      // Keep polling until the bounded deadline so diagnostics can be captured.
-    }
     await delay(500);
   }
   assert.ok(boot?.ready && boot?.loadingHidden,
