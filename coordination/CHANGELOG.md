@@ -4,3 +4,8 @@
 - Established owner-editable project rules, workflow, role definitions, and startup messages.
 - Established evidence-first research and licensing expectations.
 - Added research register structure and initial candidate references.
+
+## 1.0.0 — 2027-01-02 follow-up
+- Added ACTIVE_HANDOFFS.md with current role assignments, task dependencies, exact PR head/CI evidence, and implementation order.
+- Opened focused GitHub workstreams for research (#8), GRAIN-PERF-001 (#9), and performance baseline (#10); refreshed PR #4 QA handoff (#6).
+- Recorded successful CI run #53190512062 for PR #4 head 810d1f7; independent QA and owner approval remain required.
